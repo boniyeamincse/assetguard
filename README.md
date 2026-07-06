@@ -30,6 +30,7 @@ All detailed documentation has been organized into our `docs/` folder:
 - 👥 **[Workflows & Roles](docs/workflows.md)**: Learn about the 5 RBAC roles, the vulnerability lifecycle, and SLA policies.
 - 🏗️ **[Architecture & Models](docs/architecture.md)**: Understand the database schema and URL routing structure.
 - ⚙️ **[Deployment & Troubleshooting](docs/deployment_and_troubleshooting.md)**: Find instructions on configuration, Gunicorn deployment, and debugging.
+- 💻 **[Development Workflow](docs/development_workflow.md)**: A step-by-step guide on how to edit, build, test, and push Docker images.
 
 ---
 
