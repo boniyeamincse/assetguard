@@ -45,13 +45,10 @@ docker pull boniyeamin/assetguard:latest
 docker run -d -p 8001:8001 --name assetguard boniyeamin/assetguard:latest
 ```
 
-### 2. Create the Admin Account
-Once the container is running, execute this command to safely generate your superuser account:
-```bash
-docker exec assetguard bash -c "export DATABASE_URL=postgres://assetguard:assetguard@127.0.0.1:5432/assetguard && python manage.py shell -c \"from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.create_superuser('admin', 'admin@example.com', 'admin123') if not User.objects.filter(username='admin').exists() else None\""
-```
-
-You can now log in at `http://localhost:8001/` with Username: `admin`, Password: `admin123`.
+### 2. Default Login Credentials
+The container automatically creates a default administrator account on startup. Once the container is running, access the dashboard at `http://localhost:8001/` and log in with:
+- **Username**: `admin`
+- **Password**: `admin123`
 
 ---
 

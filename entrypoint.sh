@@ -39,6 +39,17 @@ python manage.py migrate --noinput
 echo "Collecting static files..."
 python manage.py collectstatic --noinput
 
+echo "Setting up default admin account..."
+python -c "
+import os, django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+django.setup()
+from django.contrib.auth import get_user_model
+User = get_user_model()
+if not User.objects.filter(username='admin').exists():
+    User.objects.create_superuser('admin', 'admin@assetguard.local', 'admin123')
+" || true
+
 # Stop temporary PostgreSQL process
 echo "Stopping temporary PostgreSQL..."
 su - postgres -c "/usr/lib/postgresql/15/bin/pg_ctl -D $PG_DATA -m fast -w stop"
