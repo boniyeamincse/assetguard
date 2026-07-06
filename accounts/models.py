@@ -30,8 +30,13 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.get_full_name()} ({self.get_role_display()})"
 
+    def save(self, *args, **kwargs):
+        if self.is_superuser and self.role != 'super_admin':
+            self.role = 'super_admin'
+        super().save(*args, **kwargs)
+
     def is_super_admin(self):
-        return self.role == 'super_admin'
+        return self.is_superuser or self.role == 'super_admin'
 
     def is_security_team(self):
         return self.role == 'security_team'

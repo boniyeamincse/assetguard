@@ -12,4 +12,21 @@ class AuditLogListView(LoginRequiredMixin, ListView):
         if not self.request.user.is_super_admin():
             from django.http import HttpResponseForbidden
             raise HttpResponseForbidden()
-        return AuditLog.objects.all().order_by('-created_at')
+        
+        queryset = AuditLog.objects.all().order_by('-created_at')
+        
+        search = self.request.GET.get('search', '')
+        if search:
+            from django.db.models import Q
+            queryset = queryset.filter(
+                Q(action__icontains=search) | 
+                Q(user__username__icontains=search) |
+                Q(module_name__icontains=search)
+            )
+            
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['current_search'] = self.request.GET.get('search', '')
+        return context

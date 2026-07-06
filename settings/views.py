@@ -6,9 +6,11 @@ from django.views.generic import TemplateView
 from django.http import JsonResponse
 from django.db.models import Count
 from django.utils import timezone
+from django import get_version as django_version
 from datetime import timedelta
 import psutil
 import os
+import sys
 
 from .models import SystemSetting
 from django.contrib.auth import get_user_model
@@ -28,6 +30,53 @@ def settings_index(request):
     if not request.user.is_super_admin():
         return redirect('dashboard:dashboard')
     return redirect('settings:general_settings')
+
+@login_required
+def platform_settings(request):
+    """Platform overview and environment settings"""
+    if not request.user.is_super_admin():
+        return redirect('dashboard:dashboard')
+
+    if request.method == 'POST':
+        app_name = request.POST.get('app_name', 'AssetGuard')
+        app_version = request.POST.get('app_version', '2.0')
+        organization = request.POST.get('organization', '')
+        support_email = request.POST.get('support_email', '')
+
+        # Update or create settings
+        SystemSetting.objects.update_or_create(
+            key='app_name',
+            defaults={'value': app_name, 'setting_type': 'string', 'description': 'Application name'}
+        )
+        SystemSetting.objects.update_or_create(
+            key='app_version',
+            defaults={'value': app_version, 'setting_type': 'string', 'description': 'Application version'}
+        )
+        SystemSetting.objects.update_or_create(
+            key='organization',
+            defaults={'value': organization, 'setting_type': 'string', 'description': 'Organization name'}
+        )
+        SystemSetting.objects.update_or_create(
+            key='support_email',
+            defaults={'value': support_email, 'setting_type': 'string', 'description': 'Support email'}
+        )
+
+        messages.success(request, 'Platform settings updated successfully!')
+        return redirect('settings:platform_settings')
+
+    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
+
+    context = {
+        'platform_name': settings_dict.get('app_name', 'AssetGuard'),
+        'platform_version': settings_dict.get('app_version', '2.0'),
+        'organization': settings_dict.get('organization', ''),
+        'support_email': settings_dict.get('support_email', ''),
+        'current_user': request.user,
+        'django_version': django_version(),
+        'python_version': sys.version.split()[0],
+    }
+
+    return render(request, 'settings/platform_settings.html', context)
 
 @login_required
 def general_settings(request):
@@ -80,6 +129,8 @@ def server_monitor(request):
     if not request.user.is_super_admin():
         return redirect('dashboard:dashboard')
 
+    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
+
     # Get system information
     cpu_percent = psutil.cpu_percent(interval=1)
     memory = psutil.virtual_memory()
@@ -103,6 +154,9 @@ def server_monitor(request):
         'last_hour_logins': last_hour_logins,
         'python_version': __import__('sys').version.split()[0],
         'server_uptime': timezone.now(),
+        'app_name': settings_dict.get('app_name', 'AssetGuard'),
+        'app_version': settings_dict.get('app_version', '2.0'),
+        'organization': settings_dict.get('organization', ''),
     }
 
     return render(request, 'settings/server_monitor.html', context)

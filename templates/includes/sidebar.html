@@ -54,7 +54,7 @@
             </ul>
         </li>
 
-        {% if user.is_super_admin %}
+        {% if user.is_super_admin or user.is_superuser %}
         <!-- Administration -->
         <li class="nav-item">
             <a href="#adminMenu" class="nav-link {% if request.resolver_match.app_name in 'teams,accounts,audit' %}active{% endif %}" data-bs-toggle="collapse" aria-expanded="{% if request.resolver_match.app_name in 'teams,accounts,audit' %}true{% else %}false{% endif %}">

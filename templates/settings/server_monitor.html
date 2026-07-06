@@ -118,8 +118,16 @@
                         <td>Just now</td>
                     </tr>
                     <tr>
+                        <td><strong>Application Name</strong></td>
+                        <td>{{ app_name }}</td>
+                    </tr>
+                    <tr>
                         <td><strong>Application Version</strong></td>
-                        <td>2.0.0</td>
+                        <td>{{ app_version }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Organization</strong></td>
+                        <td>{{ organization|default:'Not set' }}</td>
                     </tr>
                     <tr>
                         <td><strong>Database</strong></td>

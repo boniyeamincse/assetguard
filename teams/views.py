@@ -55,6 +55,7 @@ class TeamDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['members'] = self.object.members.all()
+        context['available_users'] = User.objects.exclude(id__in=self.object.members.all())
         return context
 
 class TeamCreateView(LoginRequiredMixin, SuperAdminRequiredMixin, CreateView):

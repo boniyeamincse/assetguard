@@ -92,7 +92,7 @@
             </li>
 
             <!-- Settings (Admin Only) -->
-            {% if user.is_super_admin %}
+            {% if user.is_super_admin or user.is_superuser %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="settings-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,6 +105,7 @@
                     </svg>
                 </button>
                 <ul id="settings-menu" class="submenu">
+                    <li><a href="{% url 'settings:platform_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'platform_settings' %}active{% endif %}">Platform</a></li>
                     <li><a href="{% url 'settings:general_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'general_settings' %}active{% endif %}">General Settings</a></li>
                     <li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'user_list' %}active{% endif %}">User Management</a></li>
                     <li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Team Management</a></li>

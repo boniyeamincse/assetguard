@@ -62,7 +62,7 @@
                 <li><a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2" href="{% url 'notifications:notification_list' %}"><i class="fas fa-bell text-info"></i> Notifications {% if unread_notifications_count %}<span class="badge bg-danger ms-auto">{{ unread_notifications_count }}</span>{% endif %}</a></li>
 
                 <!-- Admin Section (Super Admin Only) -->
-                {% if user.is_super_admin %}
+                {% if user.is_super_admin or user.is_superuser %}
                 <li><hr class="dropdown-divider my-1"></li>
                 <li class="dropdown-header px-3 py-2 text-muted" style="font-size: 0.8rem;">ADMINISTRATION</li>
                 <li><a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2" href="{% url 'accounts:user_list' %}"><i class="fas fa-users-cog text-secondary"></i> Manage Users</a></li>
