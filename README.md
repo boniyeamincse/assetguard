@@ -38,8 +38,10 @@ All detailed documentation has been organized into our `docs/` folder:
 AssetGuard is containerized into a **Single All-In-One Image**. The Python environment, Gunicorn web server, and a dedicated PostgreSQL database are bundled together inside a single lightweight container, requiring zero external configuration.
 
 ### 1. Run via Docker Hub
-You can run the entire platform on any server or machine with a single command:
+As an open-source project, the fully built image is publicly available on Docker Hub. You can pull and run the entire platform on any server or machine with these commands:
+
 ```bash
+docker pull boniyeamin/assetguard:latest
 docker run -d -p 8001:8001 --name assetguard boniyeamin/assetguard:latest
 ```
 
