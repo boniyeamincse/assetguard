@@ -25,7 +25,7 @@ A module changes only its own tables. Other modules call its services and select
 | [teams](teams.md) | Teams, memberships, team roles | Yes | create, add members, change role, remove |
 | [assets](assets.md) | Assets, addresses, services, risk score | Partly | create, merge, retire, record observation |
 | [vulnerabilities](vulnerabilities.md) | Vulnerabilities, status, evidence, comments | Yes | transition, change severity, record finding |
-| [audit](audit.md) | Audit entries | Page only | `record()` |
+| [audit](audit.md) | Audit entries | Partly | `record()` |
 | [notifications](notifications.md) | In-app messages, optional email | Yes | `notify()` |
 | [settings](settings.md) | Typed organisation settings, SLA days | Partly | get, update |
 | [dashboard](dashboard.md) | Overview pages and daily snapshots | Basic | take snapshot |

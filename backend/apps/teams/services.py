@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from apps.accounts.models import Role
+from apps.audit.services import differences, record
 from core.permissions import access_to, may_grant, require
 
 from .models import Membership, Team
@@ -20,6 +21,10 @@ def _require_team_role(actor, role, team):
         raise ValidationError('Choose a team role. Account roles are given on the user page.')
     if not may_grant(actor, role, team):
         raise PermissionDenied
+
+
+def _record_member(actor, action, team, user, **values):
+    record(actor, f'team.{action}', team, label=f'{user.username} in {team.team_name}', **values)
 
 
 def _get_membership(actor, team_id, user_id):
@@ -40,6 +45,9 @@ def create_team(*, actor, members=(), **details):
         roles[actor.pk] = Role.TEAM_LEADER
     # No ACC-8 check: a new team has no records, so these roles give access to nothing yet.
     Membership.objects.bulk_create(Membership(team=team, user_id=pk, role_id=role) for pk, role in roles.items())
+    record(actor, 'team.created', team, new=details)
+    for membership in team.memberships.select_related('user', 'role'):
+        _record_member(actor, 'member_added', team, membership.user, new={'role': membership.role})
     return team
 
 
@@ -48,15 +56,21 @@ def update_team(*, actor, team_id, changes):
     team = _get_team(actor, team_id, 'teams.manage')
     if changes.get('status', team.status) != team.status and not access_to(actor, 'teams.manage').everything:
         raise PermissionDenied  # a leader would lose the team and could not bring it back
+    old, new = differences(team, changes)
     for field, value in changes.items():
         setattr(team, field, value)
     team.save()
+    if new:
+        record(actor, 'team.updated', team, old=old, new=new)
     return team
 
 
 @transaction.atomic
 def delete_team(*, actor, team_id):
-    _get_team(actor, team_id, 'teams.delete').delete()
+    team = _get_team(actor, team_id, 'teams.delete')
+    members = list(team.members.order_by('username').values_list('username', flat=True))
+    record(actor, 'team.deleted', team, old={'members': members})
+    team.delete()
 
 
 @transaction.atomic
@@ -69,6 +83,8 @@ def add_members(*, actor, team_id, users, role):
     present = set(team.memberships.values_list('user_id', flat=True))
     added = [user for user in users if user.pk not in present]
     Membership.objects.bulk_create(Membership(team=team, user=user, role=role) for user in added)
+    for user in added:
+        _record_member(actor, 'member_added', team, user, new={'role': role})
     return added
 
 
@@ -76,8 +92,12 @@ def add_members(*, actor, team_id, users, role):
 def change_member_role(*, actor, team_id, user_id, role):
     membership = _get_membership(actor, team_id, user_id)
     _require_team_role(actor, role, membership.team)
-    membership.role = role
+    old, membership.role = membership.role, role
     membership.save(update_fields=['role'])
+    if old != role:
+        _record_member(
+            actor, 'member_role_changed', membership.team, membership.user, old={'role': old}, new={'role': role}
+        )
     return membership
 
 
@@ -85,4 +105,5 @@ def change_member_role(*, actor, team_id, user_id, role):
 def remove_member(*, actor, team_id, user_id):
     membership = _get_membership(actor, team_id, user_id)
     membership.delete()
+    _record_member(actor, 'member_removed', membership.team, membership.user, old={'role': membership.role})
     return membership

@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.selectors.users import active_super_admins
 from apps.accounts.services.sign_in import clear_all_failures
+from apps.audit.services import differences, record
 from core.permissions import can, may_grant, require
 
 User = get_user_model()
@@ -65,7 +66,18 @@ def create_user(*, actor, password, **details):
     _require_account_role(actor, user.role)
     user.set_password(password)
     user.save()
+    record(actor, 'user.created', user, label=user.username, new=details)
     return user
+
+
+def _record_changes(actor, user, old, new):
+    """One entry for each kind of change, so that role and status changes are easy to find."""
+    kinds = {'role': 'user.role_changed', 'is_active': 'user.activated' if new.get('is_active') else 'user.deactivated'}
+    for field, action in kinds.items():
+        if field in new:
+            record(actor, action, user, label=user.username, old={field: old.pop(field)}, new={field: new.pop(field)})
+    if new:
+        record(actor, 'user.updated', user, label=user.username, old=old, new=new)
 
 
 @transaction.atomic
@@ -80,11 +92,13 @@ def update_user(*, actor, user_id, changes):
     if role is not None and role != user.role:
         _require_account_role(actor, role)
     _require_another_super_admin(super_admins, user)
+    old, new = differences(user, changes)
     for field, value in changes.items():
         setattr(user, field, value)
     if loses_role:
         user.is_superuser = False  # otherwise the role would have no effect
     user.save()
+    _record_changes(actor, user, old, new)
     if deactivated:
         _end_sessions(user)
     return user
@@ -100,13 +114,16 @@ def reset_password(*, actor, user_id):
     user.save(update_fields=['password', 'must_change_password', 'updated_at'])
     _end_sessions(user)
     clear_all_failures(user.username)
+    record(actor, 'user.password_reset', user, label=user.username)
     return password
 
 
 @transaction.atomic
 def sign_out_user(*, actor, user_id):
     """End every session of the user. They can sign in again."""
-    _end_sessions(_get_for_change(actor, user_id))
+    user = _get_for_change(actor, user_id)
+    _end_sessions(user)
+    record(actor, 'user.sessions_ended', user, label=user.username)
 
 
 def change_many(*, actor, users, change):
@@ -135,4 +152,11 @@ def delete_user(*, actor, user_id):
     super_admins = _lock_super_admins()
     user = _get_for_change(actor, user_id)
     _require_another_super_admin(super_admins, user)
+    record(
+        actor,
+        'user.deleted',
+        user,
+        label=user.username,
+        old={'name': user.get_full_name(), 'email': user.email, 'role': user.role},
+    )
     user.delete()

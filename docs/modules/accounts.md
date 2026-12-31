@@ -150,4 +150,4 @@ Change users and roles only through `accounts/services/`. The services check the
 
 ## Progress
 
-Working today: users, roles and permissions. Still to come: account changes in the audit log in step 1.6 of [phase 1](../development/plan/phase-1.md).
+Working today: users, roles, permissions, and the record of every change in the [activity log](audit.md).

@@ -7,7 +7,7 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 | 1 | assets, vulnerabilities, reports | Any signed-in user can view and change everything, including deleting assets (tested) | 1.4 |
 | 4 | vulnerabilities, notifications | Close, reopen, start progress, delete evidence and notification actions change data on GET | 1.5 |
 | 5 | vulnerabilities | Any text is accepted as a status (tested) | 1.5 |
-| 6 | audit | Nothing writes to the log, and the page fails with a server error for other roles (tested) | 1.6 |
+| 6 | audit | Only sign-ins and changes to users, roles and teams are recorded, not assets, vulnerabilities or settings | 1.6 |
 | 7 | vulnerabilities | Evidence files have no type or size check, and are not served in production | 1.7 |
 | 8 | vulnerabilities | "Retest Pending" in the menu shows every vulnerability, because its filter is not implemented (tested) | 1.8 |
 | 9 | vulnerabilities | A critical vulnerability added from an asset page notifies nobody (tested) | 1.8 |

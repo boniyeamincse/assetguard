@@ -44,6 +44,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- Activity Log: who signed in, and who changed which user, role or team. Entries cannot be changed or deleted, even in the database.
 - User Management menu: all users, add user, inactive users, roles and permissions, teams.
 - User list: totals, teams, more filters, CSV export, and one action for several users.
 - Sign a user out on all devices. The delete page explains what is lost and offers deactivation instead.

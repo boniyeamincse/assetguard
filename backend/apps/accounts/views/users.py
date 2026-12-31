@@ -22,6 +22,7 @@ from apps.accounts.services.users import (
     sign_out_user,
     update_user,
 )
+from apps.audit.services import record
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin
 
@@ -231,6 +232,7 @@ class UserExportView(UserPermissionMixin, View):
     http_method_names = ['get']
 
     def get(self, request):
+        record(request.user, 'user.exported')
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="users.csv"'
         writer = csv.writer(response)

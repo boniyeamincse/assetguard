@@ -1,36 +1,25 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
 
 from core.pagination import LOG_PAGE_SIZE
+from core.permissions.views import PermissionMixin
 
+from .forms import AuditFilterForm
 from .models import AuditLog
+from .selectors import search_log
 
 
-class AuditLogListView(LoginRequiredMixin, ListView):
+class AuditLogListView(PermissionMixin, ListView):
+    permission = 'audit.view'
     model = AuditLog
     template_name = 'audit/audit_logs.html'
     context_object_name = 'logs'
     paginate_by = LOG_PAGE_SIZE
 
     def get_queryset(self):
-        if not self.request.user.is_super_admin():
-            from django.http import HttpResponseForbidden
-
-            raise HttpResponseForbidden()
-
-        queryset = AuditLog.objects.all().order_by('-created_at')
-
-        search = self.request.GET.get('search', '')
-        if search:
-            from django.db.models import Q
-
-            queryset = queryset.filter(
-                Q(action__icontains=search) | Q(user__username__icontains=search) | Q(module_name__icontains=search)
-            )
-
-        return queryset
+        self.form = AuditFilterForm(self.request.GET)
+        return search_log(**self.form.cleaned_data) if self.form.is_valid() else AuditLog.objects.none()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['current_search'] = self.request.GET.get('search', '')
-        return context
+        filters = self.request.GET.copy()
+        filters.pop('page', None)
+        return super().get_context_data(form=self.form, filters=filters.urlencode(), **kwargs)

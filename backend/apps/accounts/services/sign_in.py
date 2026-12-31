@@ -37,11 +37,12 @@ def is_limited(request, name):
 
 
 def record_failure(request, name):
-    """Count a failure. Refused attempts do not count, so the limit always ends."""
+    """Count a failure. Refused attempts do not count, so the limit always ends. Returns whether it counted."""
     if is_limited(request, name):
-        return
+        return False
     SignInFailure.objects.filter(created_at__lte=timezone.now() - WINDOW).delete()
     SignInFailure.objects.create(account=_account_key(name), address=client_address(request))
+    return True
 
 
 def clear_all_failures(name):

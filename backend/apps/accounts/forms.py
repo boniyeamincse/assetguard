@@ -2,10 +2,12 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.forms import UserCreationForm as DjangoUserCreationForm
+from django.db import transaction
 
 from apps.accounts.models import Role
 from apps.accounts.selectors.roles import account_roles, grantable
 from apps.accounts.services.sign_in import is_limited
+from apps.audit.services import record
 from core.permissions import may_grant
 from core.permissions.catalog import AREAS, PERMISSIONS
 
@@ -174,6 +176,16 @@ class ProfileForm(UniqueEmailMixin, forms.ModelForm):
             self.add_error('current_password', 'Enter your current password to change your email.')
         return cleaned_data
 
+    def save(self, commit=True):
+        names = [name for name in self.changed_data if name != 'current_password']
+        old = {name: self.initial.get(name) for name in names}
+        with transaction.atomic():
+            user = super().save(commit)
+            if names:
+                new = {name: getattr(user, name) for name in names}
+                record(user, 'user.updated', user, label=user.username, old=old, new=new)
+        return user
+
 
 class ChangePasswordForm(PasswordChangeForm):
     def __init__(self, *args, **kwargs):
@@ -189,7 +201,9 @@ class ChangePasswordForm(PasswordChangeForm):
 
     def save(self, commit=True):
         self.user.must_change_password = False
-        return super().save(commit)
+        with transaction.atomic():
+            record(self.user, 'user.password_changed', self.user, label=self.user.username)
+            return super().save(commit)
 
 
 class RoleForm(forms.ModelForm):

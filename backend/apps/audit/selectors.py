@@ -1,0 +1,17 @@
+from django.db.models import Q
+
+from .models import AuditLog
+
+
+def search_log(search='', action='', start=None, end=None):
+    """Entries for the audit page, newest first. Empty filters are ignored."""
+    entries = AuditLog.objects.all()
+    if search:
+        entries = entries.filter(Q(user_name__icontains=search) | Q(record_label__icontains=search))
+    if action:
+        entries = entries.filter(action=action)
+    if start:
+        entries = entries.filter(created_at__date__gte=start)
+    if end:
+        entries = entries.filter(created_at__date__lte=end)
+    return entries

@@ -1,129 +1,72 @@
 {% extends 'base.html' %}
 
-{% block title %}Audit Logs - {{ product_name }}{% endblock %}
+{% block title %}Activity Log - {{ product_name }}{% endblock %}
 
-{% block page_title %}Audit Logs{% endblock %}
+{% block page_title %}Activity Log{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="page-title mb-0"><i class="fas fa-shield-alt me-2"></i>Audit Logs</h2>
-        <p class="text-muted small">System-wide activity and security events</p>
-    </div>
-    <div>
-        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i> Print / Export</button>
-    </div>
+<div class="mb-4">
+    <h2 class="page-title mb-0">Activity Log</h2>
+    <p class="text-muted small">Who did what, and when. Nobody can change or delete these entries.</p>
 </div>
 
 <div class="card glass-card">
-    <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3">
-        <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i> Activity Stream</h5>
-        
-        <form method="get" class="input-group" style="width: 300px;">
-            <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
-            <input type="text" name="search" class="form-control bg-light border-start-0" placeholder="Search logs..." value="{{ current_search }}">
-            {% if current_search %}
-            <a href="?search=" class="btn btn-light border"><i class="fas fa-times text-muted"></i></a>
-            {% endif %}
+    <div class="card-header">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">{{ form.search }}</div>
+            <div class="col-md-3">{{ form.action }}</div>
+            <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.start.id_for_label }}">From</label>{{ form.start }}</div>
+            <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.end.id_for_label }}">To</label>{{ form.end }}</div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                {% if filters %}<a href="{% url 'audit:audit_logs' %}" class="btn btn-light" title="Clear the filters" aria-label="Clear the filters"><i class="fas fa-times"></i></a>{% endif %}
+            </div>
+            {% if form.errors %}<div class="col-12 text-danger small">Check the filters: a date or action is not valid.</div>{% endif %}
         </form>
     </div>
-    
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
-                    <tr>
-                        <th class="px-4 py-3 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">User</th>
-                        <th class="py-3 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">Action</th>
-                        <th class="py-3 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">Module</th>
-                        <th class="py-3 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">Target ID</th>
-                        <th class="py-3 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">IP Address</th>
-                        <th class="py-3 text-end px-4 text-uppercase text-secondary" style="font-size: 0.75rem; letter-spacing: 0.5px;">Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for log in logs %}
-                    <tr>
-                        <td class="px-4 fw-bold">
-                            {% if log.user %}
-                            <div class="d-flex align-items-center">
-                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; margin-right: 10px;">
-                                    {{ log.user.username|first|upper }}
-                                </div>
-                                <div>
-                                    <div class="text-dark">{{ log.user.username }}</div>
-                                </div>
-                            </div>
-                            {% else %}
-                            <div class="d-flex align-items-center">
-                                <div style="width: 32px; height: 32px; background: #64748b; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; margin-right: 10px;">
-                                    <i class="fas fa-robot small"></i>
-                                </div>
-                                <span class="text-muted">System</span>
-                            </div>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if 'create' in log.action|lower or 'add' in log.action|lower %}
-                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fas fa-plus-circle me-1"></i> {{ log.action }}</span>
-                            {% elif 'update' in log.action|lower or 'edit' in log.action|lower %}
-                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25"><i class="fas fa-edit me-1"></i> {{ log.action }}</span>
-                            {% elif 'delete' in log.action|lower or 'remove' in log.action|lower %}
-                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fas fa-trash-alt me-1"></i> {{ log.action }}</span>
-                            {% elif 'login' in log.action|lower %}
-                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-sign-in-alt me-1"></i> {{ log.action }}</span>
-                            {% else %}
-                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">{{ log.action }}</span>
-                            {% endif %}
-                        </td>
-                        <td><span class="text-muted fw-semibold">{{ log.module_name }}</span></td>
-                        <td><span class="font-monospace text-muted small">{{ log.record_id|default:"-" }}</span></td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-network-wired text-muted me-2 small"></i>
-                                <span class="font-monospace text-muted small">{{ log.ip_address|default:"-" }}</span>
-                            </div>
-                        </td>
-                        <td class="text-end px-4 text-muted small">{{ log.created_at|date:"M d, Y H:i:s" }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="text-center text-muted py-5">
-                            <i class="fas fa-shield-alt fa-3x mb-3 opacity-25"></i>
-                            <p class="mb-0">No audit logs found.</p>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr class="text-uppercase text-secondary" style="font-size: 0.75rem;">
+                    <th class="ps-4 py-3">Time</th>
+                    <th class="py-3">Who</th>
+                    <th class="py-3">Action</th>
+                    <th class="py-3">What</th>
+                    <th class="py-3">Change</th>
+                    <th class="pe-4 py-3">Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="ps-4 small text-nowrap">{{ log.created_at|date:"M d, Y H:i:s" }}</td>
+                    <td class="fw-bold">{{ log.user_name|default:"—" }}{% if log.user_name and not log.user_id %} <span class="badge bg-secondary">Deleted</span>{% endif %}</td>
+                    <td>{{ log.get_action_display }}</td>
+                    <td>{{ log.record_label|default:"—" }}</td>
+                    <td class="small">
+                        {% for name, old, new in log.changes %}
+                        <div><span class="text-muted">{{ name }}:</span>
+                            {% if log.old_value %}<s class="text-muted">{% if old == None or old == '' %}empty{% elif name == 'Permissions' or name == 'Members' %}{{ old|join:", " }}{% else %}{{ old }}{% endif %}</s>{% endif %}
+                            {% if log.old_value and log.new_value %}&rarr;{% endif %}
+                            {% if log.new_value %}{% if new == None or new == '' %}empty{% elif name == 'Permissions' %}{{ new|join:", " }}{% else %}{{ new }}{% endif %}{% endif %}
+                        </div>
+                        {% endfor %}
+                    </td>
+                    <td class="pe-4 small text-muted" title="{{ log.user_agent }}">{{ log.ip_address|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-5">No entries found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 {% if is_paginated %}
-<nav class="mt-4 d-flex justify-content-between align-items-center">
-    <div class="text-muted small">
-        Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-    </div>
-    <ul class="pagination mb-0">
-        {% if page_obj.has_previous %}
-        <li class="page-item"><a class="page-link" href="?page=1{% if current_search %}&search={{ current_search }}{% endif %}"><i class="fas fa-angle-double-left"></i> First</a></li>
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}"><i class="fas fa-angle-left"></i> Prev</a></li>
-        {% endif %}
-
-        {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                <li class="page-item"><a class="page-link" href="?page={{ num }}{% if current_search %}&search={{ current_search }}{% endif %}">{{ num }}</a></li>
-            {% endif %}
-        {% endfor %}
-
-        {% if page_obj.has_next %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}">Next <i class="fas fa-angle-right"></i></a></li>
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if current_search %}&search={{ current_search }}{% endif %}">Last <i class="fas fa-angle-double-right"></i></a></li>
-        {% endif %}
-    </ul>
+<nav class="mt-4 d-flex justify-content-center align-items-center gap-3" aria-label="Pages">
+    {% if page_obj.has_previous %}<a class="btn btn-light" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Newer</a>{% endif %}
+    <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-light" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Older</a>{% endif %}
 </nav>
 {% endif %}
 {% endblock %}

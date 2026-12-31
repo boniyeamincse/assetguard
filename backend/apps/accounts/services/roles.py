@@ -5,6 +5,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 from apps.accounts.models import Role
+from apps.audit.services import record
 from core.permissions import may_grant, require
 from core.permissions.catalog import PERMISSIONS, complete
 
@@ -38,6 +39,10 @@ def _get_for_change(actor, code):
     return role
 
 
+def _values(role):
+    return {name: getattr(role, name) for name in ('name', 'description', 'scope', 'permissions')}
+
+
 def _save(actor, role):
     if not may_grant(actor, role):
         raise ValidationError('You cannot give a role more access than you have.')
@@ -51,7 +56,9 @@ def create_role(*, actor, kind, name, description='', scope=Role.Scope.OWN, perm
     require(actor, 'roles.manage')
     role = Role(code=_unused_code(name), kind=kind, name=name, description=description, scope=scope)
     _set_permissions(role, permissions)
-    return _save(actor, role)
+    _save(actor, role)
+    record(actor, 'role.created', role, label=role.name, new=_values(role))
+    return role
 
 
 @transaction.atomic
@@ -60,9 +67,14 @@ def update_role(*, actor, code, name, description, scope, permissions):
     role = _get_for_change(actor, code)
     if role.is_system and name != role.name:
         raise ValidationError('A built-in role cannot be renamed.')
+    before = _values(role)
     role.name, role.description, role.scope = name, description, scope
     _set_permissions(role, permissions)
-    return _save(actor, role)
+    _save(actor, role)
+    new = {name: value for name, value in _values(role).items() if value != before[name]}
+    if new:
+        record(actor, 'role.updated', role, label=role.name, old={name: before[name] for name in new}, new=new)
+    return role
 
 
 @transaction.atomic
@@ -72,4 +84,5 @@ def delete_role(*, actor, code):
         raise ValidationError('A built-in role cannot be deleted.')
     if role.users.exists() or role.memberships.exists():
         raise ValidationError('This role is in use. Give its users another role first.')
+    record(actor, 'role.deleted', role, label=role.name, old=_values(role))
     role.delete()

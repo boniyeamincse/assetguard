@@ -1,0 +1,26 @@
+"""Every action the audit log can contain. Add an action in the same change that records it."""
+
+ACTIONS = {
+    'user.signed_in': 'Signed in',
+    'user.sign_in_failed': 'Sign-in failed',
+    'user.signed_out': 'Signed out',
+    'user.created': 'User created',
+    'user.updated': 'User details changed',
+    'user.role_changed': 'Role of a user changed',
+    'user.activated': 'User activated',
+    'user.deactivated': 'User deactivated',
+    'user.deleted': 'User deleted',
+    'user.password_reset': 'Password reset by an administrator',
+    'user.password_changed': 'Own password changed',
+    'user.sessions_ended': 'User signed out everywhere',
+    'user.exported': 'User list downloaded',
+    'role.created': 'Role created',
+    'role.updated': 'Role changed',
+    'role.deleted': 'Role deleted',
+    'team.created': 'Team created',
+    'team.updated': 'Team details changed',
+    'team.deleted': 'Team deleted',
+    'team.member_added': 'Team member added',
+    'team.member_role_changed': 'Role in a team changed',
+    'team.member_removed': 'Team member removed',
+}
