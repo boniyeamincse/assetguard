@@ -1,15 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
 from apps.accounts.forms import UserCreationForm, UserUpdateForm
 from apps.accounts.selectors.users import search_users
-from apps.accounts.services.users import delete_user, update_user
+from apps.accounts.services.users import delete_user, reset_password, update_user
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions import SuperAdminRequiredMixin
 
@@ -35,6 +36,9 @@ class UserListView(LoginRequiredMixin, SuperAdminRequiredMixin, ListView):
         context['role_choices'] = User.ROLE_CHOICES
         context['current_search'] = self.request.GET.get('search', '')
         context['current_role'] = self.request.GET.get('role', '')
+        filters = self.request.GET.copy()
+        filters.pop('page', None)
+        context['filters'] = filters.urlencode()
         context['current_active'] = self.request.GET.get('active', '')
         return context
 
@@ -52,6 +56,7 @@ class UserCreateView(LoginRequiredMixin, SuperAdminRequiredMixin, CreateView):
     success_url = reverse_lazy('accounts:user_list')
 
     def form_valid(self, form):
+        form.instance.must_change_password = True
         response = super().form_valid(form)
         messages.success(self.request, f'User {form.instance.get_full_name()} created successfully!')
         return response
@@ -88,27 +93,37 @@ class UserDeleteView(LoginRequiredMixin, SuperAdminRequiredMixin, DeleteView):
         return redirect(self.success_url)
 
 
-@login_required
-def user_activate(request, pk):
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
+class UserActionView(LoginRequiredMixin, SuperAdminRequiredMixin, View):
+    """A button on the user page. Only POST changes data."""
 
-    user = get_object_or_404(User, pk=pk)
-    update_user(user_id=user.pk, changes={'is_active': True})
-    messages.success(request, f'User {user.get_full_name()} activated.')
-    return redirect('accounts:user_detail', pk=pk)
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        return self.run(request, get_object_or_404(User, pk=pk))
 
 
-@login_required
-def user_deactivate(request, pk):
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
+class UserActivateView(UserActionView):
+    def run(self, request, user):
+        update_user(user_id=user.pk, changes={'is_active': True})
+        messages.success(request, f'User {user.get_full_name()} activated.')
+        return redirect('accounts:user_detail', pk=user.pk)
 
-    user = get_object_or_404(User, pk=pk)
-    try:
-        update_user(user_id=user.pk, changes={'is_active': False})
-    except ValidationError as error:
-        messages.error(request, error.message)
-    else:
-        messages.success(request, f'User {user.get_full_name()} deactivated.')
-    return redirect('accounts:user_detail', pk=pk)
+
+class UserDeactivateView(UserActionView):
+    def run(self, request, user):
+        try:
+            update_user(user_id=user.pk, changes={'is_active': False})
+        except ValidationError as error:
+            messages.error(request, error.message)
+        else:
+            messages.success(request, f'User {user.get_full_name()} deactivated.')
+        return redirect('accounts:user_detail', pk=user.pk)
+
+
+@method_decorator(never_cache, name='dispatch')
+class UserResetPasswordView(UserActionView):
+    def run(self, request, user):
+        if user == request.user:
+            return redirect('accounts:change_password')
+        password = reset_password(user_id=user.pk)
+        return render(request, 'accounts/user_password_reset.html', {'user_obj': user, 'password': password})

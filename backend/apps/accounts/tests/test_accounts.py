@@ -135,7 +135,7 @@ class LastSuperAdminTests(TestCase):
         self.assertContains(edit, message)
         delete = self.client.post(reverse('accounts:user_delete', args=[self.admin.pk]), follow=True)
         self.assertContains(delete, message)
-        deactivate = self.client.get(reverse('accounts:user_deactivate', args=[self.admin.pk]), follow=True)
+        deactivate = self.client.post(reverse('accounts:user_deactivate', args=[self.admin.pk]), follow=True)
         self.assertContains(deactivate, message)
 
     def test_deleting_another_user_is_confirmed(self):

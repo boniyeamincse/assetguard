@@ -1,13 +1,13 @@
 from django.contrib import messages
-from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.password_validation import password_validators_help_texts
 from django.contrib.auth.views import PasswordChangeView
+from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 
-from apps.accounts.forms import ProfileForm
+from apps.accounts.forms import ChangePasswordForm, ProfileForm
 
 User = get_user_model()
 
@@ -24,19 +24,11 @@ def profile(request):
     return render(request, 'accounts/profile.html', {'form': form})
 
 
-class PasswordChangeView(LoginRequiredMixin, PasswordChangeView):
+class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
+    """Change one's own password. Other sessions of the user end."""
+
+    form_class = ChangePasswordForm
     template_name = 'accounts/change_password.html'
     success_url = reverse_lazy('accounts:profile')
-
-
-@login_required
-def change_password(request):
-    if request.method == 'POST':
-        form = PasswordChangeForm(request.user, request.POST)
-        if form.is_valid():
-            user = form.save()
-            update_session_auth_hash(request, user)
-            return redirect('accounts:profile')
-    else:
-        form = PasswordChangeForm(request.user)
-    return render(request, 'accounts/change_password.html', {'form': form})
+    success_message = 'Password changed successfully!'
+    extra_context = {'password_rules': password_validators_help_texts()}

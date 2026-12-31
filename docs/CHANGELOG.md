@@ -23,14 +23,17 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ### Fixed
 - Users can no longer take the email of another user, which broke sign-in for that person.
 - The start page opens the dashboard for signed-in users instead of the sign-in page.
+- The change password page shows why a password was refused, and the user list keeps its filters on the next page.
 - Vulnerability status history records the real previous status.
 
 ### Security
+- Activating and deactivating users needs a POST request, which CSRF protection covers. Profile pictures are limited to images up to 5 MB.
 - Repeated failed sign-ins are limited. Changing your own email needs your current password.
 - Deactivating a user ends their sessions, and the last active Super Admin is protected.
 - `SECRET_KEY` has no production default; the Docker image generates one per installation.
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- Super Admins can reset a user's password. New users and users with a reset password must choose their own after signing in.
 - AssetGuard logo and a new sign-in page that works without internet access.
 - Continuous integration, Ruff linting, `docker-compose.yml`, `Makefile`, and tests for pages and the vulnerability workflow.

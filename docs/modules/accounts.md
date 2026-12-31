@@ -8,7 +8,7 @@ Accounts decides who can sign in and which role each person has.
 
 | Person | What they do |
 |---|---|
-| Super Admin | Creates users, sets roles, deactivates accounts |
+| Super Admin | Creates users, sets roles, resets passwords, deactivates accounts |
 | Everyone | Signs in, edits their own profile, changes their password |
 
 ## Example
@@ -26,13 +26,14 @@ Rina joins as a developer. A Super Admin creates her account with the Software T
 |---|---|
 | Sign in, sign out | `/accounts/login/` |
 | My profile, change password | `/accounts/profile/` |
-| User list, add, edit, deactivate | `/accounts/users/`, Super Admin only |
+| User list, add, edit, reset password, deactivate | `/accounts/users/`, Super Admin only |
 
 ## Rules
 
 - [Access rules](../product/rules.md#1-access-rules): what each role may do
 - An email belongs to one user only
 - At least one active Super Admin must always remain
+- A password set by a Super Admin is temporary: the user must change it after signing in
 - Changing your own email needs your current password
 - After 5 failed sign-ins to one account from one address, wait 15 minutes. One account or one address alone is limited after 50
 
@@ -44,4 +45,4 @@ Rina joins as a developer. A Super Admin creates her account with the Software T
 
 ## Progress
 
-Working today. Permissions for each role come in step 1.4 of [phase 1](../development/plan/phase-1.md).
+Working today. Still to come: permissions for each role in step 1.4, and sign-ins in the audit log in step 1.6 of [phase 1](../development/plan/phase-1.md).

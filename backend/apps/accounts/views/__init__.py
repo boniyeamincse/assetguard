@@ -1,22 +1,24 @@
-from .profile import change_password, profile
+from .profile import ChangePasswordView, profile
 from .users import (
+    UserActivateView,
     UserCreateView,
+    UserDeactivateView,
     UserDeleteView,
     UserDetailView,
     UserListView,
+    UserResetPasswordView,
     UserUpdateView,
-    user_activate,
-    user_deactivate,
 )
 
 __all__ = [
+    'ChangePasswordView',
+    'UserActivateView',
     'UserCreateView',
+    'UserDeactivateView',
     'UserDeleteView',
     'UserDetailView',
     'UserListView',
+    'UserResetPasswordView',
     'UserUpdateView',
-    'change_password',
     'profile',
-    'user_activate',
-    'user_deactivate',
 ]

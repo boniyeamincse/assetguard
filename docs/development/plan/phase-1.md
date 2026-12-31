@@ -26,6 +26,18 @@ Rules: [business rules](../../product/rules.md). Defects: [known defects](../kno
 
 **Tests:** defects 2 and 3; duplicates differing only in case; last Super Admin; sign-in limit and its reset.
 
+## 1.2a Account management
+
+Added at the owner's request to complete the sign-in and account pages.
+
+**Build**
+- Super Admins reset a password; the temporary password is shown once and must be changed
+- New users must also change the password they were given
+- Activate, deactivate and reset only through POST
+- Errors on the change password page; filters kept in the user list; picture limit
+
+**Tests:** each action by role and by GET; pages closed until the password is changed; sessions ended.
+
 ## 1.3 Team leaders
 
 **Build**

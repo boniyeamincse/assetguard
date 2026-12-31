@@ -44,5 +44,9 @@ def record_failure(request, name):
     SignInFailure.objects.create(account=_account_key(name), address=client_address(request))
 
 
+def clear_all_failures(name):
+    SignInFailure.objects.filter(account=_account_key(name)).delete()
+
+
 def clear_failures(request, name):
     SignInFailure.objects.filter(account=_account_key(name), address=client_address(request)).delete()

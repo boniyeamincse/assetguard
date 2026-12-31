@@ -5,11 +5,11 @@ Where AssetGuard development is now. This is the only record of progress.
 <!-- progress:start -->
 **Next: 1.3 Team leaders**
 
-2 of 47 steps done.
+3 of 48 steps done.
 
 | Phase | Done |
 |---|---|
-| 1. Secure foundation | 2 of 10 |
+| 1. Secure foundation | 3 of 11 |
 | 2. Targets and discovery | 0 of 10 |
 | 3. Vulnerability scanning | 0 of 10 |
 | 4. Remediation | 0 of 7 |
@@ -34,6 +34,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 |---|---|---|---|
 | 1.1 | PostgreSQL for development and tests | - | done |
 | 1.2 | Account safety | 1.1 | done |
+| 1.2a | Account management | 1.2 | done |
 | 1.3 | Team leaders | 1.1 | todo |
 | 1.4 | Permission policy | 1.2, 1.3 | todo |
 | 1.5 | Safe actions and status rules | 1.4 | todo |

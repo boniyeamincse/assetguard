@@ -12,6 +12,14 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.2a | Claude Opus 5.6 | finished
+
+- Done: password reset by a Super Admin, forced change of temporary passwords, POST-only account actions.
+- Good to know: `PasswordChangeRequiredMiddleware` closes every page except change password and sign out. Add a page to its list only if it must work before the change.
+- Good to know: there is no "forgot password" by email, because the product sends no email yet.
+- Not done or not tested: role permissions are step 1.4; sign-ins in the audit log are step 1.6.
+- Next: step 1.3.
+
 ## 2026-12-31 | sign-in page, before step 1.3 | Claude Opus 5.6 | finished
 
 - Done: original logo (`static/images/logo.svg`), new sign-in page, start page redirect, demo data fix.

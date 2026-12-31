@@ -70,7 +70,7 @@ On first start the container creates an administrator named `admin` with a rando
 docker logs assetguard | grep "Created administrator"
 ```
 
-Open `http://localhost:8001/`, log in, and change the password. To choose the credentials yourself, pass `-e ADMIN_USERNAME=... -e ADMIN_PASSWORD=...` to the first `docker run`.
+Open `http://localhost:8001/`, log in, and choose your own password when asked. To choose the credentials yourself, pass `-e ADMIN_USERNAME=... -e ADMIN_PASSWORD=...` to the first `docker run`.
 
 See [Deployment & Troubleshooting](docs/deployment/deployment_and_troubleshooting.md) for all settings.
 

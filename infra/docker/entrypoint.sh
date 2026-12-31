@@ -53,7 +53,7 @@ if not User.objects.filter(is_superuser=True).exists() and not User.objects.filt
     supplied = os.environ.get('ADMIN_PASSWORD')
     password = supplied or secrets.token_urlsafe(12)
     email = os.environ.get('ADMIN_EMAIL') or 'admin@assetguard.local'
-    User.objects.create_superuser(username, email, password)
+    User.objects.create_superuser(username, email, password, must_change_password=not supplied)
     shown = '(from ADMIN_PASSWORD)' if supplied else password
     print(f'Created administrator: username={username} password={shown}', flush=True)
 PY

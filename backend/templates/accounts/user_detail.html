@@ -12,13 +12,15 @@
     </div>
     <div style="display: flex; gap: 10px;">
         {% if user_obj.is_active %}
-        <a href="{% url 'accounts:user_deactivate' user_obj.pk %}" class="btn btn-warning" onclick="return confirm('Deactivate this user?')">
-            <i class="fas fa-ban me-1"></i> Deactivate
-        </a>
+        <form method="post" action="{% url 'accounts:user_deactivate' user_obj.pk %}" onsubmit="return confirm('Deactivate this user? They will be signed out.')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-warning"><i class="fas fa-ban me-1"></i> Deactivate</button>
+        </form>
         {% else %}
-        <a href="{% url 'accounts:user_activate' user_obj.pk %}" class="btn btn-success">
-            <i class="fas fa-check me-1"></i> Activate
-        </a>
+        <form method="post" action="{% url 'accounts:user_activate' user_obj.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success"><i class="fas fa-check me-1"></i> Activate</button>
+        </form>
         {% endif %}
         <a href="{% url 'accounts:user_edit' user_obj.pk %}" class="btn btn-warning"><i class="fas fa-edit me-1"></i> Edit</a>
         <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
@@ -131,6 +133,12 @@
                 <a href="{% url 'accounts:user_edit' user_obj.pk %}" class="btn btn-warning w-100 mb-2">
                     <i class="fas fa-edit me-1"></i> Edit User
                 </a>
+                {% if user_obj != user %}
+                <form method="post" action="{% url 'accounts:user_reset_password' user_obj.pk %}" onsubmit="return confirm('Replace this user\'s password? They will be signed out.')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary w-100 mb-2"><i class="fas fa-key me-1"></i> Reset Password</button>
+                </form>
+                {% endif %}
                 <a href="{% url 'accounts:user_delete' user_obj.pk %}" class="btn btn-danger w-100">
                     <i class="fas fa-trash me-1"></i> Delete User
                 </a>

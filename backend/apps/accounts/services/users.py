@@ -1,5 +1,7 @@
 """Changes to user accounts."""
 
+import secrets
+
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
@@ -7,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.selectors.users import active_super_admins
+from apps.accounts.services.sign_in import clear_all_failures
 
 User = get_user_model()
 
@@ -44,6 +47,19 @@ def update_user(*, user_id, changes):
     if deactivated:
         _end_sessions(user)
     return user
+
+
+@transaction.atomic
+def reset_password(*, user_id):
+    """Give the user a temporary password and return it. It is not stored in readable form."""
+    user = User.objects.select_for_update().get(pk=user_id)
+    password = secrets.token_urlsafe(12)
+    user.set_password(password)
+    user.must_change_password = True
+    user.save(update_fields=['password', 'must_change_password', 'updated_at'])
+    _end_sessions(user)
+    clear_all_failures(user.username)
+    return password
 
 
 @transaction.atomic
