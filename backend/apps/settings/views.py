@@ -6,29 +6,25 @@ from django import get_version as django_version
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
+
+from core.permissions.views import permission_required
 
 from .models import SystemSetting
 
 User = get_user_model()
 
 
-@login_required
+@permission_required('settings.manage')
 def settings_index(request):
     """Settings main page"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
     return redirect('settings:general_settings')
 
 
-@login_required
+@permission_required('settings.manage')
 def platform_settings(request):
     """Platform overview and environment settings"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
     if request.method == 'POST':
         app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
         app_version = request.POST.get('app_version', '2.0')
@@ -70,12 +66,9 @@ def platform_settings(request):
     return render(request, 'settings/platform_settings.html', context)
 
 
-@login_required
+@permission_required('settings.manage')
 def general_settings(request):
     """General system settings"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
     if request.method == 'POST':
         app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
         app_version = request.POST.get('app_version', '2.0')
@@ -115,12 +108,9 @@ def general_settings(request):
     return render(request, 'settings/general_settings.html', context)
 
 
-@login_required
+@permission_required('settings.manage')
 def server_monitor(request):
     """Server monitoring page"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
     settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
 
     # Get system information
@@ -154,12 +144,9 @@ def server_monitor(request):
     return render(request, 'settings/server_monitor.html', context)
 
 
-@login_required
+@permission_required('settings.manage')
 def notification_settings(request):
     """Notification settings"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
     if request.method == 'POST':
         enable_email = request.POST.get('enable_email') == 'on'
         enable_system = request.POST.get('enable_system') == 'on'
@@ -189,12 +176,9 @@ def notification_settings(request):
     return render(request, 'settings/notification_settings.html', context)
 
 
-@login_required
+@permission_required('settings.manage')
 def security_settings(request):
     """Security and access control settings"""
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
     if request.method == 'POST':
         session_timeout = request.POST.get('session_timeout', '3600')
         force_https = request.POST.get('force_https') == 'on'

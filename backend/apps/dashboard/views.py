@@ -1,18 +1,18 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
-from apps.assets.models import Asset
-from apps.vulnerabilities.models import Vulnerability
-from apps.vulnerabilities.selectors.vulnerabilities import dashboard_counts
+from apps.assets.selectors.assets import visible_assets
+from apps.vulnerabilities.selectors.vulnerabilities import dashboard_counts, visible_vulnerabilities
 
 
 @login_required
 def dashboard(request):
+    assets = visible_assets(request.user)
     context = {
-        'total_assets': Asset.objects.count(),
-        **dashboard_counts(),
-        'recent_vulnerabilities': Vulnerability.objects.all()[:10],
-        'top_risky_assets': Asset.objects.all()[:5],
+        'total_assets': assets.count(),
+        **dashboard_counts(request.user),
+        'recent_vulnerabilities': visible_vulnerabilities(request.user)[:10],
+        'top_risky_assets': assets[:5],
     }
 
     return render(request, 'dashboard/dashboard.html', context)

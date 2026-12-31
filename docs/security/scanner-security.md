@@ -13,17 +13,41 @@ A vulnerability scanner can harm systems if misused, and its database lists an o
 
 ## Permissions
 
+This table shows the roles as installed. Except for Super Admin, administrators can change them and add their own; see [accounts](../modules/accounts.md#how-access-is-decided).
+
+**Working today**
+
+| Action | Super Admin | Security | Team leader | Engineer | Owner | Management |
+|---|---|---|---|---|---|---|
+| View assets | All | All | Team's | Team's, and with work assigned | Own | All |
+| Add assets | Yes | Yes | No | No | No | No |
+| Edit assets | All | All | No | No | No | No |
+| Delete assets (later: retire) | Yes | No | No | No | No | No |
+| View vulnerabilities | All | All | Team's | Assigned | On own assets | All |
+| View evidence | All | All | Team's | Assigned | On own assets | No |
+| Upload evidence, delete own uploads | All | All | Team's | Assigned | No | No |
+| Report by hand, edit, triage, reject, close | All | All | No | No | No | No |
+| Change severity | All | All | No | No | No | No |
+| Assign | All | All | Team's, to its members | No | No | No |
+| Start and resolve work | All | All | Assigned | Assigned | No | No |
+| Record a retest | All | All | No | No | No | No |
+| Reopen | All | All | No | No | On own assets | No |
+| Accept a risk | Yes | No | No | No | No | No |
+| Comment | All | All | Team's | Assigned | On own assets | No |
+| Create reports | All | All | Team's | Assigned | On own assets | All, without evidence |
+| View teams | All | All | Own teams | Own teams | Own teams | All |
+| Create a team, and lead it | Yes | Yes | Yes | Yes | Yes | No |
+| Edit a team, manage its members | All | No | Team's | No | No | No |
+| Delete teams | Yes | No | No | No | No | No |
+| Manage users, roles and settings; view the audit log | Yes | No | No | No | No | No |
+
+**Planned, with the module that needs it**
+
 | Action | Super Admin | Security | Team leader | Engineer | Owner | Management |
 |---|---|---|---|---|---|---|
 | Add a target | Yes | Yes | No | No | No | No |
 | Approve or revoke a target | Yes | No | No | No | No | No |
 | Start or cancel a scan | Yes | Yes | No | No | No | No |
-| View assets | All | All | Team's | Team's | Own | All |
-| Edit assets | All | All | No | No | No | No |
-| Retire assets | Yes | No | No | No | No | No |
-| View vulnerabilities | All | All | Team's | Assigned | On own assets | All |
-| View request and response evidence | All | All | Team's | Assigned | On own assets | No |
-| Change severity | Yes | Yes | No | No | No | No |
 | Create plans; give tasks to a team | Yes | Yes | No | No | No | No |
 | Assign tasks to members; set earlier dates | Yes | Yes | Team's | No | No | No |
 | Work on and submit tasks | No | No | Assigned | Assigned | No | No |
@@ -35,13 +59,10 @@ A vulnerability scanner can harm systems if misused, and its database lists an o
 | Request risk acceptance | Yes | Yes | Team's | No | No | No |
 | Decide risk acceptance | Yes | No | No | No | No | No |
 | View plans and progress | All | All | Team's | Team's | On own assets | All |
-| Comment | All | All | Team's | Assigned | On own assets | No |
-| Create reports | All | All | Team's | Assigned | On own assets | All, without evidence |
-| Manage users, settings and rules; view the audit log | Yes | No | No | No | No | No |
 
-"Engineer" is a user with the Software Team role. "Team leader" is an engineer who leads a team, and the column applies only to that team. Nobody decides their own remediation request or reviews their own fix, whatever their role; an installation therefore needs at least two Super Admins to accept a risk requested by one of them.
+"Engineer" is a user with the Software Team role. "Team leader" is someone with the Team Leader role in a team, shown here together with the Software Team role; the column applies only to that team. Nobody decides their own remediation request or reviews their own fix, whatever their role; an installation therefore needs at least two Super Admins to accept a risk requested by one of them.
 
-"Assigned" means part of a task assigned to the user. "Team's" means part of a task given to the team, or an asset the team is responsible for. Every view and download enforces this on the server; hiding a button is not enough. A record the user may not see returns 404.
+"Assigned" means assigned to the user, or part of a task assigned to them. A vulnerability the user reported counts too, except for working on it. "Team's" means assigned to the team, or on an asset the team is responsible for. Every view and download enforces this on the server; hiding a button is not enough. A record the user may not see returns 404.
 
 ## Staying in scope
 

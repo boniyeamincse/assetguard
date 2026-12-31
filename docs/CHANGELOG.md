@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- **Before updating:** people now see only what their role allows. Software Team users see work assigned to them and their teams' assets; Project Owners see the assets they own. Set the teams and the project owner of each asset, or these users will see empty lists.
+- Super Admins delete assets and accept risks; Security Team users no longer do.
 - New users without a chosen role get Software Team, which has less access, instead of Security Team.
 - **After updating:** present team members become Team Member. Choose the leaders on each team page.
 - The product is now shown as Ariba AssetGuard. Docker image, database and folder names stay the same.
@@ -28,6 +30,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Pages fit on a phone, and the menu button shows its icon.
 - Menus show one arrow instead of two, and opening the personal menu no longer causes a script error.
 - The page header shows the signed-in person on the pages for editing and deleting a user, not that user.
+- A critical vulnerability reported from an asset page notifies the same people as any other.
+- The asset report shows the number of vulnerabilities, which was always empty.
+- The audit log page answers "not allowed" instead of failing for people without access.
 - Removing a team member needs a POST request, and member actions no longer fail when signed out.
 - Deleting a team shows a confirmation.
 - The dashboard no longer says that all actions are logged; the audit log is not finished yet.
@@ -37,6 +42,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Vulnerability status history records the real previous status.
 
 ### Security
+- Every page, action and download checks permissions. Before, any signed-in user could view and change all assets and vulnerabilities, and export them.
+- Closing, reopening, starting work and deleting evidence need a POST request.
 - Someone who manages users, roles or a team cannot give or take over more access than they have.
 - Activating and deactivating users needs a POST request, which CSRF protection covers. Profile pictures are limited to images up to 5 MB.
 - Repeated failed sign-ins are limited. Changing your own email needs your current password.

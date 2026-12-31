@@ -21,7 +21,7 @@ In the larger apps, **views** handle HTTP, **services** change data, and **selec
 AssetGuard utilizes a relational database structure designed around its core entities.
 
 ### Core Models
-- **User**: Custom user model extending Django's AbstractUser with role-based access.
+- **User**: Custom user model extending Django's AbstractUser with one role. **Role** holds the permissions, and **Membership** gives a user a role in a team.
 - **Team**: Team management with member assignments and team types.
 - **Asset**: Tracks software/IT systems, components, and their criticality.
 - **Vulnerability**: Main bug/vulnerability tracking entity mapping to Assets.

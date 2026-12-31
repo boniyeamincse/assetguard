@@ -4,16 +4,14 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 
 | # | Module | Defect | Fixed in step |
 |---|---|---|---|
-| 1 | assets, vulnerabilities, reports | Any signed-in user can view and change everything, including deleting assets (tested) | 1.4 |
-| 4 | vulnerabilities, notifications | Close, reopen, start progress, delete evidence and notification actions change data on GET | 1.5 |
+| 4 | notifications | Mark as read and delete change data on GET | 1.5 |
 | 5 | vulnerabilities | Any text is accepted as a status (tested) | 1.5 |
 | 6 | audit | Only sign-ins and changes to users, roles and teams are recorded, not assets, vulnerabilities or settings | 1.6 |
-| 7 | vulnerabilities | Evidence files have no type or size check, and are not served in production | 1.7 |
+| 7 | vulnerabilities | Evidence files have no type or size check, are not served in production, and are served in development without a permission check | 1.7 |
 | 8 | vulnerabilities | "Retest Pending" in the menu shows every vulnerability, because its filter is not implemented (tested) | 1.8 |
-| 9 | vulnerabilities | A critical vulnerability added from an asset page notifies nobody (tested) | 1.8 |
 | 10 | vulnerabilities | The "open" filter leaves out `triaged` | 1.8 |
 | 11 | dashboard | "Top Risky Assets" shows the five newest assets, not the riskiest | 1.10 |
-| 13 | all lists | No query uses `select_related` or `prefetch_related`; the asset list ran 49 queries for 11 assets (tested) | 1.8 |
+| 13 | all lists | Team and report lists still run extra queries for each record. The asset list does not (tested) | 1.8 |
 | 16 | settings | Security and notification options are saved but have no effect; Platform and General edit the same values | 1.9 |
 | 17 | reports | The two PDF views repeat most of their code; CSV cells are not protected against formulas | 1.8 |
 | 18 | assets, vulnerabilities | Yearly codes can clash when two records are created at once | 1.8 |

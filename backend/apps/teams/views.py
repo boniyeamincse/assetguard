@@ -10,7 +10,13 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions import can, may_grant
-from core.permissions.views import PermissionMixin, RecordPermissionMixin, get_permitted, permission_required
+from core.permissions.views import (
+    PermissionMixin,
+    RecordPermissionMixin,
+    allowed_ids,
+    get_permitted,
+    permission_required,
+)
 
 from . import services
 from .forms import AddMembersForm, RoleInTeamForm, TeamCreateForm, TeamForm
@@ -43,8 +49,8 @@ class TeamListView(PermissionMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context['editable'] = set(Team.objects.allowed(user, 'teams.manage').values_list('pk', flat=True))
-        context['deletable'] = set(Team.objects.allowed(user, 'teams.delete').values_list('pk', flat=True))
+        context['editable'] = allowed_ids(context['teams'], user, 'teams.manage')
+        context['deletable'] = allowed_ids(context['teams'], user, 'teams.delete')
         context['team_types'] = Team.TEAM_TYPE_CHOICES
         context['statuses'] = Team.STATUS_CHOICES
         context['current_search'] = self.request.GET.get('search', '')

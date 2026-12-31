@@ -78,6 +78,8 @@ A Super Admin can change these two, or add team roles such as "Team Security Cha
 
 Change teams only through `apps/teams/services.py`. `Team.members` still works for reading. To add someone, create a `Membership`, because it holds the role.
 
+New here? The [user guide](../user-guide/users-teams-and-roles.md) explains the setup step by step.
+
 ## Works with
 
 - **[accounts](accounts.md):** provides the people and the roles

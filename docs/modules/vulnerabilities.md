@@ -45,4 +45,4 @@ Three scans in a row find the same expired certificate. AssetGuard shows **one**
 
 ## Progress
 
-Manual tracking works today, with defects 4, 5, 7, 8, 9 and 10 in [known defects](../development/known-defects.md). Steps 1.5 to 1.8 in [phase 1](../development/plan/phase-1.md); scanner results in [phase 3](../development/plan/phase-3.md).
+Manual tracking checks permissions for each record. Remaining issues include defects 5, 7, 8 and 10 in [known defects](../development/known-defects.md). Steps 1.5 to 1.8 in [phase 1](../development/plan/phase-1.md); scanner results in [phase 3](../development/plan/phase-3.md).

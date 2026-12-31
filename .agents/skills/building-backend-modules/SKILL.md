@@ -9,7 +9,7 @@ Views handle HTTP, services change data, selectors read it. Read `docs/modules/R
 
 ## Pattern
 
-`can()` and `record()` arrive in steps 1.4 and 1.6. Check that they exist before importing them.
+Permissions: `core/permissions/`, explained in `docs/modules/accounts.md` under "For developers". `record()` arrives in step 1.6; check that it exists before importing it.
 
 ```python
 # apps/targets/services/approval.py

@@ -42,4 +42,4 @@ Before a monthly meeting, a manager downloads a two-page summary: risk went down
 
 ## Progress
 
-Basic PDF and CSV work today, with defect 17 in [known defects](../development/known-defects.md). Improved in step 1.8 in [phase 1](../development/plan/phase-1.md) and step 5.4 in [phases 5 and 6](../development/plan/phase-5-6.md).
+PDF and CSV exports include only records the viewer can see. See defect 17 in [known defects](../development/known-defects.md). Improved in step 1.8 in [phase 1](../development/plan/phase-1.md) and step 5.4 in [phases 5 and 6](../development/plan/phase-5-6.md).

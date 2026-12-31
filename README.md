@@ -17,7 +17,7 @@ AssetGuard is a comprehensive web-based platform designed for modern Security Op
 
 * **Cyber-Enterprise Dashboard:** A beautifully designed glassmorphic UI giving you real-time visibility into your security posture.
 * **Vulnerability Tracking:** Complete lifecycle management from identification to remediation and re-testing.
-* **RBAC & Team Management:** 5 user roles. User, team, and settings management is limited to super admins; finer rules for assets and vulnerabilities are [still in progress](docs/security/README.md).
+* **RBAC & Team Management:** Single accounts, teams, and roles whose permissions you choose. Every page checks them. See [users, teams and roles](docs/user-guide/users-teams-and-roles.md).
 * **Deadline Tracking:** Due dates on vulnerabilities, with overdue items on the dashboard and in reports.
 * **Status History:** Every status change a user makes to a vulnerability is recorded with who made it and when.
 * **Exportable Reports:** Generate detailed PDF vulnerability reports instantly.
@@ -39,7 +39,8 @@ Planned next: a complete, self-hosted vulnerability management solution with a b
 All detailed documentation has been organized into our `docs/` folder:
 
 - 🚀 **[Features & Modules](docs/user-guide/features.md)**: Explore the core Django apps, security integrations, and performance optimizations.
-- 👥 **[Workflows & Roles](docs/user-guide/workflows.md)**: Learn about the 5 RBAC roles, the vulnerability lifecycle, and SLA policies.
+- 👥 **[Users, Teams & Roles](docs/user-guide/users-teams-and-roles.md)**: Decide who sees and does what.
+- 🔄 **[Workflows](docs/user-guide/workflows.md)**: The vulnerability lifecycle and SLA policies.
 - 🏗️ **[Architecture & Models](docs/architecture/current-system.md)**: Understand the database schema and URL routing structure.
 - ⚙️ **[Deployment & Troubleshooting](docs/deployment/deployment_and_troubleshooting.md)**: Find instructions on configuration, Gunicorn deployment, and debugging.
 - 💻 **[Development Workflow](docs/development/workflow.md)**: A step-by-step guide on how to edit, build, test, and push Docker images.

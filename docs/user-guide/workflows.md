@@ -4,17 +4,7 @@ This document outlines the operational procedures, access controls, and scoring 
 
 ## User Roles & Permissions
 
-AssetGuard has 5 roles. The table shows the intended permissions; asset, vulnerability and report rules are not fully enforced yet (see the [security notes](../security/README.md)):
-
-| Feature | Super Admin | Security | Software | Owner | Management |
-|---------|-------------|----------|----------|-------|-----------|
-| Dashboard | Full | Related | Assigned | Own | Read-only |
-| Users | Full | No | No | No | No |
-| Teams | Full | View | View | No | No |
-| Assets | Full | View/Create | View | Own | View |
-| Vulnerabilities | Full | Create/Edit/Retest | Assign Update | View/Comment | View |
-| Reports | Full | Security Reports | Assigned | Own Reports | View |
-| Audit Logs | Full | No | No | No | No |
+See [Users, teams and roles](users-teams-and-roles.md).
 
 ## Vulnerability Workflow
 

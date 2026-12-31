@@ -1,88 +1,88 @@
-from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect
+"""Actions on one vulnerability. The services check the permission for the record."""
 
-from apps.teams.models import Team
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_POST
+
+from apps.vulnerabilities.forms import AssignForm
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.services import workflow
+from core.permissions.views import permission_required
 
-User = get_user_model()
+
+def _get_visible(request, pk):
+    return get_object_or_404(Vulnerability.objects.allowed(request.user, 'vulnerabilities.view'), pk=pk)
 
 
 def _to_detail(pk):
     return redirect('vulnerabilities:vulnerability_detail', pk=pk)
 
 
-@login_required
+@permission_required('vulnerabilities.assign')
+@require_POST
 def vulnerability_assign(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    if request.method == 'POST':
-        user_id = request.POST.get('assigned_to')
-        team_id = request.POST.get('assigned_team')
-        workflow.assign(
-            vulnerability,
-            request.user,
-            user=get_object_or_404(User, pk=user_id) if user_id else None,
-            team=get_object_or_404(Team, pk=team_id) if team_id else None,
-        )
+    vulnerability = _get_visible(request, pk)
+    form = AssignForm(request.POST, actor=request.user)
+    if form.is_valid():
+        chosen = form.cleaned_data
+        workflow.assign(vulnerability, request.user, user=chosen['assigned_to'], team=chosen['assigned_team'])
+    else:
+        messages.error(request, 'You can assign only to active people and teams in the list.')
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.triage')
+@require_POST
 def vulnerability_update_status(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    if request.method == 'POST':
-        new_status = request.POST.get('status')
-        if new_status:
-            workflow.update_status(vulnerability, new_status, request.user)
+    vulnerability = _get_visible(request, pk)
+    new_status = request.POST.get('status')
+    if new_status:
+        workflow.update_status(vulnerability, new_status, request.user)
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.retest')
+@require_POST
 def vulnerability_retest(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    if request.method == 'POST':
-        result = request.POST.get('result')
-        if result:
-            workflow.record_retest(vulnerability, result, request.POST.get('note', ''), request.user)
+    vulnerability = _get_visible(request, pk)
+    result = request.POST.get('result')
+    if result:
+        workflow.record_retest(vulnerability, result, request.POST.get('note', ''), request.user)
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.triage')
+@require_POST
 def vulnerability_close(request, pk):
-    workflow.close(get_object_or_404(Vulnerability, pk=pk), request.user)
+    workflow.close(_get_visible(request, pk), request.user)
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.reopen')
+@require_POST
 def vulnerability_reopen(request, pk):
-    workflow.reopen(get_object_or_404(Vulnerability, pk=pk), request.user)
+    workflow.reopen(_get_visible(request, pk), request.user)
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.work')
+@require_POST
 def resolve_bug(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    user = request.user
-    allowed = user == vulnerability.assigned_to or user.is_super_admin() or user.role_id == 'software_team'
-    if allowed and request.method == 'POST':
-        workflow.resolve(vulnerability, user, request.POST.get('resolution_note', ''))
+    workflow.resolve(_get_visible(request, pk), request.user, request.POST.get('resolution_note', ''))
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.reopen')
+@require_POST
 def reopen_bug(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    user = request.user
-    if user.is_super_admin() or user.role_id == 'security_team' or vulnerability.asset.project_owner == user:
-        workflow.reopen_resolved(vulnerability, user)
+    workflow.reopen_resolved(_get_visible(request, pk), request.user)
     return _to_detail(pk)
 
 
-@login_required
+@permission_required('vulnerabilities.work')
+@require_POST
 def mark_in_progress(request, pk):
-    vulnerability = get_object_or_404(Vulnerability, pk=pk)
-    allowed = request.user == vulnerability.assigned_to or request.user.is_super_admin()
-    if allowed and vulnerability.status in ('assigned', 'reopened'):
+    vulnerability = _get_visible(request, pk)
+    if vulnerability.status in ('assigned', 'reopened'):
         workflow.start_progress(vulnerability, request.user)
     return _to_detail(pk)

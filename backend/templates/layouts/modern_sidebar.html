@@ -30,6 +30,8 @@
             </li>
 
             <!-- Asset Management -->
+            {% can 'assets.view' as views_assets %}
+            {% if views_assets %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="asset-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -42,13 +44,17 @@
                 </button>
                 <ul id="asset-menu" class="submenu">
                     <li><a href="{% url 'assets:asset_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'assets' and request.resolver_match.url_name == 'asset_list' %}active{% endif %}">All Assets</a></li>
-                    {% if user.is_super_admin or user.is_security_team %}
+                    {% can 'assets.add' as adds_assets %}
+                    {% if adds_assets %}
                     <li><a href="{% url 'assets:asset_create' %}" class="submenu-link {% if request.resolver_match.app_name == 'assets' and request.resolver_match.url_name == 'asset_create' %}active{% endif %}">Create Asset</a></li>
                     {% endif %}
                 </ul>
             </li>
+            {% endif %}
 
             <!-- Vulnerabilities -->
+            {% can 'vulnerabilities.view' as views_vulnerabilities %}
+            {% if views_vulnerabilities %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="vuln-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,15 +67,19 @@
                 </button>
                 <ul id="vuln-menu" class="submenu">
                     <li><a href="{% url 'vulnerabilities:vulnerability_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'vulnerabilities' and request.resolver_match.url_name == 'vulnerability_list' and not request.GET.filter %}active{% endif %}">All Bugs</a></li>
-                    {% if user.is_super_admin or user.is_security_team %}
+                    {% can 'vulnerabilities.report' as reports_bugs %}
+                    {% if reports_bugs %}
                     <li><a href="{% url 'vulnerabilities:vulnerability_create' %}" class="submenu-link {% if request.resolver_match.app_name == 'vulnerabilities' and request.resolver_match.url_name == 'vulnerability_create' %}active{% endif %}">Report Bug</a></li>
                     {% endif %}
                     <li><a href="{% url 'vulnerabilities:vulnerability_list' %}?filter=ready_for_retest" class="submenu-link {% if request.GET.filter == 'ready_for_retest' %}active{% endif %}">Retest Pending</a></li>
                     <li><a href="{% url 'vulnerabilities:vulnerability_list' %}?filter=closed" class="submenu-link {% if request.GET.filter == 'closed' %}active{% endif %}">Closed</a></li>
                 </ul>
             </li>
+            {% endif %}
 
             <!-- Reports -->
+            {% can 'reports.create' as creates_reports %}
+            {% if creates_reports %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="reports-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,6 +97,7 @@
                     <li><a href="{% url 'reports:export_csv' %}" class="submenu-link">Export CSV</a></li>
                 </ul>
             </li>
+            {% endif %}
 
             <!-- User management -->
             {% can 'users.manage' as manages_users %}
@@ -123,7 +134,8 @@
             {% endif %}
 
             <!-- Settings -->
-            {% if user.is_super_admin or user.is_superuser %}
+            {% can 'settings.manage' as manages_settings %}
+            {% if manages_settings %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="settings-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,11 +148,11 @@
                     </svg>
                 </button>
                 <ul id="settings-menu" class="submenu">
-                    <li><a href="{% url 'settings:platform_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'platform_settings' %}active{% endif %}">Platform</a></li>
-                    <li><a href="{% url 'settings:general_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'general_settings' %}active{% endif %}">General Settings</a></li>
-                    <li><a href="{% url 'settings:server_monitor' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'server_monitor' %}active{% endif %}">Server Monitor</a></li>
-                    <li><a href="{% url 'settings:notification_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'notification_settings' %}active{% endif %}">Notifications</a></li>
-                    <li><a href="{% url 'settings:security_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'security_settings' %}active{% endif %}">Security</a></li>
+                    {% if manages_settings %}<li><a href="{% url 'settings:platform_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'platform_settings' %}active{% endif %}">Platform</a></li>{% endif %}
+                    {% if manages_settings %}<li><a href="{% url 'settings:general_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'general_settings' %}active{% endif %}">General Settings</a></li>{% endif %}
+                    {% if manages_settings %}<li><a href="{% url 'settings:server_monitor' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'server_monitor' %}active{% endif %}">Server Monitor</a></li>{% endif %}
+                    {% if manages_settings %}<li><a href="{% url 'settings:notification_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'notification_settings' %}active{% endif %}">Notifications</a></li>{% endif %}
+                    {% if manages_settings %}<li><a href="{% url 'settings:security_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'security_settings' %}active{% endif %}">Security</a></li>{% endif %}
                 </ul>
             </li>
             {% endif %}

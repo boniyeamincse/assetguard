@@ -1,8 +1,14 @@
+from django.db.models import Prefetch
+
 from apps.assets.models import Asset
 
 
-def assets_for_report(asset_id=None):
-    """All assets, or only the one with the given primary key."""
-    if asset_id:
-        return Asset.objects.filter(pk=asset_id)
-    return Asset.objects.all()
+def with_vulnerabilities(assets, user):
+    """Load what the counts and risk score need: only vulnerabilities this user may see."""
+    vulnerabilities = Asset._meta.get_field('vulnerabilities').related_model.objects  # assets cannot import that module
+    visible = vulnerabilities.allowed(user, 'vulnerabilities.view')
+    return assets.prefetch_related(Prefetch('vulnerabilities', visible, to_attr='visible_vulnerabilities'))
+
+
+def visible_assets(user):
+    return with_vulnerabilities(Asset.objects.allowed(user, 'assets.view'), user)

@@ -1,63 +1,72 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from apps.assets.forms import AssetForm
 from apps.assets.models import Asset
+from apps.assets.selectors.assets import visible_assets, with_vulnerabilities
 from core.pagination import DEFAULT_PAGE_SIZE
-
-ASSET_FIELDS = [
-    'asset_name',
-    'domain',
-    'request_id',
-    'asset_type',
-    'description',
-    'business_owner',
-    'project_owner',
-    'software_team',
-    'security_team',
-    'technology_stack',
-    'production_url',
-    'staging_url',
-    'repository_url',
-    'server_ip',
-    'database_name',
-    'criticality',
-    'status',
-]
+from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids
 
 
-class AssetListView(LoginRequiredMixin, ListView):
-    model = Asset
+class AssetListView(PermissionMixin, ListView):
+    permission = 'assets.view'
     template_name = 'assets/asset_list.html'
     context_object_name = 'assets'
     paginate_by = DEFAULT_PAGE_SIZE
 
+    def get_queryset(self):
+        return visible_assets(self.request.user)
 
-class AssetDetailView(LoginRequiredMixin, DetailView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['editable'] = allowed_ids(context['assets'], self.request.user, 'assets.edit')
+        context['deletable'] = allowed_ids(context['assets'], self.request.user, 'assets.retire')
+        return context
+
+
+class AssetDetailView(RecordPermissionMixin, DetailView):
+    permission = visible = 'assets.view'
     model = Asset
     template_name = 'assets/asset_detail.html'
     context_object_name = 'asset'
 
+    def get_queryset(self):
+        return with_vulnerabilities(super().get_queryset(), self.request.user)
 
-class AssetCreateView(LoginRequiredMixin, CreateView):
+
+class AssetFormMixin:
     model = Asset
+    form_class = AssetForm
     template_name = 'assets/asset_form.html'
-    fields = ASSET_FIELDS
     success_url = reverse_lazy('assets:asset_list')
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'actor': self.request.user}
+
+
+class AssetCreateView(AssetFormMixin, PermissionMixin, CreateView):
+    permission = 'assets.add'
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
         return super().form_valid(form)
 
 
-class AssetUpdateView(LoginRequiredMixin, UpdateView):
-    model = Asset
-    template_name = 'assets/asset_form.html'
-    fields = ASSET_FIELDS
-    success_url = reverse_lazy('assets:asset_list')
+class AssetUpdateView(AssetFormMixin, RecordPermissionMixin, UpdateView):
+    permission = 'assets.edit'
+    visible = 'assets.view'
 
 
-class AssetDeleteView(LoginRequiredMixin, DeleteView):
+class AssetDeleteView(RecordPermissionMixin, DeleteView):
+    permission = 'assets.retire'
+    visible = 'assets.view'
     model = Asset
     template_name = 'assets/asset_confirm_delete.html'
     success_url = reverse_lazy('assets:asset_list')
+
+    def form_valid(self, form):
+        self.object.delete()
+        messages.success(self.request, f'Asset {self.object.asset_code} deleted.')
+        return redirect(self.success_url)

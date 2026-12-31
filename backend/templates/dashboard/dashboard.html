@@ -6,6 +6,7 @@
 
 {% block content %}
 <div class="page-title">Dashboard</div>
+{% include 'components/partial_counts.html' %}
 
 <div class="row g-4">
     <div class="col-md-4 col-lg-2">
@@ -104,7 +105,10 @@
         <div class="glass-card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title"><i class="fas fa-bolt text-warning me-2"></i>Recent Vulnerabilities</h5>
+                {% can 'vulnerabilities.view' as views_vulnerabilities %}
+                {% if views_vulnerabilities %}
                 <a href="{% url 'vulnerabilities:vulnerability_list' %}" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
+                {% endif %}
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -141,7 +145,10 @@
         <div class="glass-card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title"><i class="fas fa-chart-bar text-danger me-2"></i>Top Risky Assets</h5>
+                {% can 'assets.view' as views_assets %}
+                {% if views_assets %}
                 <a href="{% url 'assets:asset_list' %}" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
+                {% endif %}
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">

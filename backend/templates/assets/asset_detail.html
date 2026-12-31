@@ -5,10 +5,14 @@
 {% block page_title %}Asset Details{% endblock %}
 
 {% block content %}
+{% can 'assets.edit' asset as edits %}
+{% can 'vulnerabilities.report' asset as reports_bugs %}
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h2 class="page-title">{{ asset.asset_code }} - {{ asset.asset_name }}</h2>
     <div>
+        {% if edits %}
         <a href="{% url 'assets:asset_edit' asset.pk %}" class="btn btn-warning"><i class="fas fa-edit"></i> Edit</a>
+        {% endif %}
         <a href="{% url 'assets:asset_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
     </div>
 </div>
@@ -48,6 +52,14 @@
                     <label><strong>Business Owner:</strong></label>
                     <p>{{ asset.business_owner|default:"Not specified" }}</p>
                 </div>
+                <div class="mb-2">
+                    <label><strong>Project Owner:</strong></label>
+                    <p>{{ asset.project_owner.get_full_name|default:"Not specified" }}</p>
+                </div>
+                <div class="mb-2">
+                    <label><strong>Teams:</strong></label>
+                    <p>{{ asset.software_team.team_name|default:"No software team" }}, {{ asset.security_team.team_name|default:"no security team" }}</p>
+                </div>
             </div>
         </div>
     </div>
@@ -58,6 +70,7 @@
                 <h5 class="card-title">Bug / Vulnerability Summary</h5>
             </div>
             <div class="card-body">
+                {% include 'components/partial_counts.html' %}
                 <div class="mb-2">
                     <label><strong>Total Bugs:</strong></label>
                     <p>{{ asset.get_vulnerability_count }}</p>
@@ -88,7 +101,9 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Bug List</h5>
+                {% if reports_bugs %}
                 <a href="{% url 'assets:asset_bug_create' asset.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-plus"></i> Create Bug</a>
+                {% endif %}
             </div>
             <div class="card-body">
                 <table class="table table-sm">
@@ -102,7 +117,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for vuln in asset.vulnerabilities.all %}
+                        {% for vuln in asset.visible_vulnerabilities %}
                         <tr>
                             <td>{{ vuln.vulnerability_code }}</td>
                             <td>{{ vuln.title|truncatewords:8 }}</td>

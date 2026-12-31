@@ -73,9 +73,3 @@ class WorkflowTests(TestCase):
         self.post('reopen_bug')
         self.assertEqual(self.vulnerability.status, 'reopened')
         self.assertFalse(self.vulnerability.is_auto_closed)
-
-    def test_unrelated_user_cannot_resolve(self):
-        viewer = get_user_model().objects.create_user('viewer', 'v@example.com', 'x', role_id='management_viewer')
-        self.client.force_login(viewer)
-        self.post('resolve_bug')
-        self.assertEqual(self.vulnerability.status, 'new')

@@ -7,7 +7,8 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 ### Accounts
 - User authentication (login/logout)
 - User profile management
-- User CRUD operations
+- User management
+- Roles with permissions you choose
 - Password change functionality
 
 ### Dashboard
@@ -19,7 +20,7 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 
 ### Teams
 - Team creation and management
-- Team member assignments
+- Team members, each with a role in the team
 - Team type classification
 - Team filtering and search
 
@@ -48,7 +49,7 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Print-ready reports
 
 ### Audit
-- Audit log page for super admins
+- Audit log page for people with that permission
 - Recording of application actions is not implemented yet
 
 ## Security Features
@@ -61,7 +62,7 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Secure password hashing (PBKDF2)
 - Status history for vulnerabilities
 - Sessions expire after 24 hours
-- Super-admin-only user, team and settings management
+- Permission check on every page, action and download
 
 See the [security notes](../security/README.md) for known limitations.
 

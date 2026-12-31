@@ -1,6 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from apps.assets.models import Asset
+from apps.assets.selectors.assets import visible_assets
 from apps.vulnerabilities.models import Vulnerability
 
 
@@ -17,5 +19,7 @@ class AssetTests(TestCase):
             Vulnerability.objects.create(
                 asset=asset, title='t', description='d', bug_type='xss', severity=severity, status=status
             )
+        admin = get_user_model().objects.create_superuser('admin', 'admin@example.com', 'x')
+        asset = visible_assets(admin).get()
         self.assertEqual(asset.calculate_risk_score(), 17)
         self.assertEqual(asset.get_risk_rating(), 'Medium Risk')

@@ -1,8 +1,6 @@
-from django.contrib.auth import get_user_model
+from apps.accounts.selectors.users import active_users_with
 
 from .models import Notification
-
-User = get_user_model()
 
 
 def create_notification(
@@ -146,19 +144,12 @@ def notify_bug_auto_closed(vulnerability):
 
 
 def notify_critical_bug_created(vulnerability, sender):
-    """Notify super admins, security team, and management when critical bug is created"""
+    """Notify everyone who may see all vulnerabilities when a critical one is reported"""
     title = f'CRITICAL BUG CREATED: {vulnerability.vulnerability_code}'
     message = f'Critical bug detected in {vulnerability.asset.asset_name}: {vulnerability.title}'
     action_url = f'/vulnerabilities/{vulnerability.pk}/'
 
-    # Get all super admins and security team members
-    super_admins = User.objects.filter(role='super_admin', is_active=True)
-    security_team = User.objects.filter(role='security_team', is_active=True)
-    management = User.objects.filter(role='management_viewer', is_active=True)
-
-    recipients = list(super_admins) + list(security_team) + list(management)
-
-    for recipient in recipients:
+    for recipient in active_users_with('vulnerabilities.view'):
         if recipient != sender:
             create_notification(
                 recipient=recipient,

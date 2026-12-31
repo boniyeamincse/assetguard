@@ -1,30 +1,59 @@
 from django import forms
 
+from apps.assets.models import Asset
+from core.forms import limit_choices
+from core.permissions import can
+
 from .models import Vulnerability
-
-VULNERABILITY_FIELDS = [
-    'asset',
-    'title',
-    'description',
-    'bug_type',
-    'severity',
-    'priority',
-    'cvss_score',
-    'affected_url',
-    'affected_parameter',
-    'steps_to_reproduce',
-    'impact',
-    'recommendation',
-    'due_date',
-    'assigned_to',
-    'assigned_team',
-]
+from .selectors.assignment import assignable_teams, assignable_users
 
 
-class AssetVulnerabilityForm(forms.ModelForm):
+class VulnerabilityForm(forms.ModelForm):
+    """Leaves out the fields this user may not change."""
+
     class Meta:
         model = Vulnerability
-        fields = VULNERABILITY_FIELDS
-        widgets = {
-            'asset': forms.HiddenInput(),
-        }
+        fields = [
+            'asset',
+            'title',
+            'description',
+            'bug_type',
+            'severity',
+            'priority',
+            'cvss_score',
+            'affected_url',
+            'affected_parameter',
+            'steps_to_reproduce',
+            'impact',
+            'recommendation',
+            'due_date',
+            'assigned_to',
+            'assigned_team',
+        ]
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        present = self.instance if self.instance.pk else None
+        limit_choices(self, 'asset', Asset.objects.allowed(actor, 'vulnerabilities.report'))
+        if can(actor, 'vulnerabilities.assign', present):
+            limit_choices(self, 'assigned_to', assignable_users(actor))
+            limit_choices(self, 'assigned_team', assignable_teams(actor))
+        else:
+            del self.fields['assigned_to'], self.fields['assigned_team']
+        if present and not can(actor, 'vulnerabilities.change_severity', present):
+            del self.fields['severity'], self.fields['cvss_score']
+
+
+class AssetVulnerabilityForm(VulnerabilityForm):
+    class Meta(VulnerabilityForm.Meta):
+        widgets = {'asset': forms.HiddenInput()}
+
+
+class AssignForm(forms.Form):
+    assigned_to = forms.ModelChoiceField(queryset=None, required=False)
+    assigned_team = forms.ModelChoiceField(queryset=None, required=False)
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['assigned_to'].queryset = assignable_users(actor)
+        self.fields['assigned_team'].queryset = assignable_teams(actor)

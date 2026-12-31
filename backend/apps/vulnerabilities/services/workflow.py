@@ -1,5 +1,7 @@
 """Status changes in the vulnerability lifecycle.
 
+Each function checks the user's permission for the record.
+
 Every change made by a user is saved together with a status history entry that
 records the status the vulnerability really had before the change.
 """
@@ -17,6 +19,7 @@ from apps.notifications.services import (
 )
 from apps.vulnerabilities.models import RetestResult, VulnerabilityStatusHistory
 from apps.vulnerabilities.selectors.vulnerabilities import due_for_auto_close
+from core.permissions import require
 
 AUTO_CLOSE_AFTER = timedelta(days=10)
 
@@ -36,6 +39,7 @@ def _change_status(vulnerability, new_status, changed_by, note=''):
 
 
 def assign(vulnerability, changed_by, user=None, team=None):
+    require(changed_by, 'vulnerabilities.assign', vulnerability)
     note_parts = []
     if user:
         vulnerability.assigned_to = user
@@ -51,6 +55,8 @@ def assign(vulnerability, changed_by, user=None, team=None):
 
 
 def update_status(vulnerability, new_status, changed_by):
+    code = 'vulnerabilities.accept_risk' if new_status == 'risk_accepted' else 'vulnerabilities.triage'
+    require(changed_by, code, vulnerability)
     if new_status == 'fixed':
         vulnerability.fixed_at = timezone.now()
     elif new_status == 'closed':
@@ -59,6 +65,7 @@ def update_status(vulnerability, new_status, changed_by):
 
 
 def record_retest(vulnerability, result, note, retested_by):
+    require(retested_by, 'vulnerabilities.retest', vulnerability)
     new_status = vulnerability.status
     if result == 'passed':
         new_status = 'verified_fixed'
@@ -71,20 +78,24 @@ def record_retest(vulnerability, result, note, retested_by):
 
 
 def close(vulnerability, changed_by):
+    require(changed_by, 'vulnerabilities.triage', vulnerability)
     vulnerability.closed_at = timezone.now()
     _change_status(vulnerability, 'closed', changed_by)
 
 
 def reopen(vulnerability, changed_by):
+    require(changed_by, 'vulnerabilities.reopen', vulnerability)
     _change_status(vulnerability, 'reopened', changed_by)
 
 
 def start_progress(vulnerability, changed_by):
+    require(changed_by, 'vulnerabilities.work', vulnerability)
     _change_status(vulnerability, 'in_progress', changed_by, f'Marked in progress by {changed_by.get_full_name()}')
 
 
 def resolve(vulnerability, resolved_by, resolution_note=''):
     """Mark as resolved; it closes automatically unless reopened in time."""
+    require(resolved_by, 'vulnerabilities.work', vulnerability)
     now = timezone.now()
     vulnerability.resolved_by = resolved_by
     vulnerability.resolved_at = now
@@ -96,6 +107,7 @@ def resolve(vulnerability, resolved_by, resolution_note=''):
 
 def reopen_resolved(vulnerability, changed_by):
     """Reopen and clear everything recorded when it was resolved."""
+    require(changed_by, 'vulnerabilities.reopen', vulnerability)
     vulnerability.resolved_by = None
     vulnerability.resolved_at = None
     vulnerability.auto_close_at = None

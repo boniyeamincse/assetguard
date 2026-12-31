@@ -9,7 +9,7 @@
 | I want to | Read, in this order |
 |---|---|
 | Understand AssetGuard | [Introduction](overview/introduction.md), [glossary](overview/glossary.md), [modules](modules/README.md) |
-| Use it today | [Features](user-guide/features.md), [workflows and roles](user-guide/workflows.md) |
+| Use it today | [Features](user-guide/features.md), [users, teams and roles](user-guide/users-teams-and-roles.md), [workflows](user-guide/workflows.md) |
 | Install it today | [Deployment and troubleshooting](deployment/deployment_and_troubleshooting.md) |
 | Decide what to build | [Requirements](product/requirements.md), [rules](product/rules.md), [roadmap](product/roadmap.md) |
 | Develop it | [Contributing](../CONTRIBUTING.md), [current system](architecture/current-system.md), [modules](modules/README.md), [plan](development/plan/README.md) |
@@ -28,7 +28,7 @@
 | `security/` | [Current protections](security/README.md) and [scanner security](security/scanner-security.md) |
 | `deployment/` | [Install today](deployment/deployment_and_troubleshooting.md) and the [planned installer](deployment/installation-and-operations.md) |
 | `development/` | [Plan](development/plan/README.md), [known defects](development/known-defects.md), [Docker workflow](development/workflow.md) |
-| `user-guide/` | [Features](user-guide/features.md) and [workflows](user-guide/workflows.md) of the current version |
+| `user-guide/` | [Features](user-guide/features.md), [users, teams and roles](user-guide/users-teams-and-roles.md) and [workflows](user-guide/workflows.md) of the current version |
 | `legal/` | [Licensing policy](legal/licensing-policy.md) |
 | `api/` | [API status](api/README.md) |
 | `archive/` | Old documents, kept for history: [specification v2.0](archive/specification-v2.md), [build summary](archive/build-summary.md) |

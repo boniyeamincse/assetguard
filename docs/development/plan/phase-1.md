@@ -62,7 +62,7 @@ Added at the owner's request to complete the sign-in and account pages.
 ## 1.5 Safe actions and status rules
 
 **Build**
-- `require_POST` for every change, and forms with CSRF tokens instead of links
+- `require_POST` for the notification actions, the last changes possible with GET, and forms with CSRF tokens instead of links
 - One `transition()` service that applies the status table; remove other writes to `status`
 - Move `resolve` and `retest` to the new flow. Data migration: any unknown status becomes `triaged`, with a history entry
 

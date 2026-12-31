@@ -32,6 +32,16 @@ def get_permitted(queryset, user, code, *, visible, **lookup):
     return record
 
 
+def allowed_ids(records, user, code):
+    """The ids of those records on a list page for which to show an action."""
+    ids = [record.pk for record in records]
+    return (
+        set(type(records[0]).objects.allowed(user, code).filter(pk__in=ids).values_list('pk', flat=True))
+        if ids
+        else set()
+    )
+
+
 class PermissionMixin(LoginRequiredMixin):
     permission = None
 

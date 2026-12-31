@@ -1,8 +1,7 @@
 import csv
 from io import BytesIO
 
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from reportlab.lib import colors
@@ -11,48 +10,46 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from apps.assets.models import Asset
-from apps.assets.selectors.assets import assets_for_report
-from apps.vulnerabilities.models import Vulnerability
-from apps.vulnerabilities.selectors.vulnerabilities import overdue
+from apps.assets.selectors.assets import visible_assets
+from apps.teams.models import Team
+from apps.vulnerabilities.selectors.vulnerabilities import overdue, visible_vulnerabilities
+from core.permissions.views import permission_required
 
 
-@login_required
+@permission_required('reports.create')
 def reports_index(request):
     return render(request, 'reports/reports_index.html')
 
 
-@login_required
+@permission_required('reports.create')
 def asset_report(request):
-    assets = Asset.objects.all()
+    assets = visible_assets(request.user)
     context = {'assets': assets}
     return render(request, 'reports/asset_report.html', context)
 
 
-@login_required
+@permission_required('reports.create')
 def vulnerability_report(request):
-    vulnerabilities = Vulnerability.objects.all()
+    vulnerabilities = visible_vulnerabilities(request.user)
     context = {'vulnerabilities': vulnerabilities}
     return render(request, 'reports/vulnerability_report.html', context)
 
 
-@login_required
+@permission_required('reports.create')
 def team_report(request):
-    from apps.teams.models import Team
-
-    teams = Team.objects.all()
+    teams = Team.objects.allowed(request.user, 'teams.view')
     context = {'teams': teams}
     return render(request, 'reports/team_report.html', context)
 
 
-@login_required
+@permission_required('reports.create')
 def overdue_report(request):
-    overdue_vulnerabilities = overdue()
+    overdue_vulnerabilities = overdue(request.user)
     context = {'vulnerabilities': overdue_vulnerabilities}
     return render(request, 'reports/overdue_report.html', context)
 
 
-@login_required
+@permission_required('reports.create')
 def export_csv(request):
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="vulnerabilities.csv"'
@@ -60,7 +57,7 @@ def export_csv(request):
     writer = csv.writer(response)
     writer.writerow(['Code', 'Title', 'Asset', 'Severity', 'Status', 'Assigned To', 'Created At'])
 
-    vulnerabilities = Vulnerability.objects.all()
+    vulnerabilities = visible_vulnerabilities(request.user)
     for vuln in vulnerabilities:
         writer.writerow(
             [
@@ -77,10 +74,10 @@ def export_csv(request):
     return response
 
 
-@login_required
+@permission_required('reports.create')
 def export_reports(request):
-    assets = Asset.objects.all()
-    vulnerabilities = Vulnerability.objects.all()
+    assets = visible_assets(request.user)
+    vulnerabilities = visible_vulnerabilities(request.user)
     context = {
         'assets': assets,
         'total_vulnerabilities': vulnerabilities.count(),
@@ -89,9 +86,15 @@ def export_reports(request):
     return render(request, 'reports/export_reports.html', context)
 
 
-@login_required
+@permission_required('reports.create')
 def export_asset_report_pdf(request):
+    assets = visible_assets(request.user)
+    vulns = visible_vulnerabilities(request.user)
     asset_id = request.GET.get('asset_id')
+    if asset_id:
+        if not asset_id.isdecimal() or not assets.filter(pk=asset_id).exists():
+            raise Http404
+        assets, vulns = assets.filter(pk=asset_id), vulns.filter(asset_id=asset_id)
 
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = (
@@ -127,7 +130,6 @@ def export_asset_report_pdf(request):
     elements.append(Spacer(1, 0.3 * inch))
 
     # Assets Section
-    assets = assets_for_report(asset_id)
 
     elements.append(Paragraph(f'Assets: {assets.count()}', heading_style))
 
@@ -138,7 +140,7 @@ def export_asset_report_pdf(request):
             asset.asset_name,
             asset.get_asset_type_display(),
             asset.get_criticality_display(),
-            str(asset.vulnerabilities.count()),
+            str(asset.get_vulnerability_count()),
         ]
         for asset in assets
     )
@@ -162,8 +164,6 @@ def export_asset_report_pdf(request):
     elements.append(Spacer(1, 0.3 * inch))
 
     # Vulnerabilities Section
-    vulns = Vulnerability.objects.filter(asset_id=asset_id) if asset_id else Vulnerability.objects.all()
-
     elements.append(PageBreak())
     elements.append(Paragraph(f'Vulnerabilities: {vulns.count()}', heading_style))
 
@@ -204,7 +204,7 @@ def export_asset_report_pdf(request):
     return response
 
 
-@login_required
+@permission_required('reports.create')
 def export_vulnerability_report_pdf(request):
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = (
@@ -239,7 +239,7 @@ def export_vulnerability_report_pdf(request):
     elements.append(Paragraph(f'Generated on {timezone.localtime().strftime("%B %d, %Y")}', styles['Normal']))
     elements.append(Spacer(1, 0.3 * inch))
 
-    vulns = Vulnerability.objects.all()
+    vulns = visible_vulnerabilities(request.user)
     elements.append(Paragraph(f'Total Vulnerabilities: {vulns.count()}', heading_style))
 
     vuln_data = [['Code', 'Title', 'Asset', 'Severity', 'Status', 'Assigned']]
