@@ -31,10 +31,10 @@ A module changes only its own tables. Other modules call its services and select
 | [dashboard](dashboard.md) | Overview pages and daily snapshots | Basic | take snapshot |
 | [reports](reports.md) | PDF and CSV output | Yes | build report |
 | [targets](targets.md) | Targets, approval, exclusions | Yes | create, approve, revoke |
-| [scans](scans.md) | Profiles, scans, stages, findings, schedules | No | request, cancel, finish stage |
+| [scans](scans.md) | Profiles, scans, stages, findings, schedules | Partly | request, cancel, finish stage |
 | [remediation](remediation.md) | Plans, tasks, reviews, requests | No | assign, submit, review, decide |
 | `core` | Permission policy, yearly counters, shared helpers | Yes | `can()`, `allowed()` |
-| [scanner](scanner.md) | Engine; no tables or pages | No | run a scan |
+| [scanner](scanner.md) | Engine; no tables or pages | Partly | run a scan |
 
 ## Allowed dependencies
 

@@ -49,6 +49,11 @@ def periodic(cron, *, name=None):
     return register
 
 
+def start_named(queue, name, *, at=None, **arguments):
+    """Like `start`, for a job whose code this process does not have. `at` is the earliest time to run it."""
+    return app.configure_task(name, queue=queue, schedule_at=at).defer(**arguments)
+
+
 def start(task, **arguments):
     """Queue a job in the current database transaction. A rollback removes it."""
     return task.defer(**arguments)

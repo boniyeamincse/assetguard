@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'apps.assets',
     'apps.targets',
     'apps.vulnerabilities',
+    'apps.scans',
     'apps.reports',
     'apps.audit',
     'apps.notifications',
@@ -178,6 +179,7 @@ EMAIL_ENABLED = bool(SITE_URL and (EMAIL_HOST or 'smtp' not in EMAIL_BACKEND))
 # Networks of AssetGuard itself, never scanned even when a target includes them.
 OWN_NETWORKS = config('OWN_NETWORKS', default='', cast=Csv())
 # Job queue, used through core/jobs.py. Failed jobs stay visible to administrators.
+PROCRASTINATE_IMPORT_PATHS = ['scanner.tasks']  # imported by workers only
 PROCRASTINATE_WORKER_DEFAULTS = {'delete_jobs': 'successful'}
 PASSWORD_RESET_TIMEOUT = 86400  # 24 hours
 

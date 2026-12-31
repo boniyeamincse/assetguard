@@ -18,7 +18,10 @@ from apps.assets.models import Asset
 from apps.dashboard.models import DailySnapshot
 from apps.dashboard.tasks import daily_snapshot
 from apps.notifications.models import Notification
+from apps.scans.models import Profile
+from apps.scans.services import request_scan
 from apps.settings.models import SystemSetting
+from apps.targets.models import Target
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.tasks import close_and_reopen, remind_before_auto_close
 from core import jobs
@@ -156,6 +159,17 @@ class QueueTests(TransactionTestCase):
         ):
             self.work(worker)
         self.assertEqual(ProcrastinateJob.objects.get().status, 'failed')
+
+    def test_a_requested_scan_reaches_the_scanner(self):
+        user = get_user_model().objects.create_user('root', 'root@example.com', 'x', role_id='super_admin')
+        profile = Profile.objects.create(name='Find', kind='discovery')
+        target = Target.objects.create(kind='ip', value='192.0.2.1', permission_note='Test', approval_status='approved')
+        scan = request_scan(actor=user, target_id=target.pk, profile_id=profile.pk)
+        self.assertEqual(ProcrastinateJob.objects.get().queue_name, jobs.SCANS)
+        with app.replace_connector(app.connector.get_worker_connector()) as worker:
+            worker.run_worker(queues=[jobs.SCANS], wait=False, install_signal_handlers=False)
+        scan.refresh_from_db()
+        self.assertEqual((scan.status, scan.stages.first().status), ('failed', 'skipped'))  # no tools yet
 
     @staticmethod
     def fail_with_secret():

@@ -12,6 +12,8 @@ ACTIONS = {
     'target.revoked': 'Approval of a scan target withdrawn',
     'target.exclusion_added': 'Exclusion added to a scan target',
     'target.exclusion_removed': 'Exclusion removed from a scan target',
+    'scan.requested': 'Scan requested',
+    'scan.cancelled': 'Scan cancelled',
     'vulnerability.created': 'Vulnerability reported',
     'vulnerability.updated': 'Vulnerability changed',
     'vulnerability.assigned': 'Vulnerability assignment changed',

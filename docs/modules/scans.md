@@ -36,6 +36,8 @@ Karim starts a Full scan of an approved network. The page shows "Checking servic
 - [Scanning](../product/rules.md#7-scanning)
 - [Scan states](../architecture/platform.md#scan-states)
 - [Profiles](../architecture/scanner-engine.md#profiles)
+- The same target and profile can wait or run only once at a time
+- Outside the scan times of the target, a scan waits until they begin
 
 ## Works with
 
@@ -46,4 +48,6 @@ Karim starts a Full scan of an approved network. The page shows "Checking servic
 
 ## Progress
 
-Not built. Steps 2.3, 2.4, 2.9 and 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
+Records, states, permissions, request and cancel were built in step 2.4. There are no pages yet, and no stage can run: a scan started now ends as "failed" and says so. Next: steps 2.7, 2.9 and 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
+
+For developers: people's actions are in `services/requests.py`, the scanner's reports in `services/progress.py`, and `services/states.py` is the only place that changes a status. Lock the target before its scans.

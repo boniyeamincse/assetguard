@@ -87,7 +87,7 @@ TEAMS = {
 }
 INSTALLATION = {
     'admin': {code for code, permission in PERMISSIONS.items() if not permission.scoped},
-    'security': {'assets.add', 'targets.view', 'targets.add', 'teams.create'},
+    'security': {'assets.add', 'targets.view', 'targets.add', 'scans.view', 'scans.run', 'teams.create'},
     'management': set(),
     'owner': {'teams.create'},
     'lead': {'teams.create'},

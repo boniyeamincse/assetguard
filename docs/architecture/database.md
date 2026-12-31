@@ -52,24 +52,25 @@ erDiagram
 ### `assets_service`
 `asset`, `address`, `port`, `protocol`, `name`, `product`, `version`, `is_open`, `first_seen`, `last_seen`. Unique on `asset`, `address`, `port`, `protocol`.
 
-### `scans_profile`
-`name`, `kind`, `settings` (JSON checked against a schema), `is_builtin`.
+### `scans_profile` (built)
+`name`, `kind` (`discovery`, `quick`, `full` or `web`; decides the stages), `settings` (only known names and values), `is_builtin`.
 
-### `scans_scan`
+### `scans_scan` (built)
 | Column | Notes |
 |---|---|
-| `target`, `asset`, `profile`, `schedule` | `asset` is set when only one asset is scanned |
-| `kind` | `scan` or `retest` |
+| `target`, `profile` | Only one waiting or running scan for each pair |
 | `status` | See [scan states](platform.md#scan-states) |
-| `scope_snapshot`, `settings_snapshot` | What was approved and used at the start |
-| `tool_versions`, `rule_pack_version` | For explaining results later |
-| `requested_by`, `queued_at`, `started_at`, `finished_at` | |
-| `heartbeat_at`, `cancel_requested_at` | Recovery and cancel |
+| `status_note` | Why it was cancelled, is partial or failed |
+| `scope_snapshot`, `settings_snapshot` | What was approved and chosen. Narrowed at the start if something was forbidden meanwhile |
+| `requested_by`, `queued_at`, `started_at`, `finished_at` | A finished scan always has `finished_at` |
+| `cancel_requested_at` | |
 
-### `scans_stage`
-`scan`, `name`, `status`, `progress`, `started_at`, `finished_at`, `error_summary`. Unique on `scan`, `name`.
+Added by the steps that use them: `heartbeat_at` (2.9), `tool_versions` (2.7), `rule_pack_version` (3.1), `asset` and `kind` (`scan` or `retest`), `schedule` (5.2).
 
-### `scans_finding`
+### `scans_stage` (built)
+`scan`, `name`, `position`, `status`, `done` and `total` ("12 of 40 hosts"), `started_at`, `finished_at`, `error_summary`. Unique on `scan`, `name`.
+
+### `scans_finding` (built, filled from step 3.2)
 | Column | Notes |
 |---|---|
 | `scan`, `vulnerability` | Unique together |

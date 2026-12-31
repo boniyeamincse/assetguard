@@ -24,7 +24,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.4 Scan records and states
 
-**Build:** Give each job queue its own worker, so that a long scan does not hold up maintenance. `apps/scans` with profile, scan, stage and finding models, and the `request_scan` and `request_cancel` services. Store scope (`apps.targets.selectors.scope_snapshot`) and settings snapshots. When the worker starts a scan, it adds the networks of its own interfaces to `own`. Allow only the state changes in the platform document.
+**Build:** Give each job queue its own worker, so that a long scan does not hold up maintenance. `apps/scans` with profile, scan, stage and finding models, and the `request_scan` and `request_cancel` services. Store scope (`apps.targets.selectors.scope_snapshot`) and settings snapshots. When the worker starts a scan, it adds its own networks to `own` (in a container; elsewhere only its own addresses). Allow only the state changes in the platform document.
 
 **Tests:** SCN-1, SCN-3 and SCN-4; editing a target does not change a queued scan; revoking approval cancels its scans.
 
@@ -42,7 +42,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.7 Host and port discovery
 
-**Build:** Naabu adapter in connect mode, without `-sV`. Orchestrator running scope, resolve, ports and save stages. Discovery profile.
+**Build:** Naabu adapter in connect mode, without `-sV`. The scope, resolve, ports and save stages, added to `STAGES` in `scanner/orchestrator/run.py`. After resolving a domain, wait if a running scan covers one of its addresses (SCN-3); `may_share_a_host()` cannot see this. Discovery profile.
 
 **Tests:** parser against recorded output of the pinned version; integration test on an isolated container network: correct hosts and ports, and no traffic to an excluded host.
 
@@ -54,7 +54,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.9 Cancel and recovery
 
-**Build:** heartbeat, cancel checks, retry of an unfinished stage, and a periodic job that finds stopped scans.
+**Build:** heartbeat, cancel checks inside a stage, a stop at the end of the scan times, retry of an unfinished stage, and a periodic job that finds stopped scans.
 
 **Tests:** stop the worker during each stage and restart it: no lost or duplicate assets; cancel ends the tool process within 10 seconds.
 

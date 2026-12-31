@@ -8,7 +8,8 @@ A vulnerability scanner can harm systems if misused, and its database lists an o
 
 - Only scan systems the organisation owns or has written permission to test.
 - A Security Team member adds a target and states why scanning is permitted. A Super Admin approves it. A Super Admin's own target needs their recorded confirmation that scanning is permitted.
-- Approval is checked when a scan is queued and again when it starts. Revoking it cancels running scans.
+- Approval is checked when a scan is queued and again when it starts. When it ends early, because it is withdrawn or needs renewing after a change, waiting scans are cancelled and running ones are told to stop.
+- A scan keeps the scope and settings it was queued with. At its start they can only become narrower: new exclusions, a lower speed and withdrawn approvals of other targets count at once.
 - Changing a target's address, reason or what it includes, allowing injection tests, or removing an exclusion requires new approval. Adding an exclusion does not.
 - An approval counts only for the target as the approver saw it. If it changed in the meantime, they must read it again.
 
@@ -28,6 +29,7 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 | Delete assets (later: retire) | Yes | No | No | No | No | No |
 | View, add and change scan targets | Yes | Yes | No | No | No | No |
 | Approve, reject or withdraw a scan target | Yes | No | No | No | No | No |
+| View, start and cancel scans | Yes | Yes | No | No | No | No |
 | View vulnerabilities | All | All | Team's | Assigned | On own assets | All |
 | View evidence | All | All | Team's | Assigned | On own assets | No |
 | Upload evidence, delete own uploads | All | All | Team's | Assigned | No | No |
@@ -50,7 +52,6 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 
 | Action | Super Admin | Security | Team leader | Engineer | Owner | Management |
 |---|---|---|---|---|---|---|
-| Start or cancel a scan | Yes | Yes | No | No | No | No |
 | Create plans; give tasks to a team | Yes | Yes | No | No | No | No |
 | Assign tasks to members; set earlier dates | Yes | Yes | Team's | No | No | No |
 | Work on and submit tasks | No | No | Assigned | Assigned | No | No |
@@ -70,7 +71,7 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 ## Staying in scope
 
 1. The scope module makes the decision, using the target, its exclusions and a fixed deny list.
-2. The deny list always covers loopback, link-local (including cloud metadata addresses), multicast, and AssetGuard's own networks and services. The administrator lists the last in `OWN_NETWORKS`.
+2. The deny list always covers loopback, link-local (including cloud metadata addresses), multicast, and AssetGuard's own networks and services. The administrator lists the last in `OWN_NETWORKS`. The scanner adds the address of the database and its own: in a container the whole container network, on an ordinary machine only its own addresses, because the network around it is the one people want to scan.
 3. Private addresses are allowed only when an approved target includes them.
 4. A domain is resolved first. If any of its addresses may not be contacted, the domain is refused, because a tool may use any of them. Its addresses are contacted only if the target allows resolved addresses or another approved target includes them.
 5. Redirects and discovered links are checked again before use.

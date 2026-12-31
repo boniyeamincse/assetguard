@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.4 | Claude Opus 5.6 | finished
+
+- Done: `apps/scans` with request, cancel and states; `scanner/orchestrator`; one worker for each queue.
+- Differs from the plan: at its start a scan's scope may become narrower, because exclusions always win. Only a container protects its whole network; otherwise nobody could scan their own office.
+- Good to know: lock the target, then the scans. A joined `select_for_update` without `of` caused a deadlock.
+- Good to know: `STAGES` in `scanner/orchestrator/run.py` is empty, so every scan ends as failed. There is no built-in profile; step 2.7 adds Discovery.
+- Not done: a scan whose worker dies stays running and blocks its hosts until step 2.9.
+- Next: step 2.5. It downloads pinned tools; ask the owner first.
+
 ## 2027-01-01 | after step 2.3 | Claude Opus 5.6 | finished
 
 - Done: the owner chose this addition. Super Admins get a notification when a job fails for good.
@@ -85,10 +94,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: auditing evidence access required the download route from step 1.7. The development media route now serves only profile pictures. Keep the download service and test its logging when adding soft deletion.
 - Not tested: live database, proxy deployment or browser. No retention schedule was installed.
 - Next: step 1.7. Finish evidence validation, randomized storage names and soft deletion.
-
-## 2026-12-31 | step 1.5 | Codex | finished
-
-- Done: checked the status matrix, conflicting updates, notification POST actions and migration from 0003 on isolated PostgreSQL.
-- Good to know: the existing notification forms already had CSRF tokens. The auto-close command now also reopens dated risks. No schedule was installed. Existing undated acceptances need owner review.
-- Not tested: live database or browser. Open counts and filters stay in step 1.8.
-- Next: step 1.6. Record workflow changes in the same transaction as their status history.

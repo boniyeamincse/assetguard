@@ -4,6 +4,7 @@ from django.db import IntegrityError, transaction
 from apps.audit.services import differences, record
 from apps.targets.addresses import Kind, network, normalise, normalise_target
 from apps.targets.models import Exclusion, Target
+from apps.targets.signals import approval_ended
 from core.permissions import require
 
 # Changing one of these returns the target to "pending". Only adding an exclusion never needs approval.
@@ -22,6 +23,7 @@ def ask_again(target, actor):
     target.requested_by = actor
     target.approved_by = target.approved_at = target.approval_expires_on = None
     target.decision_note = ''
+    approval_ended.send(sender=Target, target=target, actor=actor)
 
 
 def _save(instance):

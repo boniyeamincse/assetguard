@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.audit.services import record
 from apps.targets.models import Target
+from apps.targets.signals import approval_ended
 
 from .targets import ask_again, lock_target
 
@@ -72,6 +73,7 @@ def reject_target(*, actor, target_id, note):
 def revoke_target(*, actor, target_id, note):
     target = lock_target(actor, target_id, 'targets.approve')
     _require_status(target, Approval.APPROVED)
+    approval_ended.send(sender=Target, target=target, actor=actor)
     return _decide(target, actor, Approval.REVOKED, 'target.revoked', _reason(note, 'Say why you withdraw it.'))
 
 

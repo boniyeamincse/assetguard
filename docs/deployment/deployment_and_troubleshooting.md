@@ -61,13 +61,14 @@ Put Nginx or another HTTPS proxy in front of it, and run it under systemd for au
 
 ## Background worker
 
-The worker runs queued and scheduled jobs. The Docker image starts it for you. Without Docker, keep one running beside Gunicorn, for example as a second systemd service:
+Workers run scans and scheduled jobs. The Docker image starts one for each queue. Without Docker, keep both running beside Gunicorn, for example as systemd services:
 
 ```bash
-DJANGO_SETTINGS_MODULE=config.settings.production python manage.py procrastinate worker --queues scans,maintenance
+DJANGO_SETTINGS_MODULE=config.settings.production python manage.py procrastinate worker --queues maintenance
+DJANGO_SETTINGS_MODULE=config.settings.production python manage.py procrastinate worker --queues scans
 ```
 
-In development, run `make worker` in `backend/`. Running more than one worker is safe.
+In development, `make worker` in `backend/` serves both queues. Running more than one worker is safe.
 
 | Job | When | By hand |
 |---|---|---|

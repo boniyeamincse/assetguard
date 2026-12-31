@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.5 | Codex | finished
+
+- Done: checked the status matrix, conflicting updates, notification POST actions and migration from 0003 on isolated PostgreSQL.
+- Good to know: the existing notification forms already had CSRF tokens. The auto-close command now also reopens dated risks. No schedule was installed. Existing undated acceptances need owner review.
+- Not tested: live database or browser. Open counts and filters stay in step 1.8.
+- Next: step 1.6. Record workflow changes in the same transaction as their status history.
+
 ## 2026-12-31 | step 1.2a, user list | Codex | finished
 
 - Done: made the user list responsive and kept the existing account permissions and filters.

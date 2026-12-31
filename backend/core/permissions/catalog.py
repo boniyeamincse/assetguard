@@ -23,6 +23,7 @@ class Permission:
 AREAS = {
     'assets': 'Assets',
     'targets': 'Scan targets',
+    'scans': 'Scans',
     'vulnerabilities': 'Vulnerabilities',
     'reports': 'Reports',
     'teams': 'Teams',
@@ -47,6 +48,8 @@ PERMISSIONS = {
         _installation('targets.view', 'View scan targets'),
         _installation('targets.add', 'Add and change scan targets'),
         _installation('targets.approve', 'Approve, reject and withdraw scan targets'),
+        _installation('scans.view', 'View scans'),
+        _installation('scans.run', 'Start and cancel scans'),
         Permission('vulnerabilities.view', 'View vulnerabilities'),
         Permission('vulnerabilities.view_evidence', 'View evidence files'),
         Permission('vulnerabilities.manage_evidence', 'Upload evidence and delete own uploads'),
