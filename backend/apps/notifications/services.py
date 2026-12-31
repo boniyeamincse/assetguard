@@ -1,6 +1,23 @@
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+
 from apps.accounts.selectors.users import active_users_with
 
 from .models import Notification
+
+
+def mark_read(recipient, pk):
+    get_object_or_404(Notification, pk=pk, recipient=recipient, is_deleted=False).mark_as_read()
+
+
+def mark_all_read(recipient):
+    Notification.objects.filter(recipient=recipient, is_read=False, is_deleted=False).update(
+        is_read=True, read_at=timezone.now()
+    )
+
+
+def delete_notification(recipient, pk):
+    get_object_or_404(Notification, pk=pk, recipient=recipient).soft_delete()
 
 
 def create_notification(

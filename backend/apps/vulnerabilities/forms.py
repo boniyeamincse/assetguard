@@ -4,7 +4,7 @@ from apps.assets.models import Asset
 from core.forms import limit_choices
 from core.permissions import can
 
-from .models import Vulnerability
+from .models import RetestResult, Vulnerability
 from .selectors.assignment import assignable_teams, assignable_users
 
 
@@ -57,3 +57,23 @@ class AssignForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['assigned_to'].queryset = assignable_users(actor)
         self.fields['assigned_team'].queryset = assignable_teams(actor)
+
+
+class StatusForm(forms.Form):
+    status = forms.ChoiceField(choices=Vulnerability.STATUS_CHOICES)
+    reason = forms.CharField(required=False)
+    risk_accepted_until = forms.DateField(required=False)
+
+
+class ReasonForm(forms.Form):
+    reason = forms.CharField()
+
+
+class ResolveForm(forms.Form):
+    resolution_note = forms.CharField(required=False)
+    retest = forms.BooleanField(required=False)
+
+
+class RetestForm(forms.Form):
+    result = forms.ChoiceField(choices=RetestResult.RESULT_CHOICES)
+    note = forms.CharField(required=False)

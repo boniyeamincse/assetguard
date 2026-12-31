@@ -65,8 +65,8 @@ class Notification(models.Model):
         if not self.is_read:
             self.is_read = True
             self.read_at = timezone.now()
-            self.save()
+            self.save(update_fields=['is_read', 'read_at'])
 
     def soft_delete(self):
         self.is_deleted = True
-        self.save()
+        self.save(update_fields=['is_deleted'])

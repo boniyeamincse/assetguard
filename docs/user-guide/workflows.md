@@ -20,9 +20,12 @@ Ready for Retest → Retesting → Reopened → Assigned
 → In Progress → Fixed → Ready for Retest
 ```
 
-### Alternative Workflows
-- **Risk Accepted**: Directly from New/Triaged/Assigned
-- **Rejected**: From New/Triaged
+### Resolution and review
+
+- For a manual report, choose **Resolve and request retest** or **Resolve and auto-close in 10 days**. Both record the fix first. Reopening cancels the timer.
+- Start a retest before recording its result. A pass allows closure. A partial fix goes back to the retest queue. A failure needs a reason and reopens the record.
+- Rejection and risk acceptance are available from New, Triaged, Assigned, In Progress and Reopened. Give a reason for either choice. Only a Super Admin can accept risk, with an end date up to one year ahead.
+- Give a reason when reopening a record. The daily `python manage.py auto_close_bugs` job also reopens expired risk acceptances. Run it from `backend/` every day.
 
 ## SLA Policy
 

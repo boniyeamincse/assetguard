@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
+from . import services
 from .models import Notification
 
 
@@ -18,36 +20,28 @@ def notification_list(request):
     return render(request, 'notifications/list.html', context)
 
 
+def _success(request):
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'status': 'success'})
+    return redirect('notifications:notification_list')
+
+
 @login_required
+@require_POST
 def mark_notification_read(request, pk):
-    """Mark single notification as read"""
-    notification = get_object_or_404(Notification, pk=pk, recipient=request.user)
-    notification.mark_as_read()
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({'status': 'success'})
-
-    return redirect('notifications:notification_list')
+    services.mark_read(request.user, pk)
+    return _success(request)
 
 
 @login_required
+@require_POST
 def mark_all_notifications_read(request):
-    """Mark all notifications as read"""
-    Notification.objects.filter(recipient=request.user, is_read=False, is_deleted=False).update(is_read=True)
-
-    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({'status': 'success'})
-
-    return redirect('notifications:notification_list')
+    services.mark_all_read(request.user)
+    return _success(request)
 
 
 @login_required
+@require_POST
 def delete_notification(request, pk):
-    """Soft delete notification"""
-    notification = get_object_or_404(Notification, pk=pk, recipient=request.user)
-    notification.soft_delete()
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({'status': 'success'})
-
-    return redirect('notifications:notification_list')
+    services.delete_notification(request.user, pk)
+    return _success(request)

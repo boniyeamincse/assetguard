@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.assets.models import Asset
@@ -62,12 +65,30 @@ class VulnerabilityAccessTests(TestCase):
         self.assertEqual(self.vulnerability.status, 'new')
         self.post(self.security, 'vulnerability_update_status', status='triaged')
         self.assertEqual(self.vulnerability.status, 'triaged')
-        self.post(self.admin, 'vulnerability_update_status', status='risk_accepted')
+        self.post(
+            self.admin,
+            'vulnerability_update_status',
+            status='risk_accepted',
+            reason='temporary exception',
+            risk_accepted_until=timezone.localdate() + timedelta(days=30),
+        )
         self.assertEqual(self.vulnerability.status, 'risk_accepted')
 
     def test_get_changes_nothing(self):
         self.client.force_login(self.admin)
-        for name in ('vulnerability_close', 'vulnerability_reopen', 'reopen_bug', 'mark_in_progress', 'resolve_bug'):
+        for name in (
+            'vulnerability_assign',
+            'vulnerability_update_status',
+            'vulnerability_retest',
+            'comment_add',
+            'evidence_upload',
+            'evidence_delete',
+            'vulnerability_close',
+            'vulnerability_reopen',
+            'reopen_bug',
+            'mark_in_progress',
+            'resolve_bug',
+        ):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(self.url(name)).status_code, 405)
 

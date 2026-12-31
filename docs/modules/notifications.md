@@ -38,4 +38,4 @@ A critical task is due tomorrow, so its engineer gets a reminder. It is not fini
 
 ## Progress
 
-In-app messages work today. Reminders and optional email come in step 4.6 in [phase 4](../development/plan/phase-4.md).
+Marking one or all messages as read and deleting a message require a signed-in POST with a CSRF token. Reminders and optional email come in step 4.6 in [phase 4](../development/plan/phase-4.md).

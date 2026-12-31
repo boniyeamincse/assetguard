@@ -6,9 +6,10 @@ from .models import RetestResult, Vulnerability, VulnerabilityComment, Vulnerabi
 @admin.register(Vulnerability)
 class VulnerabilityAdmin(admin.ModelAdmin):
     list_display = ('vulnerability_code', 'title', 'asset', 'severity', 'status', 'assigned_to', 'created_at')
+
     list_filter = ('severity', 'priority', 'status', 'bug_type', 'created_at')
     search_fields = ('vulnerability_code', 'title', 'description')
-    readonly_fields = ('vulnerability_code', 'created_at', 'updated_at')
+    readonly_fields = ('status', 'fixed_at', 'closed_at', 'vulnerability_code', 'created_at', 'updated_at')
     fieldsets = (
         ('Identification', {'fields': ('vulnerability_code', 'title', 'asset', 'description')}),
         ('Classification', {'fields': ('bug_type', 'severity', 'priority')}),
@@ -29,6 +30,13 @@ class VulnerabilityAdmin(admin.ModelAdmin):
         ('Status & Dates', {'fields': ('status', 'due_date', 'fixed_at', 'closed_at')}),
         ('Timestamps', {'fields': ('created_at', 'updated_at')}),
     )
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        # Django admin saves the whole model inside its change-form transaction.
+        if request.method == 'POST' and request.resolver_match.url_name == 'vulnerabilities_vulnerability_change':
+            return queryset.select_for_update(of=('self',))
+        return queryset
 
 
 @admin.register(VulnerabilityComment)

@@ -130,13 +130,13 @@ Add `requires_review`, on by default, in phase 4.
 ### `vulnerabilities_vulnerability`
 | Change | Reason |
 |---|---|
-| Add `source` (`manual` or `scanner`), `check_id`, `confidence` | Origin and certainty |
+| `source` (`manual` or `scanner`) added in 1.5. Add `check_id`, `confidence` | Origin and certainty |
 | Add `fingerprint`, `fingerprint_version`; fingerprint unique when set | Prevent duplicates |
 | Add `service`, optional | Where the problem is |
 | Add `cwe_id`, `cve_ids`, `cvss_vector`, `cvss_version` | Standards |
 | Add `is_known_exploited`, `epss_score` | Prioritisation |
 | Add `scanner_severity`, `severity_reason` | Keep the original severity when a user changes it |
-| Add `risk_accepted_until` | Accepted risk must be reviewed |
+| `risk_accepted_until` added in 1.5 | Accepted risk must be reviewed |
 | Add `first_seen`, `last_seen`, `last_checked` | History |
 | Move `assigned_to` and `assigned_team` to a task | One place for assignment. The migration creates a task for each open, assigned vulnerability; the old columns are removed in a later release |
 | Lengthen `affected_url` to 2,000 characters | Real URLs exceed the current 200 |

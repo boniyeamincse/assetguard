@@ -12,6 +12,13 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.5 | Codex | finished
+
+- Done: checked the status matrix, conflicting updates, notification POST actions and migration from 0003 on isolated PostgreSQL.
+- Good to know: the existing notification forms already had CSRF tokens. The auto-close command now also reopens dated risks. No schedule was installed. Existing undated acceptances need owner review.
+- Not tested: live database or browser. Open counts and filters stay in step 1.8.
+- Next: step 1.6. Record workflow changes in the same transaction as their status history.
+
 ## 2026-12-31 | step 1.2a, user list | Codex | finished
 
 - Done: made the user list responsive and kept the existing account permissions and filters.
@@ -81,13 +88,4 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: `make run` with `seed_data` gives demo accounts for looking at pages.
 - Good to know: the owner named the product Ariba AssetGuard. Templates use `{{ product_name }}`; documents may say AssetGuard for short.
 - Not done or not tested: the Show password button was not clicked in a browser.
-- Next: step 1.3.
-
-## 2026-12-31 | step 1.2 | Claude Opus 5.6 | finished
-
-- Done: unique emails, one active switch, protected last Super Admin, sign-in limit.
-- Good to know: change users only through `accounts/services/users.py`; it holds the locks and ends sessions. The Django admin is read-only for those fields.
-- Good to know: failed `--parallel` tests also show false "connection is closed" errors. Run without it to see the real one.
-- Good to know: activate and deactivate still work on GET; step 1.5 changes that.
-- Not done or not tested: nothing is pushed, so CI has not run. The owner pushes after the serious defects are fixed, because the defect list would be public.
 - Next: step 1.3.

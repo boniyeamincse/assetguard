@@ -1,88 +1,78 @@
-"""Actions on one vulnerability. The services check the permission for the record."""
+"""POST actions for a visible vulnerability. Services recheck access under lock."""
+
+from functools import wraps
 
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect
+from django.core.exceptions import ValidationError
+from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 
-from apps.vulnerabilities.forms import AssignForm
+from apps.vulnerabilities.forms import AssignForm, ReasonForm, ResolveForm, RetestForm, StatusForm
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.services import workflow
-from core.permissions.views import permission_required
+from core.permissions.views import get_permitted, permission_required
 
 
-def _get_visible(request, pk):
-    return get_object_or_404(Vulnerability.objects.allowed(request.user, 'vulnerabilities.view'), pk=pk)
+def action(permission, form_class=None):
+    def decorate(view):
+        @permission_required(permission)
+        @require_POST
+        @wraps(view)
+        def submit(request, pk):
+            get_permitted(Vulnerability.objects, request.user, permission, visible='vulnerabilities.view', pk=pk)
+            fields = {}
+            if form_class:
+                kwargs = {'actor': request.user} if form_class is AssignForm else {}
+                form = form_class(request.POST, **kwargs)
+                if not form.is_valid():
+                    for field, errors in form.errors.items():
+                        messages.error(request, f'{form[field].label}: {errors[0]}')
+                    return redirect('vulnerabilities:vulnerability_detail', pk=pk)
+                fields = form.cleaned_data
+            try:
+                view(pk, request.user, **fields)
+            except ValidationError as error:
+                messages.error(request, error.messages[0])
+            return redirect('vulnerabilities:vulnerability_detail', pk=pk)
+
+        return submit
+
+    return decorate
 
 
-def _to_detail(pk):
-    return redirect('vulnerabilities:vulnerability_detail', pk=pk)
+@action('vulnerabilities.assign', AssignForm)
+def vulnerability_assign(pk, actor, assigned_to, assigned_team):
+    workflow.assign(pk, actor, user=assigned_to, team=assigned_team)
 
 
-@permission_required('vulnerabilities.assign')
-@require_POST
-def vulnerability_assign(request, pk):
-    vulnerability = _get_visible(request, pk)
-    form = AssignForm(request.POST, actor=request.user)
-    if form.is_valid():
-        chosen = form.cleaned_data
-        workflow.assign(vulnerability, request.user, user=chosen['assigned_to'], team=chosen['assigned_team'])
-    else:
-        messages.error(request, 'You can assign only to active people and teams in the list.')
-    return _to_detail(pk)
+@action('vulnerabilities.triage', StatusForm)
+def vulnerability_update_status(pk, actor, status, reason, risk_accepted_until):
+    workflow.transition(pk, status, actor, reason=reason, until=risk_accepted_until)
 
 
-@permission_required('vulnerabilities.triage')
-@require_POST
-def vulnerability_update_status(request, pk):
-    vulnerability = _get_visible(request, pk)
-    new_status = request.POST.get('status')
-    if new_status:
-        workflow.update_status(vulnerability, new_status, request.user)
-    return _to_detail(pk)
+@action('vulnerabilities.retest', RetestForm)
+def vulnerability_retest(pk, actor, result, note):
+    workflow.record_retest(pk, actor, result, note)
 
 
-@permission_required('vulnerabilities.retest')
-@require_POST
-def vulnerability_retest(request, pk):
-    vulnerability = _get_visible(request, pk)
-    result = request.POST.get('result')
-    if result:
-        workflow.record_retest(vulnerability, result, request.POST.get('note', ''), request.user)
-    return _to_detail(pk)
+@action('vulnerabilities.triage')
+def vulnerability_close(pk, actor):
+    workflow.transition(pk, 'closed', actor)
 
 
-@permission_required('vulnerabilities.triage')
-@require_POST
-def vulnerability_close(request, pk):
-    workflow.close(_get_visible(request, pk), request.user)
-    return _to_detail(pk)
+@action('vulnerabilities.reopen', ReasonForm)
+def vulnerability_reopen(pk, actor, reason):
+    workflow.transition(pk, 'reopened', actor, reason=reason)
 
 
-@permission_required('vulnerabilities.reopen')
-@require_POST
-def vulnerability_reopen(request, pk):
-    workflow.reopen(_get_visible(request, pk), request.user)
-    return _to_detail(pk)
+reopen_bug = vulnerability_reopen
 
 
-@permission_required('vulnerabilities.work')
-@require_POST
-def resolve_bug(request, pk):
-    workflow.resolve(_get_visible(request, pk), request.user, request.POST.get('resolution_note', ''))
-    return _to_detail(pk)
+@action('vulnerabilities.work', ResolveForm)
+def resolve_bug(pk, actor, resolution_note, retest):
+    workflow.resolve(pk, actor, resolution_note, retest=retest)
 
 
-@permission_required('vulnerabilities.reopen')
-@require_POST
-def reopen_bug(request, pk):
-    workflow.reopen_resolved(_get_visible(request, pk), request.user)
-    return _to_detail(pk)
-
-
-@permission_required('vulnerabilities.work')
-@require_POST
-def mark_in_progress(request, pk):
-    vulnerability = _get_visible(request, pk)
-    if vulnerability.status in ('assigned', 'reopened'):
-        workflow.start_progress(vulnerability, request.user)
-    return _to_detail(pk)
+@action('vulnerabilities.work')
+def mark_in_progress(pk, actor):
+    workflow.transition(pk, 'in_progress', actor)

@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
@@ -6,7 +7,7 @@ from apps.notifications.services import notify_critical_bug_created
 from apps.vulnerabilities.forms import AssetVulnerabilityForm, VulnerabilityForm
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
-from apps.vulnerabilities.selectors.vulnerabilities import list_vulnerabilities
+from apps.vulnerabilities.selectors.vulnerabilities import available_actions, list_vulnerabilities
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions import can
 from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids, get_permitted
@@ -35,7 +36,11 @@ class VulnerabilityDetailView(RecordPermissionMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        if can(self.request.user, 'vulnerabilities.assign', self.object):
+        actions = available_actions(self.object, self.request.user)
+        context['actions'] = actions - {'assigned'}
+        if 'assigned' in actions or (
+            self.object.status == 'assigned' and can(self.request.user, 'vulnerabilities.assign', self.object)
+        ):
             context['assignable_users'] = assignable_users(self.request.user)
             context['assignable_teams'] = assignable_teams(self.request.user)
         return context
@@ -56,7 +61,6 @@ class VulnerabilityCreateView(VulnerabilityFormMixin, PermissionMixin, CreateVie
 
     def form_valid(self, form):
         form.instance.reported_by = self.request.user
-        form.instance.status = 'new'
         response = super().form_valid(form)
         if form.instance.severity == 'critical':
             notify_critical_bug_created(form.instance, self.request.user)
@@ -89,3 +93,10 @@ class AssetVulnerabilityCreateView(VulnerabilityCreateView):
 class VulnerabilityUpdateView(VulnerabilityFormMixin, RecordPermissionMixin, UpdateView):
     permission = 'vulnerabilities.triage'
     visible = 'vulnerabilities.view'
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        # A ModelForm saves the entire instance. Read under lock so an edit
+        # cannot put back a status that changed while the form was open.
+        self.queryset = Vulnerability.objects.select_for_update()
+        return super().post(request, *args, **kwargs)

@@ -1,0 +1,78 @@
+<div class="card mt-3">
+    <div class="card-header"><h5 class="card-title">Actions</h5></div>
+    <div class="card-body d-grid gap-3">
+        {% if 'in_progress' in actions %}
+        <form method="post" action="{% url 'vulnerabilities:mark_in_progress' vulnerability.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-info btn-sm w-100">Mark In Progress</button>
+        </form>
+        {% endif %}
+        {% if 'fixed' in actions %}
+        <form method="post" action="{% url 'vulnerabilities:resolve_bug' vulnerability.pk %}">
+            {% csrf_token %}
+            <label class="w-100">Resolution notes
+                <textarea name="resolution_note" class="form-control form-control-sm mb-2" rows="2"></textarea>
+            </label>
+            <button class="btn btn-success btn-sm w-100" name="retest" value="1">Resolve and request retest</button>
+            {% if vulnerability.source == 'manual' %}
+            <button class="btn btn-outline-primary btn-sm w-100 mt-2">Resolve and auto-close in 10 days</button>
+            {% endif %}
+        </form>
+        {% endif %}
+        {% if triages %}
+        <form method="post" action="{% url 'vulnerabilities:vulnerability_update_status' vulnerability.pk %}" class="d-grid gap-2">
+            {% csrf_token %}
+            {% if 'triaged' in actions %}<button class="btn btn-sm btn-primary" name="status" value="triaged">Mark triaged</button>{% endif %}
+            {% if 'retesting' in actions %}<button class="btn btn-sm btn-primary" name="status" value="retesting">Start retest</button>{% endif %}
+            {% if vulnerability.status == 'fixed' %}
+                {% if 'ready_for_retest' in actions %}<button class="btn btn-sm btn-primary" name="status" value="ready_for_retest">Request retest</button>{% endif %}
+                {% if 'waiting_for_auto_close' in actions %}<button class="btn btn-sm btn-outline-primary" name="status" value="waiting_for_auto_close">Auto-close in 10 days</button>{% endif %}
+            {% endif %}
+            {% if 'rejected' in actions or 'risk_accepted' in actions %}
+            <label>Reason for rejection or risk acceptance
+                <input name="reason" class="form-control form-control-sm">
+            </label>
+            {% if 'rejected' in actions %}<button class="btn btn-sm btn-outline-danger" name="status" value="rejected">Reject</button>{% endif %}
+            {% if 'risk_accepted' in actions %}
+            <label>Accept risk until
+                <input name="risk_accepted_until" type="date" class="form-control form-control-sm">
+            </label>
+            <button class="btn btn-sm btn-outline-warning" name="status" value="risk_accepted">Accept risk</button>
+            {% endif %}
+            {% endif %}
+        </form>
+        {% endif %}
+        {% if 'verified_fixed' in actions %}
+        <form method="post" action="{% url 'vulnerabilities:vulnerability_retest' vulnerability.pk %}" class="d-grid gap-2">
+            {% csrf_token %}
+            <label>Retest result
+                <select name="result" class="form-select form-select-sm" required>
+                    <option value="">Choose a result</option>
+                    <option value="passed">Passed</option>
+                    <option value="failed">Failed</option>
+                    <option value="partially_fixed">Partially fixed</option>
+                </select>
+            </label>
+            <label>Notes (required for a failed retest)
+                <textarea name="note" class="form-control form-control-sm" rows="2"></textarea>
+            </label>
+            <button class="btn btn-primary btn-sm">Record retest</button>
+        </form>
+        {% endif %}
+        {% if 'closed' in actions %}
+        <form method="post" action="{% url 'vulnerabilities:vulnerability_close' vulnerability.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-success btn-sm w-100">Close</button>
+        </form>
+        {% endif %}
+        {% if 'reopened' in actions %}
+        <form method="post" action="{% url 'vulnerabilities:reopen_bug' vulnerability.pk %}">
+            {% csrf_token %}
+            <label class="w-100">Reason for reopening
+                <input name="reason" class="form-control form-control-sm mb-2" required>
+            </label>
+            <button class="btn btn-warning btn-sm w-100">Reopen</button>
+        </form>
+        {% endif %}
+    </div>
+</div>

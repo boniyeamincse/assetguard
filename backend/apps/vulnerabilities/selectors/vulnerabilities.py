@@ -1,7 +1,8 @@
 from django.utils import timezone
 
-from apps.vulnerabilities.constants import OPEN_STATUSES
+from apps.vulnerabilities.constants import NEXT_STATUS, OPEN_STATUSES, STATUS_PERMISSION
 from apps.vulnerabilities.models import Vulnerability
+from core.permissions import can
 
 # Values of the ``filter`` query parameter on the list page.
 LIST_FILTERS = {
@@ -50,3 +51,16 @@ def dashboard_counts(user):
         risk_accepted=visible.filter(status='risk_accepted').count(),
     )
     return counts
+
+
+def available_actions(item, user):
+    """Show only actions available from this status for this person."""
+    actions = set()
+    for target in NEXT_STATUS.get(item.status, ()):
+        if target == 'auto_closed':
+            continue
+        if target == 'waiting_for_auto_close' and item.source != Vulnerability.Source.MANUAL:
+            continue
+        if can(user, STATUS_PERMISSION[target], item):
+            actions.add(target)
+    return actions

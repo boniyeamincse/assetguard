@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Vulnerability changes follow the status table and preserve history. Rejection, reopening and risk acceptance need a reason. Notification actions require POST.
+- Run migrations before starting the updated app. Unknown statuses move to Triaged with the original value in history. Existing reports default to manual. Review previously accepted risks without dates, as only dated acceptances reopen automatically. Run `python manage.py auto_close_bugs` daily for both deadlines.
 - The user list now fits phone screens. Clear filters in one click and select users to show bulk actions.
 - **Before updating:** people now see only what their role allows. Software Team users see work assigned to them and their teams' assets; Project Owners see the assets they own. Set the teams and the project owner of each asset, or these users will see empty lists.
 - Super Admins delete assets and accept risks; Security Team users no longer do.

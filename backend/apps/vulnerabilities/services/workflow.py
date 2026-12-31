@@ -1,13 +1,9 @@
-"""Status changes in the vulnerability lifecycle.
-
-Each function checks the user's permission for the record.
-
-Every change made by a user is saved together with a status history entry that
-records the status the vulnerability really had before the change.
-"""
+"""Serialize status changes and their history on the vulnerability row."""
 
 from datetime import timedelta
+from functools import partial
 
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -17,116 +13,175 @@ from apps.notifications.services import (
     notify_bug_reopened,
     notify_bug_resolved,
 )
-from apps.vulnerabilities.models import RetestResult, VulnerabilityStatusHistory
+from apps.vulnerabilities.constants import NEXT_STATUS, RETEST_OUTCOMES, STATUS_PERMISSION
+from apps.vulnerabilities.models import RetestResult, Vulnerability, VulnerabilityStatusHistory
+from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
 from apps.vulnerabilities.selectors.vulnerabilities import due_for_auto_close
 from core.permissions import require
 
 AUTO_CLOSE_AFTER = timedelta(days=10)
 
 
-def _change_status(vulnerability, new_status, changed_by, note=''):
-    old_status = vulnerability.status
-    vulnerability.status = new_status
-    with transaction.atomic():
-        vulnerability.save()
-        VulnerabilityStatusHistory.objects.create(
-            vulnerability=vulnerability,
-            old_status=old_status,
-            new_status=new_status,
-            changed_by=changed_by,
-            note=note,
-        )
+def _authorize(item, target, actor, result):
+    if actor is None:
+        if target == 'auto_closed':
+            return
+        if (
+            target == 'reopened'
+            and item.status == 'risk_accepted'
+            and item.risk_accepted_until
+            and item.risk_accepted_until <= timezone.localdate()
+        ):
+            return
+        raise ValidationError('This change needs a user.')
+    if target == 'auto_closed':
+        raise ValidationError('Only the scheduled job can auto-close a vulnerability.')
+    require(actor, 'vulnerabilities.view', item)
+    if result or (item.status == 'retesting' and target == 'ready_for_retest'):
+        require(actor, 'vulnerabilities.retest', item)
+    else:
+        require(actor, STATUS_PERMISSION[target], item)
 
 
-def assign(vulnerability, changed_by, user=None, team=None):
-    require(changed_by, 'vulnerabilities.assign', vulnerability)
-    note_parts = []
+def _validate(item, target, reason, result, until):
+    if target in ('reopened', 'rejected', 'risk_accepted') and not reason:
+        raise ValidationError('Enter a reason for this change.')
+    if result is not None and (item.status != 'retesting' or RETEST_OUTCOMES.get(result) != target):
+        raise ValidationError('Start a retest and choose a valid result.')
+    if item.source != Vulnerability.Source.MANUAL:
+        if target in ('waiting_for_auto_close', 'auto_closed'):
+            raise ValidationError('Only manual reports can auto-close.')
+        if target == 'verified_fixed' and result != 'passed' and not reason:
+            raise ValidationError('Record a passing retest or explain the verification.')
+    if target == 'auto_closed' and (not item.auto_close_at or item.auto_close_at > timezone.now()):
+        raise ValidationError('The waiting period has not ended.')
+    if target == 'risk_accepted':
+        today = timezone.localdate()
+        try:
+            limit = today.replace(year=today.year + 1)
+        except ValueError:  # Leap day
+            limit = today.replace(year=today.year + 1, day=28)
+        if not until or not today < until <= limit:
+            raise ValidationError('Choose a future risk end date within one year.')
+
+
+def _set_assignment(item, actor, user, team):
+    if not user and not team:
+        raise ValidationError('Choose a user or team.')
     if user:
-        vulnerability.assigned_to = user
-        note_parts.append(f'User: {user.get_full_name()}')
+        if not assignable_users(actor).filter(pk=user.pk).exists():
+            raise PermissionDenied
+        item.assigned_to = user
     if team:
-        vulnerability.assigned_team = team
-        note_parts.append(f'Team: {team.team_name}')
-    if not note_parts:
-        return
-    _change_status(vulnerability, 'assigned', changed_by, f'Assigned to {", ".join(note_parts)}')
-    if vulnerability.assigned_to:
-        notify_bug_assigned(vulnerability, vulnerability.assigned_to, changed_by)
+        if not assignable_teams(actor).filter(pk=team.pk).exists():
+            raise PermissionDenied
+        item.assigned_team = team
+    if item.assigned_to_id and (item.status != 'assigned' or user):
+        transaction.on_commit(partial(notify_bug_assigned, item, item.assigned_to, actor))
 
 
-def update_status(vulnerability, new_status, changed_by):
-    code = 'vulnerabilities.accept_risk' if new_status == 'risk_accepted' else 'vulnerabilities.triage'
-    require(changed_by, code, vulnerability)
-    if new_status == 'fixed':
-        vulnerability.fixed_at = timezone.now()
-    elif new_status == 'closed':
-        vulnerability.closed_at = timezone.now()
-    _change_status(vulnerability, new_status, changed_by)
-
-
-def record_retest(vulnerability, result, note, retested_by):
-    require(retested_by, 'vulnerabilities.retest', vulnerability)
-    new_status = vulnerability.status
-    if result == 'passed':
-        new_status = 'verified_fixed'
-        vulnerability.closed_at = timezone.now()
-    elif result == 'failed':
-        new_status = 'reopened'
-    with transaction.atomic():
-        RetestResult.objects.create(vulnerability=vulnerability, retested_by=retested_by, result=result, note=note)
-        _change_status(vulnerability, new_status, retested_by, f'Retest result: {result}')
-
-
-def close(vulnerability, changed_by):
-    require(changed_by, 'vulnerabilities.triage', vulnerability)
-    vulnerability.closed_at = timezone.now()
-    _change_status(vulnerability, 'closed', changed_by)
-
-
-def reopen(vulnerability, changed_by):
-    require(changed_by, 'vulnerabilities.reopen', vulnerability)
-    _change_status(vulnerability, 'reopened', changed_by)
-
-
-def start_progress(vulnerability, changed_by):
-    require(changed_by, 'vulnerabilities.work', vulnerability)
-    _change_status(vulnerability, 'in_progress', changed_by, f'Marked in progress by {changed_by.get_full_name()}')
-
-
-def resolve(vulnerability, resolved_by, resolution_note=''):
-    """Mark as resolved; it closes automatically unless reopened in time."""
-    require(resolved_by, 'vulnerabilities.work', vulnerability)
+def _apply_dates(item, target, actor, reason, until):
     now = timezone.now()
-    vulnerability.resolved_by = resolved_by
-    vulnerability.resolved_at = now
-    vulnerability.auto_close_at = now + AUTO_CLOSE_AFTER
-    vulnerability.resolution_note = resolution_note
-    _change_status(vulnerability, 'waiting_for_auto_close', resolved_by, f'Resolved by {resolved_by.get_full_name()}')
-    notify_bug_resolved(vulnerability, resolved_by)
+    if target == 'fixed':
+        item.fixed_at = now
+        item.resolved_by = actor
+        item.resolved_at = now
+        item.resolution_note = reason
+    elif target == 'waiting_for_auto_close':
+        item.auto_close_at = now + AUTO_CLOSE_AFTER
+        transaction.on_commit(partial(notify_bug_resolved, item, actor))
+    elif target == 'auto_closed':
+        item.auto_closed_at = item.closed_at = now
+        item.is_auto_closed = True
+        transaction.on_commit(partial(notify_bug_auto_closed, item))
+    elif target == 'closed':
+        item.closed_at = now
+    elif target == 'risk_accepted':
+        item.risk_accepted_until = until
+    elif target in ('reopened', 'in_progress'):
+        item.resolved_by = item.resolved_at = item.fixed_at = item.closed_at = None
+        item.auto_close_at = item.auto_closed_at = item.risk_accepted_until = None
+        item.is_auto_closed = False
+        item.resolution_note = ''
+        if target == 'reopened':
+            transaction.on_commit(partial(notify_bug_reopened, item, actor))
 
 
-def reopen_resolved(vulnerability, changed_by):
-    """Reopen and clear everything recorded when it was resolved."""
-    require(changed_by, 'vulnerabilities.reopen', vulnerability)
-    vulnerability.resolved_by = None
-    vulnerability.resolved_at = None
-    vulnerability.auto_close_at = None
-    vulnerability.auto_closed_at = None
-    vulnerability.is_auto_closed = False
-    vulnerability.resolution_note = ''
-    _change_status(vulnerability, 'reopened', changed_by, f'Reopened by {changed_by.get_full_name()}')
-    notify_bug_reopened(vulnerability, changed_by)
+@transaction.atomic
+def transition(pk, target, actor, *, reason='', until=None, result=None, user=None, team=None):
+    item = Vulnerability.objects.select_for_update().get(pk=pk)
+    old = item.status
+    if target not in NEXT_STATUS.get(old, ()):
+        raise ValidationError('That change is unavailable for the current status.')
+    _authorize(item, target, actor, result)
+    reason = reason.strip()
+    _validate(item, target, reason, result, until)
+    if target == 'assigned':
+        _set_assignment(item, actor, user, team)
+    if result:
+        RetestResult.objects.create(vulnerability=item, retested_by=actor, result=result, note=reason)
+    _apply_dates(item, target, actor, reason, until)
+    item.status = target
+    item.save()
+    VulnerabilityStatusHistory.objects.create(
+        vulnerability=item,
+        old_status=old,
+        new_status=target,
+        changed_by=actor,
+        note=reason or (f'Retest result: {result}' if result else f'Marked {item.get_status_display()}.'),
+    )
+    return item
+
+
+@transaction.atomic
+def assign(pk, actor, user=None, team=None):
+    item = Vulnerability.objects.select_for_update().get(pk=pk)
+    require(actor, 'vulnerabilities.view', item)
+    require(actor, 'vulnerabilities.assign', item)
+    if item.status == 'assigned':
+        # Changing only the assignee is not a status transition.
+        if (
+            (user or team)
+            and (not user or user.pk == item.assigned_to_id)
+            and (not team or team.pk == item.assigned_team_id)
+        ):
+            return
+        _set_assignment(item, actor, user, team)
+        item.save(update_fields=['assigned_to', 'assigned_team', 'updated_at'])
+        return
+    names = [str(person) for person in (user, team) if person]
+    transition(pk, 'assigned', actor, user=user, team=team, reason=f'Assigned to {", ".join(names)}')
+
+
+@transaction.atomic
+def resolve(pk, actor, note='', *, retest=False):
+    item = transition(pk, 'fixed', actor, reason=note)
+    target = 'ready_for_retest' if retest or item.source == Vulnerability.Source.SCANNER else 'waiting_for_auto_close'
+    transition(pk, target, actor)
+
+
+def record_retest(pk, actor, result, note):
+    if result not in RETEST_OUTCOMES:
+        raise ValidationError('Choose a valid retest result.')
+    transition(pk, RETEST_OUTCOMES[result], actor, reason=note, result=result)
+
+
+def _process_due(items, target, reason):
+    count = 0
+    for pk in items.values_list('pk', flat=True).iterator():
+        try:
+            transition(pk, target, None, reason=reason)
+        except (ValidationError, Vulnerability.DoesNotExist):
+            # Another worker may have changed the record since the initial query.
+            continue
+        count += 1
+    return count
 
 
 def auto_close_due():
-    """Close every resolved vulnerability whose waiting period is over."""
-    now = timezone.now()
-    count = 0
-    for vulnerability in due_for_auto_close(now):
-        vulnerability.status = 'auto_closed'
-        vulnerability.is_auto_closed = True
-        vulnerability.auto_closed_at = now
-        vulnerability.save()
-        notify_bug_auto_closed(vulnerability)
-        count += 1
-    return count
+    return _process_due(due_for_auto_close(timezone.now()), 'auto_closed', 'Ten-day waiting period ended.')
+
+
+def reopen_expired_risks():
+    due = Vulnerability.objects.filter(status='risk_accepted', risk_accepted_until__lte=timezone.localdate())
+    return _process_due(due, 'reopened', 'Risk acceptance expired.')
