@@ -1,7 +1,6 @@
 from contextlib import contextmanager
 
 from django.contrib import messages
-from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
@@ -32,7 +31,7 @@ class TeamListView(PermissionMixin, ListView):
 
     def get_queryset(self):
         queryset = Team.objects.allowed(self.request.user, 'teams.view').order_by('-created_at')
-        queryset = queryset.annotate(people=Count('memberships'))
+        queryset = queryset.with_member_count()
         search = self.request.GET.get('search', '')
         team_type = self.request.GET.get('type', '')
         status = self.request.GET.get('status', '')

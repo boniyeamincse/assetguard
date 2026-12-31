@@ -72,7 +72,7 @@ A role with any permission in an area can also view that area. A permission join
 | STA-8 | Seeing a fixed or closed vulnerability again reopens it |
 | STA-9 | Accepted risk has an end date, at most 1 year away. It reopens on that date |
 
-STA-4 changes today's code, which leaves out `fixed`, `ready_for_retest` and `retesting`: a fix is not proven until it is verified.
+A fix stays open while verification is pending.
 
 ## 3. Severity and priority
 

@@ -10,6 +10,9 @@ User = get_user_model()
 
 
 class TeamQuerySet(ScopedQuerySet):
+    def with_member_count(self):
+        return self.annotate(people=models.Count('memberships'))
+
     def active(self):
         return self.filter(status='active')
 

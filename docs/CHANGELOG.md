@@ -5,6 +5,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Retest Pending now shows only records ready for retest. Open includes triaged findings and fixes awaiting verification. This can increase counts and asset risk scores.
+- Team reports fetch member counts in one query. Both PDF exports share a layout. CSV exports mark potential formulas as text.
+- Run `make migrate` in `backend/` before creating assets or vulnerabilities. Locked yearly counters prevent duplicate codes during parallel creation.
 - New evidence files have a 5 MB limit. AssetGuard checks the extension and file contents, then stores the upload under a random name. Existing uploads stay in place. Removing evidence now hides it and keeps the file for review. Use the vulnerability page for file actions. Django admin shows metadata only.
 - Only Super Admins can open the Activity Log, including installations where a custom role previously had access. Filter by username, record, action and date. Asset and vulnerability changes, settings, exports and evidence access now appear in the log.
 - Apply migrations before starting the updated app. Keep evidence files off public media routes. Old direct links are replaced by permission-checked downloads on vulnerability pages.

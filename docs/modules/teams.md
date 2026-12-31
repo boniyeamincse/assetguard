@@ -88,4 +88,4 @@ New here? The [user guide](../user-guide/users-teams-and-roles.md) explains the 
 
 ## Progress
 
-Working today: teams, members and team roles. The setting for reviewing fixes comes with reviews in [phase 4](../development/plan/phase-4.md).
+Team lists and reports count members in the team query. The setting for reviewing fixes comes with reviews in [phase 4](../development/plan/phase-4.md).

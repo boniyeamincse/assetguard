@@ -12,6 +12,13 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.8 | Codex | finished
+
+- Done: reproduced all five defects on isolated PostgreSQL. Team reports dropped from 18 and 108 queries to 8 for both sizes. Twenty concurrent creations produced distinct codes in each app. Checked text and pagination in both PDF exports.
+- Good to know: list tests raise page size to 100 so the second measurement renders all rows. Apply core.0001 before creating records on an existing installation.
+- Not tested: production data, browser rendering or opening CSV files in spreadsheet software.
+- Next: step 1.9, working settings and SLA days.
+
 ## 2026-12-31 | step 1.7 | Codex | finished
 
 - Done: verified all eight file formats, size boundaries and download roles. Migrated a sample file from 0005 to 0006 on isolated PostgreSQL. Chromium confirmed that the original link through the app still works and that removed evidence returns 404.
@@ -77,12 +84,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: a test run that was stopped leaves its database behind. Run `manage.py test --noinput`.
 - Good to know: a page cannot replace a block of an included template, so `page_title` is in `base.html`.
 - Not done or not tested: importing users from a file.
-
-## 2026-12-31 | step 1.3 | Claude Opus 5.6 | finished
-
-- Done: editable roles, permission catalog and policy, a role for each team member, pages for all of it.
-- Good to know: the owner asked for custom roles and for teams made by users, so `is_leader` in the old plan became a team role.
-- Good to know: a user object reads its team roles once. In tests, load the user again after changing a membership.
-- Good to know: `TransactionTestCase` empties the roles table. Set `serialized_rollback = True`.
-- Not done or not tested: assets, vulnerabilities and reports do not check permissions until step 1.4.
-- Next: step 1.4.

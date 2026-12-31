@@ -95,7 +95,7 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 ## Handling results
 
 - Everything received from a target is untrusted. It is size-limited, stored as text and escaped on every page and in every report.
-- CSV cells that start with a formula character are neutralised. Today's CSV export does not do this; phase 1 fixes it.
+- CSV cells that start with a formula character are neutralised.
 - Cookies, authorisation headers and known secret formats are removed from evidence before saving.
 - Evidence uploads are limited by type and size, stored outside the web root, and downloaded only after a permission check.
 

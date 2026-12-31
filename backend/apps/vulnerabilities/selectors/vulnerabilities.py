@@ -6,7 +6,8 @@ from core.permissions import can
 
 # Values of the ``filter`` query parameter on the list page.
 LIST_FILTERS = {
-    'open': {'status__in': ['new', 'assigned', 'in_progress', 'reopened']},
+    'open': {'status__in': OPEN_STATUSES},
+    'ready_for_retest': {'status': 'ready_for_retest'},
     'waiting': {'status': 'waiting_for_auto_close'},
     'auto-closed': {'status': 'auto_closed'},
     'closed': {'status': 'closed'},

@@ -1,5 +1,5 @@
 # Statuses that count as open work in statistics, risk scores and reports.
-OPEN_STATUSES = ['new', 'triaged', 'assigned', 'in_progress', 'reopened']
+OPEN_STATUSES = ('new', 'triaged', 'assigned', 'in_progress', 'fixed', 'ready_for_retest', 'retesting', 'reopened')
 
 # Product rules, section 2. A missing edge is always forbidden.
 NEXT_STATUS = {

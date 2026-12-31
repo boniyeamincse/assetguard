@@ -155,7 +155,7 @@ Add `scan` and the result `inconclusive`.
 ## Integrity
 
 - Saving uses database constraints with insert-or-update, not a check followed by an insert, so parallel scans cannot create duplicates.
-- Yearly codes such as `AST-2026-0001` currently come from reading the last code, which can clash under parallel scans. They move to a locked counter table. The code format allows more than 9,999 records a year.
+- Asset and vulnerability codes use one locked row in `core_yearlycounter` per prefix and UTC year. On first use, the counter starts from the highest existing numeric suffix for that prefix and year. Numbers use at least four digits, for example `AST-2026-0001`.
 - Index vulnerabilities on status with severity, asset with status, and last seen; index findings on scan; index services on asset.
 
 ## Retention

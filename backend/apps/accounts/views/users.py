@@ -28,6 +28,7 @@ from apps.accounts.services.users import (
 from apps.audit.services import record
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin
+from core.utilities.csv import csv_text
 
 User = get_user_model()
 
@@ -263,12 +264,6 @@ class UserBulkView(UserPermissionMixin, View):
             messages.error(self.request, f'{username} was not changed. {reason}')
 
 
-def _csv_text(value):
-    """Text that a spreadsheet does not run as a formula."""
-    text = str(value)
-    return f"'{text}" if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
-
-
 class UserExportView(UserPermissionMixin, View):
     """The users of the list, with the same filters, as a CSV file."""
 
@@ -289,7 +284,7 @@ class UserExportView(UserPermissionMixin, View):
             details += [user.department, user.designation, user.phone]
             last_login = user.last_login.isoformat(timespec='minutes') if user.last_login else 'Never'
             writer.writerow(
-                [_csv_text(value) for value in details]
+                [csv_text(value) for value in details]
                 + [
                     'Yes' if user.is_active and not user.has_expired else 'No',
                     user.expires_on or '',
