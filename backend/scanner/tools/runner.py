@@ -219,3 +219,15 @@ def _stop(process):
                 time.sleep(0.05)
         _signal(process, signal.SIGKILL)
         process.wait()
+        _wait_for_children(process.pid)
+
+
+def _wait_for_children(group):
+    """Killed processes need a moment to end. Until then they could still send something."""
+    deadline = time.monotonic() + GRACE
+    while time.monotonic() < deadline:
+        try:
+            os.killpg(group, 0)  # sends nothing; fails when the group is empty
+        except ProcessLookupError:
+            return
+        time.sleep(0.005)
