@@ -12,6 +12,14 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | after step 2.3 | Claude Opus 5.6 | finished
+
+- Done: the owner chose this addition. Super Admins get a notification when a job fails for good.
+- Good to know: `core.jobs.job_failed` is a signal, so `core` does not import `notifications`. The message leaves out the error. A second message comes only after the first is read.
+- Good to know: only staff superusers can open Django admin, so only they get a link.
+- Not done or not tested: a killed worker or a job of an unknown name sends no message. Nothing warns when no worker is running; the owner was offered that.
+- Next: step 2.4.
+
 ## 2026-12-31 | step 2.3 | Claude Opus 5.6 | finished
 
 - Done: Procrastinate 3.12.0 behind `core/jobs.py`; `make worker`; auto-close, reminders and daily totals run on a schedule.
@@ -84,10 +92,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: the existing notification forms already had CSRF tokens. The auto-close command now also reopens dated risks. No schedule was installed. Existing undated acceptances need owner review.
 - Not tested: live database or browser. Open counts and filters stay in step 1.8.
 - Next: step 1.6. Record workflow changes in the same transaction as their status history.
-
-## 2026-12-31 | step 1.2a, user list | Codex | finished
-
-- Done: made the user list responsive and kept the existing account permissions and filters.
-- Good to know: the layout responds to the space left beside the sidebar. Use a separate test database with sample users to preview it.
-- Not tested: real accounts or browsers other than Chromium.
-- Next: step 1.5.

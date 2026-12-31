@@ -38,4 +38,4 @@ A critical task is due tomorrow, so its engineer gets a reminder. It is not fini
 
 ## Progress
 
-Marking one or all messages as read and deleting a message require a signed-in POST with a CSRF token. The assigned person is reminded once before a report auto-closes. Other reminders and optional email come in step 4.6 in [phase 4](../development/plan/phase-4.md).
+Marking one or all messages as read and deleting a message require a signed-in POST with a CSRF token. Super Admins are told when a background job fails for good. The message leaves out the error, which may hold secrets. The assigned person is reminded once before a report auto-closes. Other reminders and optional email come in step 4.6 in [phase 4](../development/plan/phase-4.md).

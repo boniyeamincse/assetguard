@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.db import connection, transaction
 from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.utils import timezone
+from procrastinate import RetryStrategy
 from procrastinate.contrib.django import DjangoApp, app
 from procrastinate.contrib.django.models import ProcrastinateJob
 
@@ -46,6 +47,8 @@ class JobStructureTests(SimpleTestCase):
 
 class QueueTests(TransactionTestCase):
     """Real workers on the test database. Each uses its own app, so nothing stays registered."""
+
+    serialized_rollback = True  # keeps the roles made by migrations
 
     def setUp(self):
         self.ran = []
@@ -107,6 +110,56 @@ class QueueTests(TransactionTestCase):
         with self.assertLogs('procrastinate', 'ERROR'):
             self.work(worker)
         self.assertEqual(ProcrastinateJob.objects.get().status, 'failed')
+
+    def test_super_admins_are_told_when_a_job_finally_fails(self):
+        create = get_user_model().objects.create_user
+        root = create('root', 'root@example.com', 'x', is_superuser=True, is_staff=True)
+        admin = create('admin', 'admin@example.com', 'x', role_id='super_admin')
+        create('left', 'left@example.com', 'x', role_id='super_admin', is_active=False)
+        create('dev', 'dev@example.com', 'x', role_id='software_team')
+
+        def run(retry=None):
+            worker = self.new_app()
+            with mock.patch.object(jobs, 'app', worker):
+                jobs.job(jobs.SCANS, name='apps.example.tasks.find_hosts', retry=retry)(self.fail_with_secret)
+            queue = self.new_app(app.connector)
+            queue.configure_task('apps.example.tasks.find_hosts', queue=jobs.SCANS, allow_unknown=True).defer()
+            with self.assertLogs('procrastinate'):
+                self.work(worker)
+
+        run(retry=RetryStrategy(max_attempts=2, wait=60))
+        self.assertFalse(Notification.objects.exists(), 'it will be tried again')
+
+        run()
+        run()
+        notices = Notification.objects.order_by('recipient__username')
+        self.assertEqual([notice.recipient for notice in notices], [admin, root], 'one unread message each')
+        for notice in notices:
+            self.assertEqual(notice.title, 'Background job failed: find hosts')
+            self.assertNotIn('hunter2', notice.message)
+        self.assertEqual(notices[0].action_url, '', 'the page needs access to Django admin')
+        self.client.force_login(root)
+        self.assertContains(self.client.get(notices[1].action_url), 'find_hosts')
+
+        Notification.objects.update(is_read=True)
+        run()
+        self.assertEqual(Notification.objects.count(), 4)
+
+    def test_error_while_telling_keeps_the_job_failed(self):
+        worker = self.new_app()
+        with mock.patch.object(jobs, 'app', worker):
+            jobs.job(jobs.SCANS, name='example')(self.fail_with_secret)
+        self.new_app(app.connector).configure_task('example', queue=jobs.SCANS, allow_unknown=True).defer()
+        with (
+            mock.patch('apps.notifications.services.active_super_admins', side_effect=ValueError),
+            self.assertLogs(level='ERROR'),
+        ):
+            self.work(worker)
+        self.assertEqual(ProcrastinateJob.objects.get().status, 'failed')
+
+    @staticmethod
+    def fail_with_secret():
+        raise RuntimeError('password hunter2')
 
     def test_periodic_job_runs_once_with_two_workers(self):
         workers = [self.new_app(), self.new_app()]

@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.2a, user list | Codex | finished
+
+- Done: made the user list responsive and kept the existing account permissions and filters.
+- Good to know: the layout responds to the space left beside the sidebar. Use a separate test database with sample users to preview it.
+- Not tested: real accounts or browsers other than Chromium.
+- Next: step 1.5.
+
 ## 2026-12-31 | step 1.4 | Codex | finished
 
 - Done: reviewed the inherited changes with owner approval and extended the role tests to public, personal and root routes.

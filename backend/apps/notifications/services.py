@@ -1,8 +1,9 @@
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from apps.accounts.selectors.users import active_users_with
+from apps.accounts.selectors.users import active_super_admins, active_users_with
 
 from .models import Notification
 
@@ -201,3 +202,22 @@ def notify_auto_close_reminder(vulnerability, since):
         action_url=f'/vulnerabilities/{vulnerability.pk}/',
     )
     return True
+
+
+def notify_job_failed(*, name, job_id, **signal):
+    """Tell each Super Admin, unless they have an unread message about the same job."""
+    label = name.rsplit('.', 1)[-1].replace('_', ' ')
+    title = f'Background job failed: {label}'
+    told = Notification.objects.filter(title=title, is_read=False, is_deleted=False).values('recipient')
+    for recipient in active_super_admins().exclude(pk__in=told):
+        # The error itself may contain secrets or target names, so it stays in the log.
+        create_notification(
+            recipient=recipient,
+            notification_type='system_alert',
+            title=title,
+            message=f'Job {job_id} stopped with an error and will not be tried again. The worker log has the reason.',
+            priority='high',
+            action_url=reverse('admin:procrastinate_procrastinatejob_change', args=[job_id])
+            if recipient.is_superuser and recipient.is_staff
+            else '',
+        )

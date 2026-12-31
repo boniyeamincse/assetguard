@@ -77,7 +77,7 @@ In development, run `make worker` in `backend/`. Running more than one worker is
 
 Running a job by hand as well has no extra effect. With Docker: `docker exec assetguard entrypoint.sh manage auto_close_bugs`. If the worker is stopped at 23:55, the totals of that day are missing and cannot be rebuilt; the other jobs catch up within an hour.
 
-Failed jobs are kept. Super Admins find them in Django admin under **Procrastinate jobs**, and the reason is in the log.
+When a job fails for good, every Super Admin gets a notification, once until they read it. The reason is in the log. Failed jobs are kept, and accounts with access to Django admin see them under **Procrastinate jobs**.
 
 ## Logging
 

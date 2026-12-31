@@ -8,6 +8,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - The dashboard is now an overview: open critical and high problems, overdue ones, open problems by severity and age, and the 10 assets with the highest risk. Every number opens the matching list. The profile card and recent activity were removed.
 - Severity has new colours, from dark to light red, that are easier to tell apart.
 - **When updating:** a background worker now sends auto-close reminders, closes due reports, reopens expired risks and saves the daily totals. The Docker image starts it. Other installations must install the new requirements, run migrations and start the worker; see the deployment guide. Remove old cron entries: `scripts/run_daily_jobs.sh` no longer exists.
+- Super Admins get a notification when a background job fails and will not be tried again.
 - An auto-close reminder is sent once in each waiting period and shows the date and time in the organization's time zone. Accepted risks also expire on that zone's date.
 - Run `make migrate` in `backend/` before updating. New and reopened vulnerabilities receive calendar deadlines by severity. Raising severity can shorten a deadline. Reopening keeps the old deadline in status history. Existing deadlines are unchanged by migration.
 - General Settings combines application details, support contact, time zone, SLA days, evidence limits and audit retention. Old settings links open this form. Inactive notification and security controls have been removed. Existing stored values remain.

@@ -7,16 +7,29 @@ administrators can read the arguments.
 
 from functools import wraps
 
+from django.dispatch import Signal
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
 
 SCANS = 'scans'
 MAINTENANCE = 'maintenance'
 
+# Sent with `name` and `job_id` when a job fails and will not be tried again.
+job_failed = Signal()
 
-def job(queue, *, name=None):
+
+def _announce_failure(run, context, worker):
+    try:
+        return run()
+    except Exception as error:
+        if context.task.get_retry_exception(error, context.job) is None:
+            job_failed.send_robust(sender=None, name=context.job.task_name, job_id=context.job.id)
+        raise
+
+
+def job(queue, *, name=None, retry=None):
     """Make a function a job. Without a name it uses its import path."""
-    return app.task(queue=queue, name=name)
+    return app.task(queue=queue, name=name, retry=retry or False, task_middleware=[_announce_failure])
 
 
 def periodic(cron, *, name=None):
@@ -30,7 +43,7 @@ def periodic(cron, *, name=None):
         def run(timestamp=None):  # the queue passes the planned time
             return function()
 
-        task = app.task(queue=MAINTENANCE, name=name, retry=RetryStrategy(max_attempts=3, wait=60))(run)
+        task = job(MAINTENANCE, name=name, retry=RetryStrategy(max_attempts=3, wait=60))(run)
         return app.periodic(cron=cron)(task)
 
     return register
