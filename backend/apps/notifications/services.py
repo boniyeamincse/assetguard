@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from apps.accounts.selectors.users import active_users_with
 
@@ -181,19 +182,22 @@ def notify_critical_bug_created(vulnerability, sender):
             )
 
 
-def notify_auto_close_reminder(vulnerability):
-    """Send reminder to assigned user before auto-close"""
-    if vulnerability.assigned_to:
-        title = f'Auto-Close Reminder: {vulnerability.vulnerability_code}'
-        message = f'Bug {vulnerability.vulnerability_code} will be automatically closed tomorrow at {vulnerability.auto_close_at.strftime("%H:%M")} if not reopened.'
-        action_url = f'/vulnerabilities/{vulnerability.pk}/'
-
-        create_notification(
-            recipient=vulnerability.assigned_to,
-            notification_type='auto_close_reminder',
-            title=title,
-            message=message,
-            priority='medium',
-            related_vulnerability=vulnerability,
-            action_url=action_url,
-        )
+def notify_auto_close_reminder(vulnerability, since):
+    """Remind the assigned user, unless they were reminded after `since`. Returns whether it was sent."""
+    recipient = vulnerability.assigned_to
+    kind = 'auto_close_reminder'
+    if Notification.objects.filter(
+        recipient=recipient, notification_type=kind, related_vulnerability=vulnerability, created_at__gte=since
+    ).exists():
+        return False
+    closes = date_format(timezone.localtime(vulnerability.auto_close_at), r'j F Y \a\t H:i')
+    create_notification(
+        recipient=recipient,
+        notification_type=kind,
+        title=f'Auto-Close Reminder: {vulnerability.vulnerability_code}',
+        message=f'Bug {vulnerability.vulnerability_code} will close automatically on {closes} unless it is reopened.',
+        priority='medium',
+        related_vulnerability=vulnerability,
+        action_url=f'/vulnerabilities/{vulnerability.pk}/',
+    )
+    return True

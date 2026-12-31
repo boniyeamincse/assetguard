@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.utils import timezone
 
 from apps.vulnerabilities.constants import NEXT_STATUS, OPEN_STATUSES, STATUS_PERMISSION
@@ -30,6 +32,15 @@ def list_vulnerabilities(filter_type, user):
 
 def overdue(user):
     return visible_vulnerabilities(user).filter(due_date__lt=timezone.now(), status__in=OPEN_STATUSES)
+
+
+def closing_within_a_day(now):
+    return Vulnerability.objects.filter(
+        status='waiting_for_auto_close',
+        auto_close_at__gt=now,
+        auto_close_at__lte=now + timedelta(days=1),
+        assigned_to__isnull=False,
+    )
 
 
 def due_for_auto_close(now):

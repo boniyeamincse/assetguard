@@ -23,6 +23,7 @@ REVIEWED = {
     'pillow': 'MIT-CMU',
     'psycopg': 'LGPL-3.0-only',
     'psycopg-binary': 'LGPL-3.0-only',
+    'psycopg-pool': 'LGPL-3.0-only',
 }
 
 

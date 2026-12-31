@@ -1,8 +1,10 @@
 from dataclasses import asdict, dataclass
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.audit.services import record
 from core.permissions import require
@@ -36,6 +38,11 @@ def get_settings():
             # A malformed legacy option must not prevent access to the repair form.
             continue
     return SiteSettings(**values)
+
+
+def site_time():
+    """Use the organization's time zone in work that has no signed-in user."""
+    return timezone.override(ZoneInfo(get_settings().time_zone))
 
 
 @transaction.atomic

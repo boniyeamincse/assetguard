@@ -18,7 +18,7 @@ The Security Team opens Overview and sees 3 critical problems, 2 of them overdue
 
 ## Information it keeps
 
-- **Daily snapshot:** totals for each day, for the organization and each assigned team, by severity. Saved by `take_daily_snapshot`; used for trends
+- **Daily snapshot:** totals for each day, for the organization and each assigned team, by severity. Saved by the worker at 23:55 in the organization's time zone; used for trends
 
 ## Pages
 

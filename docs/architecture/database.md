@@ -107,6 +107,9 @@ Task steps, discussion, and an append-only history of every change.
 ### `dashboard_dailysnapshot` (built)
 `date`, `team` (empty for the whole organization), `severity`, `open_count`, `overdue_count`, `new_count`, `verified_count`, `accepted_count`. Unique on `date`, `team`, `severity`. Rows of a deleted team are kept.
 
+### `procrastinate_*` (built)
+Queued and running jobs, their events, planned runs and active workers. They belong to the job queue library and its migrations; use `core/jobs.py` and never write to them. Finished jobs are removed and failed ones are kept.
+
 ## Changes to existing tables
 
 ### `accounts_role` (built)

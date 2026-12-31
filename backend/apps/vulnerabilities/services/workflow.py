@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.audit.services import record
 from apps.notifications.services import (
+    notify_auto_close_reminder,
     notify_bug_assigned,
     notify_bug_auto_closed,
     notify_bug_reopened,
@@ -17,7 +18,7 @@ from apps.notifications.services import (
 from apps.vulnerabilities.constants import NEXT_STATUS, RETEST_OUTCOMES, STATUS_PERMISSION
 from apps.vulnerabilities.models import RetestResult, Vulnerability, VulnerabilityStatusHistory
 from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
-from apps.vulnerabilities.selectors.vulnerabilities import due_for_auto_close
+from apps.vulnerabilities.selectors.vulnerabilities import closing_within_a_day, due_for_auto_close
 from apps.vulnerabilities.services.records import assignment, record_assignment
 from core.permissions import require
 
@@ -193,6 +194,13 @@ def _process_due(items, target, reason):
             continue
         count += 1
     return count
+
+
+@transaction.atomic
+def remind_auto_close():
+    """Remind each assigned user once in a waiting period."""
+    items = closing_within_a_day(timezone.now()).select_related('assigned_to').select_for_update(of=('self',))
+    return sum(notify_auto_close_reminder(item, since=item.auto_close_at - AUTO_CLOSE_AFTER) for item in items)
 
 
 def auto_close_due():

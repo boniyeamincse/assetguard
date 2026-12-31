@@ -12,6 +12,16 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 2.3 | Claude Opus 5.6 | finished
+
+- Done: Procrastinate 3.12.0 behind `core/jobs.py`; `make worker`; auto-close, reminders and daily totals run on a schedule.
+- Also fixed: a reminder could be sent twice and showed UTC time; accepted risks expired on the server's date instead of the organization's.
+- Good to know: a module lists its jobs in `tasks.py`. Queue one with `jobs.start()` inside the transaction that saves the record.
+- Good to know: `scripts/run_daily_jobs.sh` was removed; the three commands remain.
+- Tested in Docker: the 23:55 totals were saved, a killed worker restarted, and the container stopped in 4 seconds.
+- Not done or not tested: updating an existing Docker volume. A job whose worker is killed stays "doing"; scan jobs need the planned recovery.
+- Next: step 2.4. Give each queue its own worker there.
+
 ## 2026-12-31 | step 2.2 | Claude Opus 5.6 | finished
 
 - Done: `scanner.scope.check()` and `apps.targets.selectors.scope_snapshot()`.
@@ -81,10 +91,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: the layout responds to the space left beside the sidebar. Use a separate test database with sample users to preview it.
 - Not tested: real accounts or browsers other than Chromium.
 - Next: step 1.5.
-
-## 2026-12-31 | step 1.4 | Codex | finished
-
-- Done: reviewed the inherited changes with owner approval and extended the role tests to public, personal and root routes.
-- Good to know: the URL test enables email so it can exercise the forgot-password page. Without email that page intentionally returns 404.
-- Not tested: browser layout and direct evidence links. Evidence file access in development remains open until step 1.7.
-- Next: step 1.5. Start with POST-only notification actions and update their forms and tests together.

@@ -47,6 +47,8 @@ Operating-system packages in the Docker images, some of them GPL, remain separat
 |---|---|---|
 | Django | BSD-3-Clause | None |
 | `psycopg`, `psycopg-binary` 3.3.11 | LGPL-3.0-only | Reviewed 2026-12-31: used as an unmodified, separately installed library that users can replace. Keep its license file in images |
+| `procrastinate` 3.12.0 | MIT | Reviewed 2026-12-31: the job queue. It brings `attrs` and `croniter` (MIT), `python-dateutil` (Apache-2.0 and BSD-3-Clause), `tzdata` (Apache-2.0) and `psycopg-pool` |
+| `psycopg-pool` 3.3.4 | LGPL-3.0-only | Reviewed 2026-12-31: same authors, terms and use as `psycopg` above |
 | `pillow` 12.2.0 | MIT-CMU | Reviewed 2026-12-31: a permissive license like MIT. Keep its license file in images |
 | Caddy | Apache-2.0 | Add notice when bundled |
 | Bootstrap 5.3.0, with Popper 2.11.8 | MIT | Bundled; notice added |

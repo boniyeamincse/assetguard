@@ -38,16 +38,6 @@ The audit log and password-link request limits use the last forwarded address on
 
 The optional `python manage.py prune_audit` job permanently removes expired entries. By default PostgreSQL keeps at least one calendar year. A longer `audit_retention_days` entry in the system settings table extends this period.
 
-## Daily totals
-
-Run `python manage.py take_daily_snapshot` once a day, just before midnight in the time zone of General Settings. It saves the totals the dashboard compares with and later trend charts need. Missed days cannot be rebuilt. Running it again on the same day changes nothing. Step 2.3 will run it automatically.
-
-```cron
-55 23 * * * cd /path/to/assetguard/backend && venv/bin/python manage.py take_daily_snapshot
-```
-
-With Docker: `docker exec assetguard entrypoint.sh manage take_daily_snapshot`.
-
 ## Deployment
 
 ### Docker (recommended)
@@ -69,19 +59,25 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8001 --workers 3
 ```
 Put Nginx or another HTTPS proxy in front of it, and run it under systemd for automatic startup.
 
-## Scheduled Jobs
+## Background worker
 
-Nothing schedules these automatically. Run the script once a day from cron or a similar scheduler; it sends auto-close reminders and closes vulnerabilities whose waiting period is over:
-
-```bash
-DJANGO_SETTINGS_MODULE=config.settings.production scripts/run_daily_jobs.sh
-```
-
-In Docker the jobs need the same database settings as the web process:
+The worker runs queued and scheduled jobs. The Docker image starts it for you. Without Docker, keep one running beside Gunicorn, for example as a second systemd service:
 
 ```bash
-docker exec assetguard sh -c 'SECRET_KEY=$(cat /data/secret_key) DATABASE_URL=postgres://assetguard:assetguard@127.0.0.1:5432/assetguard scripts/run_daily_jobs.sh'
+DJANGO_SETTINGS_MODULE=config.settings.production python manage.py procrastinate worker --queues scans,maintenance
 ```
+
+In development, run `make worker` in `backend/`. Running more than one worker is safe.
+
+| Job | When | By hand |
+|---|---|---|
+| Remind the assigned person before an auto-close | Every hour | `send_auto_close_reminders` |
+| Close due reports, reopen expired risk acceptances | Every hour | `auto_close_bugs` |
+| Save the daily totals for the dashboard | 23:55 in the time zone of General Settings | `take_daily_snapshot` |
+
+Running a job by hand as well has no extra effect. With Docker: `docker exec assetguard entrypoint.sh manage auto_close_bugs`. If the worker is stopped at 23:55, the totals of that day are missing and cannot be rebuilt; the other jobs catch up within an hour.
+
+Failed jobs are kept. Super Admins find them in Django admin under **Procrastinate jobs**, and the reason is in the log.
 
 ## Logging
 

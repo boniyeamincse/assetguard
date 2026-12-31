@@ -1,4 +1,4 @@
-.PHONY: help next progress db-up db-down install migrate run test lint format docs-check license-check check docker-build docker-up docker-down
+.PHONY: help next progress db-up db-down install migrate run worker test lint format docs-check license-check check docker-build docker-up docker-down
 
 PYTHON ?= python
 DEV_DB = docker compose -f ../infra/docker/dev-db.yml
@@ -27,6 +27,9 @@ migrate:  ## Apply database migrations
 
 run:  ## Start the development server on port 8001
 	$(PYTHON) manage.py runserver 8001
+
+worker:  ## Run background and scheduled jobs until stopped
+	$(PYTHON) manage.py procrastinate worker --queues scans,maintenance
 
 test:  ## Run all tests (needs db-up)
 	$(PYTHON) manage.py test

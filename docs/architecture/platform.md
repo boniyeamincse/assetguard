@@ -96,7 +96,9 @@ stateDiagram-v2
 | `scans` | Scan stages and retests |
 | `maintenance` | Schedules, reminders, escalation, auto-close, retention and rule updates |
 
-This is why development and tests use PostgreSQL and `psycopg` 3. The daily jobs script becomes periodic jobs.
+This is why development and tests use PostgreSQL and `psycopg` 3.
+
+Built in step 2.3: `core/jobs.py` is the only file that uses the library. A module lists its jobs in `tasks.py`, and each job calls a service that is safe to run twice. Until the containers are separated, one worker in the single container serves both queues. A long scan must not hold up `maintenance`, so give each queue its own worker when scan jobs are added in step 2.4.
 
 ## Migration from the single container
 

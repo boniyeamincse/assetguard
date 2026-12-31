@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.4 | Codex | finished
+
+- Done: reviewed the inherited changes with owner approval and extended the role tests to public, personal and root routes.
+- Good to know: the URL test enables email so it can exercise the forgot-password page. Without email that page intentionally returns 404.
+- Not tested: browser layout and direct evidence links. Evidence file access in development remains open until step 1.7.
+- Next: step 1.5. Start with POST-only notification actions and update their forms and tests together.
+
 ## 2026-12-31 | step 1.4 | Claude Opus 5.6 | unfinished: waiting for the owner, not committed
 
 - Done: every page, count, report and download uses the policy; most vulnerability actions are POST-only; defects 1 and 9 fixed.

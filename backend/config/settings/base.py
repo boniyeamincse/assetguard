@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'procrastinate.contrib.django',
     # Local apps
     'core',
     'apps.accounts',
@@ -176,6 +177,8 @@ SITE_URL = config('SITE_URL', default='').rstrip('/')
 EMAIL_ENABLED = bool(SITE_URL and (EMAIL_HOST or 'smtp' not in EMAIL_BACKEND))
 # Networks of AssetGuard itself, never scanned even when a target includes them.
 OWN_NETWORKS = config('OWN_NETWORKS', default='', cast=Csv())
+# Job queue, used through core/jobs.py. Failed jobs stay visible to administrators.
+PROCRASTINATE_WORKER_DEFAULTS = {'delete_jobs': 'successful'}
 PASSWORD_RESET_TIMEOUT = 86400  # 24 hours
 
 # Session settings
@@ -212,5 +215,8 @@ LOGGING = {
     },
     'loggers': {
         'django': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        # Otherwise every command lists the scheduled jobs.
+        'procrastinate.blueprints': {'level': 'WARNING'},
+        'procrastinate.periodic': {'level': 'WARNING'},
     },
 }

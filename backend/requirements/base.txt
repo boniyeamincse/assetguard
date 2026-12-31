@@ -1,6 +1,7 @@
 Django==5.2.17
 dj-database-url==2.1.0
 pillow==12.2.0
+procrastinate[django]==3.12.0
 psutil==5.9.8
 psycopg[binary]==3.3.11
 python-decouple==3.8
