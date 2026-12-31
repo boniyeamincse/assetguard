@@ -9,6 +9,8 @@ User = get_user_model()
 
 
 class SignInForm(AuthenticationForm):
+    error_messages = {**AuthenticationForm.error_messages, 'invalid_login': 'The sign-in details are not correct.'}
+
     def get_invalid_login_error(self):
         if is_limited(self.request, self.cleaned_data['username']):
             return forms.ValidationError('Too many failed sign-ins. Try again in 15 minutes.', code='limited')

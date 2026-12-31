@@ -1,94 +1,46 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AssetGuard - Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .login-container {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 400px;
-            padding: 40px;
-        }
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .login-header h2 {
-            color: #333;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        .login-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        .btn-login {
-            background-color: #20c997;
-            border: none;
-            width: 100%;
-            padding: 10px;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-        .btn-login:hover {
-            background-color: #17a084;
-        }
-        .form-control {
-            border: 1px solid #ddd;
-        }
-        .form-control:focus {
-            border-color: #20c997;
-            box-shadow: 0 0 0 0.2rem rgba(32, 201, 151, 0.25);
-        }
-        .error-messages {
-            color: #dc3545;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in - AssetGuard</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <script src="{% static 'js/login.js' %}" defer></script>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-header">
-            <h2><i class="fas fa-shield-alt"></i> AssetGuard</h2>
-            <p>Cybersecurity Asset & Vulnerability Tracking System</p>
-        </div>
+    <header class="intro">
+        <img src="{% static 'images/logo.svg' %}" alt="">
+        <h1>AssetGuard</h1>
+        <p>Know your assets. Fix what matters.</p>
+        <ul>
+            <li>One list of your assets and their owners</li>
+            <li>Vulnerabilities by severity and due date</li>
+            <li>Every fix assigned, tracked and retested</li>
+        </ul>
+    </header>
 
-        {% if form.non_field_errors %}
-        <div class="error-messages">
-            {% for error in form.non_field_errors %}
-            <div>{{ error }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-
+    <main class="sign-in">
         <form method="post">
             {% csrf_token %}
-            <div class="mb-3">
-                <label for="id_username" class="form-label">Email or username</label>
-                <input type="text" name="username" id="id_username" class="form-control" required>
+            <h2>Sign in</h2>
+            <p class="hint">Use the account your administrator gave you.</p>
+
+            {% for error in form.non_field_errors %}
+            <div class="error" role="alert">{{ error }}</div>
+            {% endfor %}
+
+            <label for="id_username">Email or username</label>
+            <input type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+
+            <label for="id_password">Password</label>
+            <div class="password">
+                <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+                <button type="button" class="show" aria-label="Show password" aria-pressed="false" hidden>Show</button>
             </div>
-            <div class="mb-3">
-                <label for="id_password" class="form-label">Password</label>
-                <input type="password" name="password" id="id_password" class="form-control" required>
-            </div>
-            <button type="submit" class="btn btn-success btn-login">Login</button>
+
+            <button type="submit" class="submit">Sign in</button>
         </form>
-
-    </div>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </main>
 </body>
 </html>

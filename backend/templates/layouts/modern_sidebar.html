@@ -1,13 +1,10 @@
+{% load static %}
 <!-- Modern Admin Sidebar -->
 <div id="sidebar" class="modern-sidebar">
     <!-- Sidebar Header -->
     <div class="sidebar-header">
         <div class="sidebar-brand">
-            <div class="brand-icon">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-                </svg>
-            </div>
+            <img class="brand-icon" src="{% static 'images/logo.svg' %}" alt="">
             <span class="brand-text">AssetGuard</span>
         </div>
         <button id="sidebar-close" class="sidebar-close-btn" aria-label="Close sidebar">
@@ -198,17 +195,6 @@
     .brand-icon {
         width: 36px;
         height: 36px;
-        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-    }
-
-    .brand-icon svg {
-        width: 20px;
-        height: 20px;
     }
 
     .brand-text {

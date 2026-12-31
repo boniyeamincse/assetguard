@@ -21,6 +21,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 
 ### Fixed
 - Users can no longer take the email of another user, which broke sign-in for that person.
+- The start page opens the dashboard for signed-in users instead of the sign-in page.
 - Vulnerability status history records the real previous status.
 
 ### Security
@@ -30,4 +31,5 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- AssetGuard logo and a new sign-in page that works without internet access.
 - Continuous integration, Ruff linting, `docker-compose.yml`, `Makefile`, and tests for pages and the vulnerability workflow.

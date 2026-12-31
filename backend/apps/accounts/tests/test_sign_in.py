@@ -77,7 +77,7 @@ class SignInLimitTests(TestCase):
     def test_unknown_account_gets_the_same_answer(self):
         known, unknown = self.sign_in()[0], self.sign_in(username='nobody')[0]
         self.assertEqual(known.context['form'].non_field_errors(), unknown.context['form'].non_field_errors())
-        self.assertContains(known, 'Please enter a correct username')
+        self.assertContains(known, 'The sign-in details are not correct.')
 
     def test_typed_text_is_not_stored(self):
         self.sign_in(username='my-secret-typed-by-mistake')
@@ -96,3 +96,16 @@ class ClientAddressTests(TestCase):
         self.assertEqual(self.address(HTTP_X_FORWARDED_FOR='203.0.113.9, 198.51.100.7'), '198.51.100.7')
         self.assertIsNone(self.address(HTTP_X_FORWARDED_FOR='nonsense'))
         self.assertEqual(self.address(), '192.0.2.1')
+
+
+class SignInPageTests(TestCase):
+    def test_start_page_leads_to_sign_in_or_dashboard(self):
+        self.assertContains(self.client.get('/', follow=True), 'Email or username')
+        self.client.force_login(User.objects.create_user('rina'))
+        for url in ('/', reverse('accounts:login')):
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertEqual(response.request['PATH_INFO'], reverse('dashboard:dashboard'))
+
+    def test_page_loads_nothing_from_the_internet(self):
+        self.assertNotContains(self.client.get(reverse('accounts:login')), '//')
