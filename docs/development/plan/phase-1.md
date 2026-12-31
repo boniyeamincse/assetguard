@@ -1,6 +1,6 @@
 # Phase 1: Secure Foundation
 
-Rules: [business rules](../../product/rules.md). Defects: [backend modules](../backend-modules.md#known-defects).
+Rules: [business rules](../../product/rules.md). Defects: [known defects](../known-defects.md).
 
 ## 1.1 PostgreSQL for development and tests
 

@@ -1,34 +1,40 @@
 # AssetGuard Documentation
 
-## Scanner platform (planned)
+**New here? Read the [introduction](overview/introduction.md).** It explains everything in plain words.
 
-These documents define the next version of AssetGuard. **The scanner is not built yet**; the [roadmap](product/roadmap.md) shows the order of work.
+> The scanner and team task management are **planned, not built yet**. Each page says what exists today. Progress is in the [development plan](development/plan/README.md).
 
-| Document | Question it answers |
+## Find your path
+
+| I want to | Read, in this order |
 |---|---|
-| [Product requirements](product/requirements.md) | What are we building, and for whom? |
-| [Remediation management](product/remediation.md) | How do team leaders and engineers plan, fix and verify? |
-| [User interface](product/ui.md) | Which pages exist, and what does each one do? |
-| [Roadmap](product/roadmap.md) | What is built first, and when is each phase done? |
-| [Platform architecture](architecture/platform.md) | Which services run, and how do they work together? |
-| [Scanner engine](architecture/scanner-engine.md) | How does a scan work, from target to vulnerability? |
-| [Database design](architecture/database.md) | What is stored, and how are duplicates avoided? |
-| [Business rules](product/rules.md) | How must statuses, severity, deadlines, risk and detection behave? |
-| [Dashboards and charts](product/dashboard.md) | What does each role see, and how is it drawn? |
-| [Development plan](development/plan/README.md) | What is built next, step by step? |
-| [Backend modules](development/backend-modules.md) | What does each module own, and what is wrong today? |
-| [Architecture decisions](architecture/decisions.md) | Why was each major choice made? |
-| [Installation and operations](deployment/installation-and-operations.md) | How is it installed, updated, backed up and kept running? |
-| [Scanner security](security/scanner-security.md) | How is the scanner kept safe and used only with permission? |
-| [Licensing policy](legal/licensing-policy.md) | Which code may be used, and which may not? |
+| Understand AssetGuard | [Introduction](overview/introduction.md), [glossary](overview/glossary.md), [modules](modules/README.md) |
+| Use it today | [Features](user-guide/features.md), [workflows and roles](user-guide/workflows.md) |
+| Install it today | [Deployment and troubleshooting](deployment/deployment_and_troubleshooting.md) |
+| Decide what to build | [Requirements](product/requirements.md), [rules](product/rules.md), [roadmap](product/roadmap.md) |
+| Develop it | [Contributing](../CONTRIBUTING.md), [current system](architecture/current-system.md), [modules](modules/README.md), [plan](development/plan/README.md) |
+| Develop it with AI | [AGENTS.md](../AGENTS.md) |
+| Review its security | [Scanner security](security/scanner-security.md), [security notes](security/README.md), [known defects](development/known-defects.md) |
 
-## Current application
+## Folders
 
-| Document | Contents |
+| Folder | Contents |
 |---|---|
-| [Architecture overview](architecture/overview.md) | Code layout and models today |
-| [Features](user-guide/features.md), [workflows and roles](user-guide/workflows.md) | User guide |
-| [Deployment and troubleshooting](deployment/deployment_and_troubleshooting.md) | Installation and settings |
-| [Development workflow](development/workflow.md) | Building, testing and releasing |
-| [Security notes](security/README.md) | Protections in place and known limitations |
-| [Specification v2.0](architecture/specification.md) | Original specification. Where it differs from the scanner platform documents, those take precedence. |
+| `overview/` | [Introduction](overview/introduction.md) and [glossary](overview/glossary.md) |
+| `modules/` | [One page for each part](modules/README.md), all with the same sections |
+| `product/` | What we build: [requirements](product/requirements.md), [rules](product/rules.md), [pages](product/ui.md), [dashboards](product/dashboard.md), [roadmap](product/roadmap.md) |
+| `architecture/` | How it is built: [current system](architecture/current-system.md), [planned platform](architecture/platform.md), [scanner engine](architecture/scanner-engine.md), [database](architecture/database.md), [decisions](architecture/decisions.md) |
+| `security/` | [Current protections](security/README.md) and [scanner security](security/scanner-security.md) |
+| `deployment/` | [Install today](deployment/deployment_and_troubleshooting.md) and the [planned installer](deployment/installation-and-operations.md) |
+| `development/` | [Plan](development/plan/README.md), [known defects](development/known-defects.md), [Docker workflow](development/workflow.md) |
+| `user-guide/` | [Features](user-guide/features.md) and [workflows](user-guide/workflows.md) of the current version |
+| `legal/` | [Licensing policy](legal/licensing-policy.md) |
+| `api/` | [API status](api/README.md) |
+| `archive/` | Old documents, kept for history: [specification v2.0](archive/specification-v2.md), [build summary](archive/build-summary.md) |
+
+## Writing rules
+
+- One fact lives in one place. Other pages link to it.
+- Start with what the reader needs, in short sentences and common words. Explain a technical word, or add it to the glossary.
+- Say clearly whether something exists or is planned.
+- A new module page uses the same sections as the others. Run `make docs-check` in `backend/`; it finds broken links and missing sections.

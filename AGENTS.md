@@ -21,7 +21,8 @@ Self-hosted vulnerability management: find assets, scan them, and get problems f
 | What is next? | `docs/development/plan/README.md` |
 | How must it behave? | `docs/product/rules.md` |
 | Who may do it? | `docs/security/scanner-security.md` |
-| What does each module own? | `docs/development/backend-modules.md` |
+| What does each module do and own? | `docs/modules/README.md`, then `docs/modules/<module>.md` |
+| What is broken today? | `docs/development/known-defects.md` |
 | What is stored? | `docs/architecture/database.md` |
 
 Code that exists beats a document about the present; a document beats code about what is planned. If two documents disagree, stop and ask.
@@ -33,6 +34,7 @@ make install   # dependencies, inside a virtual environment
 make next      # next step of the plan
 make test      # all tests
 make format    # fix style
+make docs-check # links and module pages
 make check     # everything CI runs
 ```
 

@@ -18,7 +18,7 @@ Status: planned.
 | Assets | List, detail | All, limited by role |
 | Scans | List, new scan, detail, schedules | Super Admin, Security |
 | Vulnerabilities | List, detail | All, limited by role |
-| Remediation | My Work, Team Board, Plans, Requests | All, limited by role; see [remediation pages](remediation.md#pages) |
+| Remediation | My Work, Team Board, Plans, Requests | All, limited by role; see [remediation pages](../modules/remediation.md#pages) |
 | Reports | Create, download, compare scans | All, limited by role |
 | Settings | Users, teams, scan profiles, SLA, rule updates, system health, audit log | Super Admin |
 

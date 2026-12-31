@@ -38,7 +38,7 @@ All detailed documentation has been organized into our `docs/` folder:
 
 - 🚀 **[Features & Modules](docs/user-guide/features.md)**: Explore the core Django apps, security integrations, and performance optimizations.
 - 👥 **[Workflows & Roles](docs/user-guide/workflows.md)**: Learn about the 5 RBAC roles, the vulnerability lifecycle, and SLA policies.
-- 🏗️ **[Architecture & Models](docs/architecture/overview.md)**: Understand the database schema and URL routing structure.
+- 🏗️ **[Architecture & Models](docs/architecture/current-system.md)**: Understand the database schema and URL routing structure.
 - ⚙️ **[Deployment & Troubleshooting](docs/deployment/deployment_and_troubleshooting.md)**: Find instructions on configuration, Gunicorn deployment, and debugging.
 - 💻 **[Development Workflow](docs/development/workflow.md)**: A step-by-step guide on how to edit, build, test, and push Docker images.
 

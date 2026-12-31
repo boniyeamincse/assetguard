@@ -1,3 +1,5 @@
+> **Archived.** Written for an early version. Paths and claims here may no longer be correct.
+
 # AssetGuard Build Summary
 
 ## Project Status: ✓ COMPLETE

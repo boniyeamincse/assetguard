@@ -16,7 +16,7 @@ One step at a time, finished and recorded, so that any person or AI can continue
 5. Build the smallest change that passes. For code, use `building-backend-modules`, `writing-scan-rules` or `building-charts`.
 6. Run `make format`, then `make check`.
 7. Compare your work with every item under **Build**, **Tests** and **Done when**.
-8. Update documents that are now wrong, and `docs/CHANGELOG.md` if users will notice the change.
+8. Update documents that are now wrong, including the **Progress** section of the module page, and `docs/CHANGELOG.md` if users will notice the change.
 9. Set the step to `done`. If something is missing, leave it `doing` and add a **Remaining** line under the step.
 
 10. Commit immediately, following **Commits** in `AGENTS.md`: `feat(accounts): prevent duplicate emails (step 1.2)`. Commit a large step in finished, working parts.
@@ -28,7 +28,7 @@ One step at a time, finished and recorded, so that any person or AI can continue
 | The plan conflicts with the code | Explain the difference and propose a plan change |
 | The step is too large | Split it, such as 2.7a and 2.7b, before building |
 | You need a decision only the owner can make | Set `blocked`, write the question under the step, and ask |
-| You find an unrelated defect | Add it to the table in `backend-modules.md`; do not fix it in this step |
+| You find an unrelated defect | Add it to the table in `docs/development/known-defects.md`; do not fix it in this step |
 | A test fails and you do not know why | Find the cause. Do not weaken, skip or delete the test |
 
 ## Final report

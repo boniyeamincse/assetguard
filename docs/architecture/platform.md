@@ -1,6 +1,6 @@
 # Platform Architecture
 
-Status: planned. For the code as it is today, see the [overview](overview.md).
+Status: planned. For the code as it is today, see the [overview](current-system.md).
 
 ## Services
 

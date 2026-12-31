@@ -171,7 +171,7 @@ Location is the URL path with changing values such as numeric IDs replaced. Quer
 
 ## Retest
 
-A retest runs only the original check at the original location. It starts when a [remediation task](../product/remediation.md#workflow) reaches `verifying`, or when a permitted user requests it.
+A retest runs only the original check at the original location. It starts when a [remediation task](../modules/remediation.md#workflow) reaches `verifying`, or when a permitted user requests it.
 
 | Result | Next status |
 |---|---|

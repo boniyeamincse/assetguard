@@ -1,4 +1,4 @@
-.PHONY: help next install migrate run test lint format check docker-build docker-up docker-down
+.PHONY: help next install migrate run test lint format docs-check check docker-build docker-up docker-down
 
 PYTHON ?= python
 COMPOSE = docker compose -f ../infra/docker/docker-compose.yml
@@ -29,7 +29,10 @@ format:  ## Fix code style
 	ruff check --fix .
 	ruff format .
 
-check: lint test  ## Run everything CI runs
+docs-check:  ## Check documentation links and module pages
+	$(PYTHON) scripts/check_docs.py
+
+check: lint test docs-check  ## Run everything CI runs
 	$(PYTHON) manage.py check
 	$(PYTHON) manage.py makemigrations --check --dry-run
 

@@ -1,10 +1,10 @@
-# Remediation Management
+# Remediation
 
-Status: planned.
+## In short
 
 Finding a vulnerability has no value until it is fixed. This module turns vulnerabilities into planned work that a team leader can assign, engineers can complete, and AssetGuard can verify. No Jira or other project tool is needed.
 
-## People
+## Who uses it
 
 | Person | What they do here |
 |---|---|
@@ -16,7 +16,11 @@ Finding a vulnerability has no value until it is fixed. This module turns vulner
 
 **Team leader** is a position within a team, not a sixth role. One person can lead one team and be a member of another. A team can have more than one leader, so work continues when one is away.
 
-## How the parts fit together
+## Example
+
+Twelve servers run the same outdated program. Instead of twelve jobs, the Security Team creates one task, "Upgrade nginx on 12 servers". The team leader gives it to Rina. After her fix, the retest passes on 11 servers; the task returns to her showing only the last one.
+
+## Information it keeps
 
 | Item | Meaning | Example |
 |---|---|---|
@@ -56,6 +60,8 @@ stateDiagram-v2
 Nobody can mark a scanner-found vulnerability as verified by hand without a recorded reason. If a retest cannot reach the service, the task stays in `verifying` and shows why.
 
 ## Rules
+
+Numbered rules are in [Remediation](../product/rules.md#6-remediation).
 
 | Rule | Behaviour |
 |---|---|
@@ -99,6 +105,13 @@ Bundled community templates sometimes have little guidance. Where none exists, t
 
 An engineer can record a commit, version or change number as text. AssetGuard does not connect to the code repository.
 
+## Works with
+
+- **[vulnerabilities](vulnerabilities.md):** the problems a task fixes
+- **[teams](teams.md):** who may receive and assign work
+- **[scans](scans.md):** runs the retest
+- **[notifications](notifications.md):** reminders and escalation
+
 ## Measures
 
 - Open work by severity, team and age
@@ -112,3 +125,7 @@ Workload per person is shown to their team leaders to balance work. Reports do n
 ## Deliberately left out
 
 General project management, such as sprints, story points, time tracking and custom workflows, is not planned. Every feature here must help a vulnerability get fixed.
+
+## Progress
+
+Not built. [phase 4](../development/plan/phase-4.md) describes every step. Today, a vulnerability can only be assigned to a user or team.

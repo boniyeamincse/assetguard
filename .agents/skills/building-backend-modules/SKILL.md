@@ -5,7 +5,7 @@ description: Use when adding or changing AssetGuard Django code - models, migrat
 
 # Building Backend Modules
 
-Views handle HTTP, services change data, selectors read it. Read `docs/development/backend-modules.md` for what each module owns and may import.
+Views handle HTTP, services change data, selectors read it. Read `docs/modules/README.md` for what each module owns and may import.
 
 ## Pattern
 

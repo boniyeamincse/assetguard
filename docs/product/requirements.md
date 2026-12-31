@@ -91,7 +91,7 @@ Phase numbers refer to the [roadmap](roadmap.md).
 
 ### Remediation
 
-Details are in [remediation management](remediation.md).
+Details are in [remediation management](../modules/remediation.md).
 
 | ID | Requirement | Phase |
 |---|---|---|

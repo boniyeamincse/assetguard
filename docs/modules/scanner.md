@@ -1,0 +1,42 @@
+# Scanner
+
+## In short
+
+The scanner is the engine behind the pages. It contacts approved targets, finds what is there, and checks for problems.
+
+## Who uses it
+
+| Person | What they do |
+|---|---|
+| Nobody directly | People use the [scans](scans.md) pages; the engine works in the background |
+
+## Example
+
+For `shop.example.com` the scanner finds the address, checks which ports are open, recognises a web server, visits its pages and tests them. Each problem is saved with proof.
+
+## Information it keeps
+
+- **Nothing of its own:** results are saved through the assets, scans and vulnerabilities modules
+
+## Pages
+
+| Page | Purpose |
+|---|---|
+| None | The engine has no pages |
+
+## Rules
+
+- [Scanning](../product/rules.md#7-scanning)
+- [Detection rules](../product/rules.md#8-detection-rules)
+- [Staying in scope](../security/scanner-security.md#staying-in-scope)
+- [Which code may be used](../legal/licensing-policy.md)
+
+## Works with
+
+- **[scans](scans.md):** provides the job
+- **[assets](assets.md):** receives hosts and services
+- **[vulnerabilities](vulnerabilities.md):** receives findings
+
+## Progress
+
+Not built. [phase 2](../development/plan/phase-2.md) from step 2.2, and [phase 3](../development/plan/phase-3.md). Full design: [scanner engine](../architecture/scanner-engine.md).

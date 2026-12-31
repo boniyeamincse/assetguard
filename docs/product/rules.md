@@ -110,7 +110,7 @@ STA-4 changes today's code, which leaves out `fixed`, `ready_for_retest` and `re
 
 ## 6. Remediation
 
-Task states and separation of duties are in [remediation management](remediation.md#workflow).
+Task states and separation of duties are in [remediation management](../modules/remediation.md#workflow).
 
 | Rule | Text |
 |---|---|

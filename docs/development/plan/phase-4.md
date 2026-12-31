@@ -1,6 +1,6 @@
 # Phase 4: Remediation
 
-Behaviour: [remediation management](../../product/remediation.md) and rules REM-1 to REM-9.
+Behaviour: [remediation management](../../modules/remediation.md) and rules REM-1 to REM-9.
 
 ## 4.1 Tasks
 
