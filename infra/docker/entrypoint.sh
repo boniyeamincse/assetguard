@@ -3,21 +3,33 @@ set -euo pipefail
 
 PG_DATA="/var/lib/postgresql/data"
 PG_BIN="/usr/lib/postgresql/15/bin"
+PG_OPTIONS="-c listen_addresses=localhost -c hba_file=/etc/assetguard/pg_hba.conf"
 SECRET_FILE="/data/secret_key"
+PASSWORD_FILE="/data/db_password"
 
 # --- Configuration: values passed with `docker run -e` always win ---
-export DATABASE_URL="${DATABASE_URL:-postgres://assetguard:assetguard@127.0.0.1:5432/assetguard}"
+# Generated once and kept, readable by root only.
+generated() {
+    if [ ! -s "$1" ]; then
+        (umask 077; python -c "import secrets; print(secrets.token_urlsafe(50))" > "$1")
+    fi
+    cat "$1"
+}
+OWN_DATABASE=false
+if [ -z "${DATABASE_URL:-}" ]; then
+    OWN_DATABASE=true
+    DATABASE_PASSWORD="$(generated "$PASSWORD_FILE")"
+    DATABASE_URL="postgres://assetguard:$DATABASE_PASSWORD@127.0.0.1:5432/assetguard"
+fi
+export DATABASE_URL
 export ALLOWED_HOSTS="${ALLOWED_HOSTS:-*}"
 
 mkdir -p "$MEDIA_ROOT"
 chown -R assetguard:assetguard "$MEDIA_ROOT"
+chmod 0750 "$MEDIA_ROOT"  # not for the user that runs scanning tools
 
 if [ -z "${SECRET_KEY:-}" ]; then
-    # Generate once and keep it, so sessions survive a restart.
-    if [ ! -s "$SECRET_FILE" ]; then
-        (umask 077; python -c "import secrets; print(secrets.token_urlsafe(50))" > "$SECRET_FILE")
-    fi
-    SECRET_KEY="$(cat "$SECRET_FILE")"
+    SECRET_KEY="$(generated "$SECRET_FILE")"  # kept, so sessions survive a restart
 fi
 export SECRET_KEY
 
@@ -36,12 +48,17 @@ if [ -z "$(ls -A "$PG_DATA")" ]; then
     su - postgres -c "$PG_BIN/initdb -D $PG_DATA"
 fi
 
-su - postgres -c "$PG_BIN/pg_ctl -D $PG_DATA -o '-c listen_addresses=localhost' -l /tmp/pg_startup.log -w start"
+su - postgres -c "$PG_BIN/pg_ctl -D $PG_DATA -o '$PG_OPTIONS' -l /tmp/pg_startup.log -w start"
 
 if [ "$FIRST_RUN" = true ]; then
     echo "Creating assetguard user and database..."
-    su - postgres -c "psql -v ON_ERROR_STOP=1 -c \"CREATE USER assetguard WITH PASSWORD 'assetguard';\""
+    su - postgres -c "psql -v ON_ERROR_STOP=1 -c \"CREATE USER assetguard;\""
     su - postgres -c "psql -v ON_ERROR_STOP=1 -c \"CREATE DATABASE assetguard OWNER assetguard;\""
+fi
+
+if [ "$OWN_DATABASE" = true ]; then
+    # At every start, so that databases from before this password get it too. On standard input, not in the arguments.
+    echo "ALTER USER assetguard WITH PASSWORD '$DATABASE_PASSWORD';" | su - postgres -c "psql -q -v ON_ERROR_STOP=1"
 fi
 
 echo "Running Django migrations..."

@@ -5,6 +5,7 @@
 !backend/
 !infra/docker/entrypoint.sh
 !infra/docker/supervisord.conf
+!infra/docker/pg_hba.conf
 
 **/__pycache__/
 **/*.py[cod]

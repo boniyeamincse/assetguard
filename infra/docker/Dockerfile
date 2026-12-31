@@ -24,6 +24,7 @@ RUN pip install -r requirements/production.txt
 COPY LICENSE THIRD_PARTY_NOTICES.md ./
 COPY backend/ ./
 COPY infra/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY infra/docker/pg_hba.conf /etc/assetguard/pg_hba.conf
 
 # The web process runs as an unprivileged user that owns only /data.
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin assetguard && \
