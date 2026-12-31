@@ -57,3 +57,18 @@ class NewUserTeamsTests(TestCase):
                 self.assertFalse(User.objects.filter(username='karim').exists())
         self.create(helper, self.pay, role=limited.pk, account_role=nothing)
         self.assertEqual(Membership.objects.get(user__username='karim').role, limited)
+
+
+class TeamListPageTests(TestCase):
+    def test_menu_offers_creation_only_with_the_permission(self):
+        for role, shown in (('super_admin', True), ('software_team', True), ('management_viewer', False)):
+            with self.subTest(role=role):
+                self.client.force_login(User.objects.create_user(role, f'{role}@example.com', role_id=role))
+                page = self.client.get(reverse('accounts:profile')).content.decode()
+                self.assertEqual(reverse('teams:team_create') in page, shown)
+
+    def test_page_links_keep_the_filters(self):
+        self.client.force_login(User.objects.create_user('admin', role_id='super_admin'))
+        Team.objects.bulk_create(Team(team_name=f't{n}', team_type='software') for n in range(21))
+        page = self.client.get(reverse('teams:team_list'), {'type': 'software', 'status': 'active'})
+        self.assertContains(page, '?type=software&amp;status=active&amp;page=2')

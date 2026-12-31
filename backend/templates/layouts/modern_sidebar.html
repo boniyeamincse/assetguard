@@ -93,7 +93,8 @@
             {% can 'roles.manage' as manages_roles %}
             {% can 'teams.view' as views_teams %}
             {% can 'audit.view' as views_log %}
-            {% if manages_users or manages_roles or views_teams or views_log %}
+            {% can 'teams.create' as creates_teams %}
+            {% if manages_users or manages_roles or views_teams or creates_teams or views_log %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle{% if request.resolver_match.app_name == 'teams' or request.resolver_match.app_name == 'audit' or 'accounts:user_' in request.resolver_match.view_name or 'accounts:role_' in request.resolver_match.view_name %} open{% endif %}" data-toggle="people-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,7 +114,8 @@
                     <li><a href="{% url 'accounts:user_list' %}?active=unused" class="submenu-link {% if page == 'accounts:user_list' and request.GET.active == 'unused' %}active{% endif %}">Unused Accounts</a></li>
                     {% endif %}
                     {% if manages_roles %}<li><a href="{% url 'accounts:role_list' %}" class="submenu-link {% if page == 'accounts:role_list' or page == 'accounts:role_create' or page == 'accounts:role_edit' or page == 'accounts:role_delete' %}active{% endif %}">Roles &amp; Permissions</a></li>{% endif %}
-                    {% if views_teams %}<li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Teams</a></li>{% endif %}
+                    {% if views_teams %}<li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' and page != 'teams:team_create' %}active{% endif %}">Teams</a></li>{% endif %}
+                    {% if creates_teams %}<li><a href="{% url 'teams:team_create' %}" class="submenu-link {% if page == 'teams:team_create' %}active{% endif %}">Create Team</a></li>{% endif %}
                     {% if views_log %}<li><a href="{% url 'audit:audit_logs' %}" class="submenu-link {% if page == 'audit:audit_logs' %}active{% endif %}">Activity Log</a></li>{% endif %}
                     {% endwith %}
                 </ul>

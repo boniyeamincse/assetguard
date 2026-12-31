@@ -23,6 +23,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- The team list keeps its type and status filters on the next page.
 - The page header names the current page. It always said "Dashboard".
 - Pages fit on a phone, and the menu button shows its icon.
 - Menus show one arrow instead of two, and opening the personal menu no longer causes a script error.
@@ -44,6 +45,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- "Create Team" in the User Management menu.
 - Invite users by email, and "Forgot your password?" on the sign-in page. Both need a mail server; see the deployment guide.
 - An end date for accounts. After that day the user can no longer sign in.
 - A list of accounts that nobody has used for 90 days.

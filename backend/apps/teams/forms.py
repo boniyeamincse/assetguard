@@ -22,11 +22,11 @@ class TeamForm(forms.ModelForm):
         fields = ('team_name', 'team_type', 'description', 'status')
         widgets = {
             'team_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter team name'}),
-            'team_type': forms.Select(attrs={'class': 'form-control'}),
+            'team_type': forms.Select(attrs={'class': 'form-select'}),
             'description': forms.Textarea(
                 attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Team Description'}
             ),
-            'status': forms.Select(attrs={'class': 'form-control'}),
+            'status': forms.Select(attrs={'class': 'form-select'}),
         }
 
     def __init__(self, *args, actor, **kwargs):

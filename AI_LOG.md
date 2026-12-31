@@ -12,6 +12,12 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.3, team pages | Claude Opus 5.6 | finished
+
+- Done: Create Team in the menu; the team list keeps its filters between pages; team pages fit a phone.
+- Good to know: Team type has no default, so a script or test that creates a team must choose one.
+- Not done or not tested: a leader cannot be chosen while creating a team, only afterwards on the team page.
+
 ## 2026-12-31 | steps 1.3 and 1.6, owner's five additions | Claude Opus 5.6 | finished
 
 - Done: activity log for accounts and teams, teams while creating a user, end dates, unused accounts, invitations and forgotten passwords by email.
