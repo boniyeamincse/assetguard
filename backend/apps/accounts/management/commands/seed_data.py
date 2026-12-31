@@ -75,9 +75,10 @@ class Command(BaseCommand):
         ]
 
         for team_data in teams_data:
-            if not Team.objects.filter(team_name=team_data['team_name']).exists():
-                team = Team.objects.create(**team_data)
-                team.members.add(User.objects.filter(role=team_data['team_type']).first())
+            member = User.objects.get(username=team_data['team_type'])  # demo users are named after team types
+            team, created = Team.objects.get_or_create(team_name=team_data['team_name'], defaults=team_data)
+            team.members.add(member)
+            if created:
                 self.stdout.write(self.style.SUCCESS(f'Created team: {team_data["team_name"]}'))
 
         # Create assets
