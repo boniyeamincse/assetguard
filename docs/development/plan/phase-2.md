@@ -24,7 +24,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.4 Scan records and states
 
-**Build:** `apps/scans` with profile, scan, stage and finding models, and the `request_scan` and `request_cancel` services. Store scope and settings snapshots. Allow only the state changes in the platform document.
+**Build:** `apps/scans` with profile, scan, stage and finding models, and the `request_scan` and `request_cancel` services. Store scope (`apps.targets.selectors.scope_snapshot`) and settings snapshots. When the worker starts a scan, it adds the networks of its own interfaces to `own`. Allow only the state changes in the platform document.
 
 **Tests:** SCN-1, SCN-3 and SCN-4; editing a target does not change a queued scan; revoking approval cancels its scans.
 

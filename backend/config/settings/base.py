@@ -174,6 +174,8 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'as
 # Links in emails start with this. The address of the request is not used, because a visitor can forge it.
 SITE_URL = config('SITE_URL', default='').rstrip('/')
 EMAIL_ENABLED = bool(SITE_URL and (EMAIL_HOST or 'smtp' not in EMAIL_BACKEND))
+# Networks of AssetGuard itself, never scanned even when a target includes them.
+OWN_NETWORKS = config('OWN_NETWORKS', default='', cast=Csv())
 PASSWORD_RESET_TIMEOUT = 86400  # 24 hours
 
 # Session settings

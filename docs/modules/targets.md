@@ -50,4 +50,4 @@ Karim adds `10.0.0.0/24` and excludes the printer at `10.0.0.9`. A Super Admin a
 
 ## Progress
 
-Targets, approval, exclusions and import were built in step 2.1. The scope check that uses them is step 2.2 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).
+Targets, approval, exclusions and import were built in step 2.1. `scope_snapshot()` gives the scanner its scope (step 2.2 in [phase 2](../development/plan/phase-2.md)). Tables: [database design](../architecture/database.md).

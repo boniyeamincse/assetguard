@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 2.2 | Claude Opus 5.6 | finished
+
+- Done: `scanner.scope.check()` and `apps.targets.selectors.scope_snapshot()`.
+- Good to know: `Decision.addresses` holds the checked addresses. Connect to them, not to the name, or the answer may change between check and use.
+- Good to know: `OWN_NETWORKS` is empty until an administrator fills it. Step 2.4 must add the worker's own networks to `own`; the plan says so.
+- Good to know: the owner agreed to develop locally, run a module's tests while working and all tests before a commit, and rebuild the Docker image after each phase.
+- Not done or not tested: no real DNS or tool was used.
+- Next: rebuild the Docker image for phase 1, then step 2.3.
+
 ## 2026-12-31 | step 2.1 | Claude Opus 5.6 | finished
 
 - Done: `apps/targets` with approval, exclusions, CSV import and pages.
@@ -78,11 +87,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: the URL test enables email so it can exercise the forgot-password page. Without email that page intentionally returns 404.
 - Not tested: browser layout and direct evidence links. Evidence file access in development remains open until step 1.7.
 - Next: step 1.5. Start with POST-only notification actions and update their forms and tests together.
-
-## 2026-12-31 | step 1.4 | Claude Opus 5.6 | unfinished: waiting for the owner, not committed
-
-- Done: every page, count, report and download uses the policy; most vulnerability actions are POST-only; defects 1 and 9 fixed.
-- Good to know: `tests/test_permissions.py` lists what each role reaches. A new URL without a permission fails there. Change its tables together with the permission table in the documents.
-- Good to know: asset counts need `visible_assets(user)`. They fail on an asset loaded another way, on purpose, so they cannot count hidden vulnerabilities.
-- Not done or not tested: evidence files themselves are still open by direct address in development (step 1.7). Pages were checked by screenshot at desktop width only.
-- Next: step 1.5. Its POST part is left only for notifications.

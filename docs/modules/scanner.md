@@ -39,4 +39,4 @@ For `shop.example.com` the scanner finds the address, checks which ports are ope
 
 ## Progress
 
-Not built. [phase 2](../development/plan/phase-2.md) from step 2.2, and [phase 3](../development/plan/phase-3.md). Full design: [scanner engine](../architecture/scanner-engine.md).
+The scope check (`backend/scanner/scope/`) was built in step 2.2. Nothing is scanned yet. Next: [phase 2](../development/plan/phase-2.md) from step 2.3, and [phase 3](../development/plan/phase-3.md). Full design: [scanner engine](../architecture/scanner-engine.md).

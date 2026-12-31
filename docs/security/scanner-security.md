@@ -70,11 +70,13 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 ## Staying in scope
 
 1. The scope module makes the decision, using the target, its exclusions and a fixed deny list.
-2. The deny list always covers loopback, link-local (including cloud metadata addresses), multicast, and AssetGuard's own networks and services.
+2. The deny list always covers loopback, link-local (including cloud metadata addresses), multicast, and AssetGuard's own networks and services. The administrator lists the last in `OWN_NETWORKS`.
 3. Private addresses are allowed only when an approved target includes them.
-4. A domain is resolved first. Its addresses are contacted only if the target allows resolved addresses or another approved target includes them.
+4. A domain is resolved first. If any of its addresses may not be contacted, the domain is refused, because a tool may use any of them. Its addresses are contacted only if the target allows resolved addresses or another approved target includes them.
 5. Redirects and discovered links are checked again before use.
-6. Deny lists are also passed to each tool that supports them.
+6. An exclusion counts for every scan, also when it belongs to another target or one that is not approved.
+7. Addresses in unusual forms, such as `127.1` or `0x7f000001`, are refused, because programs read them in different ways.
+8. Deny lists are also passed to each tool that supports them.
 
 **Remaining risk:** a tool may resolve a name again and get a different address than the one checked. Where a tool allows it, AssetGuard passes the checked address. Scope tests cover each tool, and administrators should also restrict the scanner's outbound traffic with a firewall.
 

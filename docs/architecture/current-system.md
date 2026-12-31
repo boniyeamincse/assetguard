@@ -8,6 +8,7 @@ Django code lives in `backend/` and container files in `infra/`. Paths below are
 |---|---|
 | `apps/` | Django apps. App labels have no prefix (`accounts`, not `apps.accounts`), so tables and migrations keep their names. |
 | `core/` | Code shared by several apps: permissions, page sizes, helpers. |
+| `scanner/` | The scanning engine. Only the scope check exists. The apps never import it. |
 | `config/settings/` | `base`, `development`, `production` and `test` settings. |
 | `templates/`, `static/` | Shared templates and assets. |
 | `tests/` | Tests that span several apps. App-specific tests live in the app. |

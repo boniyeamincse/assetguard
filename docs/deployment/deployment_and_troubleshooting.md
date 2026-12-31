@@ -19,6 +19,7 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `USE_X_FORWARDED_PROTO` | `False` | Set to `True` only behind a proxy that always overwrites `X-Forwarded-Proto`. |
 | `USE_X_FORWARDED_FOR` | `False` | Set to `True` only behind a proxy that adds the visitor's address to `X-Forwarded-For`. Without it, everyone behind the proxy shares one sign-in limit. |
 | `SITE_URL` | empty | The address people open, such as `https://assetguard.example.com`. Links in emails start with it. |
+| `OWN_NETWORKS` | empty | Addresses and networks of the AssetGuard server, separated by commas. They are never scanned. |
 | `EMAIL_HOST`, `EMAIL_PORT` | empty, `587` | Your mail server. Email is off until this and `SITE_URL` are set. |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | Sign-in for the mail server. |
 | `EMAIL_USE_SSL` | `False` | `True` for port 465. Otherwise the connection uses STARTTLS; set `EMAIL_USE_TLS=False` only for a server on the same machine. |

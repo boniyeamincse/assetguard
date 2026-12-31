@@ -1,5 +1,13 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.4 | Claude Opus 5.6 | unfinished: waiting for the owner, not committed
+
+- Done: every page, count, report and download uses the policy; most vulnerability actions are POST-only; defects 1 and 9 fixed.
+- Good to know: `tests/test_permissions.py` lists what each role reaches. A new URL without a permission fails there. Change its tables together with the permission table in the documents.
+- Good to know: asset counts need `visible_assets(user)`. They fail on an asset loaded another way, on purpose, so they cannot count hidden vulnerabilities.
+- Not done or not tested: evidence files themselves are still open by direct address in development (step 1.7). Pages were checked by screenshot at desktop width only.
+- Next: step 1.5. Its POST part is left only for notifications.
+
 ## 2026-12-31 | step 1.3, team pages | Claude Opus 5.6 | finished
 
 - Done: Create Team in the menu; the team list keeps its filters between pages; team pages fit a phone.
