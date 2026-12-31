@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.6 | Codex | finished
+
+- Done: the owner confirmed that only Super Admins may read the activity log. Existing custom grants are ignored. Tested audit rollback, proxy flags, retention, direct changes and account deletion on isolated PostgreSQL.
+- Good to know: auditing evidence access required the download route from step 1.7. The development media route now serves only profile pictures. Keep the download service and test its logging when adding soft deletion.
+- Not tested: live database, proxy deployment or browser. No retention schedule was installed.
+- Next: step 1.7. Finish evidence validation, randomized storage names and soft deletion.
+
 ## 2026-12-31 | step 1.5 | Codex | finished
 
 - Done: checked the status matrix, conflicting updates, notification POST actions and migration from 0003 on isolated PostgreSQL.

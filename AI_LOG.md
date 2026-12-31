@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.5 | Claude Opus 5.6 | finished
+
+- Done: `ToolRun`, the adapter interface, pinned versions and `make tools`. Checksums match the releases.
+- Good to know: the tests use `fake_tool.py`. Removing a protection from the runner makes them fail; keep it that way.
+- Good to know: no `preexec_fn`, because the worker has threads. Limits are set right after the start.
+- Not done: tools still run as the worker's own user and could read its environment through `/proc`. Step 2.7 must fix this before the image contains a tool.
+- Not tested: the real tools. None was downloaded; ask the owner before running `make tools`. The installer was tested with a local file.
+- Next: step 2.6.
+
 ## 2027-01-01 | step 2.4 | Claude Opus 5.6 | finished
 
 - Done: `apps/scans` with request, cancel and states; `scanner/orchestrator`; one worker for each queue.
@@ -87,10 +96,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: use the download view. Evidence storage deliberately has no public URL. Existing uploads keep their paths. File validation checks format only. Step 1.9 can replace the constant in evidence_files.py with a typed setting.
 - Not tested: production data, reverse proxy configuration or other browsers.
 - Next: step 1.8, known defects and query limits.
-
-## 2026-12-31 | step 1.6 | Codex | finished
-
-- Done: the owner confirmed that only Super Admins may read the activity log. Existing custom grants are ignored. Tested audit rollback, proxy flags, retention, direct changes and account deletion on isolated PostgreSQL.
-- Good to know: auditing evidence access required the download route from step 1.7. The development media route now serves only profile pictures. Keep the download service and test its logging when adding soft deletion.
-- Not tested: live database, proxy deployment or browser. No retention schedule was installed.
-- Next: step 1.7. Finish evidence validation, randomized storage names and soft deletion.

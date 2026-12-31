@@ -1,0 +1,28 @@
+# The tools the scanner starts. `make tools` downloads them and checks each SHA-256.
+#
+# To update a tool: read its release notes and its license again, change the version and both checksums (from the
+# checksums file of the release), record new output for the tests of its adapter, and update the licensing policy.
+
+[naabu]
+version = "2.8.0"
+url = "https://github.com/projectdiscovery/naabu/releases/download/v{version}/naabu_{version}_linux_{arch}.zip"
+sha256.amd64 = "6b93fd5d512fc571398cc1c3aae47afcd8573741a4cb9245ff6b30e88700b2e7"
+sha256.arm64 = "855d3d383183ff9d8549f889cfb4c0530882942973d1dfa7a19d34c0345901dc"
+
+[httpx]
+version = "1.13.1"
+url = "https://github.com/projectdiscovery/httpx/releases/download/v{version}/httpx_{version}_linux_{arch}.zip"
+sha256.amd64 = "04c90929d8b20afec1ba859036beb86277cefa91e48adeff770137c9b37a9866"
+sha256.arm64 = "b31b6dab655705187cd739423125726f569286dbe11f320483e3352fa1a54e91"
+
+[tlsx]
+version = "1.5.0"
+url = "https://github.com/projectdiscovery/tlsx/releases/download/v{version}/tlsx_{version}_linux_{arch}.zip"
+sha256.amd64 = "9458e2066d311f9d96973a6a103922fe2529ee98f1061eff464917f6f22809d4"
+sha256.arm64 = "04238d8df8f4e3ec4bd11608d2bcb9528287c0e8723bd57f5687818b9d71b9af"
+
+[dnsx]
+version = "1.3.1"
+url = "https://github.com/projectdiscovery/dnsx/releases/download/v{version}/dnsx_{version}_linux_{arch}.zip"
+sha256.amd64 = "438b964653056dd51dcfe614b1a16f8bced3cc48a1d27bc07cc6fdf2ef2a9533"
+sha256.arm64 = "dd657dd1ccee5e137eca2dbad0e97dbd067555f744adb97efcda774f1b2fbde1"

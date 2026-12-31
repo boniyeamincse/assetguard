@@ -1,4 +1,4 @@
-.PHONY: help next progress db-up db-down install migrate run worker test lint format docs-check license-check check docker-build docker-up docker-down
+.PHONY: help next progress db-up db-down install tools migrate run worker test lint format docs-check license-check check docker-build docker-up docker-down
 
 PYTHON ?= python
 DEV_DB = docker compose -f ../infra/docker/dev-db.yml
@@ -15,6 +15,9 @@ progress:  ## Update the summary in TASKS.md
 
 install:  ## Install development dependencies
 	$(PYTHON) -m pip install -r requirements/development.txt
+
+tools:  ## Download the scanning tools (about 50 MB) and check them
+	$(PYTHON) scripts/install_tools.py
 
 db-up:  ## Start the development database
 	$(DEV_DB) up -d --wait

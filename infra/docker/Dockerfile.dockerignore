@@ -15,5 +15,6 @@
 **/db.sqlite3*
 backend/media/
 backend/staticfiles/
+backend/.tools/
 backend/tests/
 backend/Makefile

@@ -28,7 +28,7 @@ This compares the general, publicly known capabilities of commercial web scanner
 
 ## Bundled tools
 
-Licenses were read from each project's repository on 31 December 2026 and must be checked again for the version bundled.
+Licenses were read from each project's repository on 31 December 2026, and for the pinned versions of Naabu, httpx, tlsx and dnsx on 1 January 2027. Their notices, and those of the Go libraries inside them, must be added when an image contains them.
 
 | Tool | License | Use |
 |---|---|---|
@@ -81,14 +81,25 @@ Each tool has one adapter with the same three functions:
 class ToolAdapter(Protocol):
     name: str
 
-    def build_command(self, inputs: StageInput, limits: Limits) -> list[str]: ...
-    def parse_line(self, line: str) -> Observation | None: ...
+    def build_command(self, inputs: StageInput, limits: Limits) -> list[str]: ...  # arguments only
+    def parse_line(self, line: str) -> Any | None: ...  # ValueError: not understood
     def is_success(self, exit_code: int, stderr: str) -> bool: ...
 ```
 
+Built in step 2.5. `ToolRun` in `scanner/tools/runner.py` is the only code that starts a program:
+
+```python
+run = ToolRun(adapter, StageInput(targets=('192.0.2.1',)), Limits(seconds=300))
+for observation in run:  # arrives while the tool works, so save as you go
+    ...
+# ToolFailed is raised at the end if the tool did not finish properly; run.bad_lines counts unknown lines
+```
+
+Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`.
+
 Rules for all adapters:
 
-- Pass arguments as a list, never through a shell. Pass targets by file or standard input, never as an option.
+- Pass arguments as a list, never through a shell. The runner passes the targets on standard input and refuses a target among the arguments.
 - Read JSON Lines output; check each line against a schema; count and report lines that fail.
 - Set speed, concurrency and time limits on every run.
 - Turn off update checks and uploads to vendor services.

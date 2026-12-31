@@ -42,7 +42,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.7 Host and port discovery
 
-**Build:** Naabu adapter in connect mode, without `-sV`. The scope, resolve, ports and save stages, added to `STAGES` in `scanner/orchestrator/run.py`. After resolving a domain, wait if a running scan covers one of its addresses (SCN-3); `may_share_a_host()` cannot see this. Discovery profile.
+**Build:** First the tools in the Docker image, started as a different user that cannot read `/proc` entries, files or settings of the worker and the website. Check whether the Naabu build needs `libpcap`. Naabu adapter in connect mode, without `-sV`. The scope, resolve, ports and save stages, added to `STAGES` in `scanner/orchestrator/run.py`. After resolving a domain, wait if a running scan covers one of its addresses (SCN-3); `may_share_a_host()` cannot see this. Discovery profile.
 
 **Tests:** parser against recorded output of the pinned version; integration test on an isolated container network: correct hosts and ports, and no traffic to an excluded host.
 

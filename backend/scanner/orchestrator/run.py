@@ -3,6 +3,7 @@ import logging
 from apps.scans import services
 from apps.scans.constants import StageStatus
 from apps.settings.services import site_time
+from scanner.tools import ToolFailed
 
 from .own_networks import own_networks
 
@@ -39,7 +40,7 @@ def _run_stage(scan, stage):
         return False
     try:
         function(scan)
-    except StageFailed as error:
+    except (StageFailed, ToolFailed) as error:
         services.finish_stage(stage, StageStatus.FAILED, str(error))
         return False
     except Exception:
