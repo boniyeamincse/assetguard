@@ -282,6 +282,7 @@
             }
         }
     </style>
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     {% if user.is_authenticated %}{% include 'layouts/modern_sidebar.html' %}{% endif %}

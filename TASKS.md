@@ -34,7 +34,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 |---|---|---|---|
 | 1.1 | PostgreSQL for development and tests | - | done |
 | 1.2 | Account safety | 1.1 | done |
-| 1.2a | Account management | 1.2 | done |
+| 1.2a | Account management and responsive user list | 1.2 | done |
 | 1.3 | Roles, permissions and team members | 1.1 | done |
 | 1.4 | Permissions on every page | 1.2, 1.3 | done |
 | 1.5 | Safe actions and status rules | 1.4 | todo |

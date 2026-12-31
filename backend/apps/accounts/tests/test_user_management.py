@@ -45,6 +45,14 @@ class UserListTests(UserManagementTestCase):
             with self.subTest(filters=filters):
                 self.assertEqual(self.names(**filters), expected)
 
+    def test_filter_feedback_and_empty_results(self):
+        page = self.client.get(LIST, {'active': 'inactive'})
+        self.assertContains(page, 'aria-current="true"', count=1)
+        self.assertContains(page, 'aria-label="Search users"')
+        empty = self.client.get(LIST, {'search': 'missing-user'})
+        self.assertContains(empty, 'No users found')
+        self.assertContains(empty, f'href="{LIST}">Clear filters')
+
     def test_counts_match_the_filters(self):
         counts = self.client.get(LIST).context['counts']
         expected = {

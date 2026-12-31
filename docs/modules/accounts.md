@@ -158,4 +158,6 @@ To add something to the page for a new user from another module, register a form
 
 ## Progress
 
+The user list shows a table on wide screens and individual cards on smaller screens. Select users to show bulk actions.
+
 Working today: users, roles, permissions, and the record of every change in the [activity log](audit.md).

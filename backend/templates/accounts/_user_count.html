@@ -1,8 +1,5 @@
-<div class="col-6 col-md-4 col-xl-2">
-    <a href="{% url 'accounts:user_list' %}{% if state %}?active={{ state }}{% endif %}" class="card glass-card h-100 mb-0 text-decoration-none">
-        <div class="card-body py-3">
-            <div class="small text-muted"><i class="fas {{ icon }} me-1"></i> {{ label }}</div>
-            <div class="fs-3 fw-bold">{{ count }}</div>
-        </div>
-    </a>
-</div>
+<a href="{% url 'accounts:user_list' %}{% if state %}?active={{ state }}{% endif %}"
+   {% if current_active == state %}aria-current="true"{% endif %}>
+    <span><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}</span>
+    <strong>{{ count }}</strong>
+</a>

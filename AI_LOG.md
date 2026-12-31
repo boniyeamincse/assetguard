@@ -12,6 +12,13 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.2a, user list | Codex | finished
+
+- Done: made the user list responsive and kept the existing account permissions and filters.
+- Good to know: the layout responds to the space left beside the sidebar. Use a separate test database with sample users to preview it.
+- Not tested: real accounts or browsers other than Chromium.
+- Next: step 1.5.
+
 ## 2026-12-31 | step 1.4 | Codex | finished
 
 - Done: reviewed the inherited changes with owner approval and extended the role tests to public, personal and root routes.
@@ -84,12 +91,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: activate and deactivate still work on GET; step 1.5 changes that.
 - Not done or not tested: nothing is pushed, so CI has not run. The owner pushes after the serious defects are fixed, because the defect list would be public.
 - Next: step 1.3.
-
-## 2026-12-31 | step 1.1 | Claude Opus 5.6 | finished
-
-- Done: development and tests use PostgreSQL 15 and `psycopg` 3; license check added; stricter Ruff rules in a separate commit.
-- Good to know: run `make db-up` before tests. Two test runs at the same time collide on `test_assetguard`; use `manage.py test --parallel` instead.
-- Good to know: `make license-check` reads every installed package, so use an environment with only this project's requirements.
-- Good to know: the owner wants standard code and existing code extended, not rewritten.
-- Not done or not tested: the new CI workflow has not run on GitHub.
-- Next: step 1.2.

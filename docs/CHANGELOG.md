@@ -5,6 +5,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- The user list now fits phone screens. Clear filters in one click and select users to show bulk actions.
 - **Before updating:** people now see only what their role allows. Software Team users see work assigned to them and their teams' assets; Project Owners see the assets they own. Set the teams and the project owner of each asset, or these users will see empty lists.
 - Super Admins delete assets and accept risks; Security Team users no longer do.
 - New users without a chosen role get Software Team, which has less access, instead of Security Team.
