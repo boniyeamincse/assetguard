@@ -1,8 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
+from apps.accounts.models import Role
 from apps.assets.models import Asset
-from apps.teams.models import Team
+from apps.teams.models import Membership, Team
 
 User = get_user_model()
 
@@ -38,6 +39,14 @@ class Command(BaseCommand):
                 'last_name': 'Team',
             },
             {
+                'username': 'developer',
+                'email': 'developer@demo.com',
+                'password': '123456',
+                'role': 'software_team',
+                'first_name': 'Demo',
+                'last_name': 'Developer',
+            },
+            {
                 'username': 'owner',
                 'email': 'owner@demo.com',
                 'password': '123456',
@@ -61,7 +70,7 @@ class Command(BaseCommand):
                     username=user_data['username'],
                     email=user_data['email'],
                     password=user_data['password'],
-                    role=user_data['role'],
+                    role_id=user_data['role'],
                     first_name=user_data['first_name'],
                     last_name=user_data['last_name'],
                 )
@@ -75,11 +84,13 @@ class Command(BaseCommand):
         ]
 
         for team_data in teams_data:
-            member = User.objects.get(username=team_data['team_type'])  # demo users are named after team types
+            leader = User.objects.get(username=team_data['team_type'])  # demo users are named after team types
             team, created = Team.objects.get_or_create(team_name=team_data['team_name'], defaults=team_data)
-            team.members.add(member)
+            Membership.objects.get_or_create(team=team, user=leader, defaults={'role_id': Role.TEAM_LEADER})
             if created:
                 self.stdout.write(self.style.SUCCESS(f'Created team: {team_data["team_name"]}'))
+        software = Team.objects.get(team_name='Software Development')
+        Membership.objects.get_or_create(team=software, user=User.objects.get(username='developer'))
 
         # Create assets
         assets_data = [
@@ -111,8 +122,13 @@ class Command(BaseCommand):
 
         for asset_data in assets_data:
             if not Asset.objects.filter(asset_name=asset_data['asset_name']).exists():
-                asset_data['created_by'] = User.objects.filter(role='super_admin').first()
-                Asset.objects.create(**asset_data)
+                Asset.objects.create(
+                    **asset_data,
+                    software_team=software,
+                    security_team=Team.objects.get(team_name='Security Team Alpha'),
+                    project_owner=User.objects.get(username='owner'),
+                    created_by=User.objects.get(username='admin'),
+                )
                 self.stdout.write(self.style.SUCCESS(f'Created asset: {asset_data["asset_name"]}'))
 
         self.stdout.write(self.style.SUCCESS('Seed data created successfully!'))

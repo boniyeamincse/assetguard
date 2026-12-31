@@ -14,23 +14,35 @@ The single source for how AssetGuard behaves. Code and tests refer to rules by n
 | ACC-5a | A Super Admin may approve a target they added, after confirming in writing that scanning is permitted. This lets an organisation with one administrator use AssetGuard |
 | ACC-6 | Data changes only through POST |
 | ACC-7 | Only active users can sign in; deactivation ends their sessions |
+| ACC-8 | Nobody gives, changes or takes away a role with more access than they have. The same applies to managing the account of someone with such a role |
+| ACC-9 | Only a Super Admin manages Super Admins. The Super Admin role cannot be changed, and at least one active Super Admin must remain |
+| ACC-10 | A team role counts only for the records of that team, and only while the team is active |
 
 ### Permission codes
 
-Code uses these names, one for each row of the permission table:
+Code uses these names. The ones checked today are in `backend/core/permissions/catalog.py`, and roles can be built from them:
+
+| Area | Codes | In team roles |
+|---|---|---|
+| Assets | `assets.view`, `assets.edit` | Yes |
+| Assets | `assets.add`, `assets.retire` (deletes, until retiring is built) | No |
+| Vulnerabilities | `vulnerabilities.view`, `.view_evidence`, `.manage_evidence`, `.report`, `.triage`, `.change_severity`, `.assign`, `.work`, `.retest`, `.reopen`, `.comment` | Yes |
+| Vulnerabilities | `vulnerabilities.accept_risk` | No |
+| Reports | `reports.create` | Yes |
+| Teams | `teams.view`, `teams.manage` | Yes |
+| Teams | `teams.create`, `teams.delete` | No |
+| Administration | `users.manage`, `roles.manage`, `settings.manage`, `audit.view` | No |
+
+A role with any permission in an area can also view that area. A permission joins the catalog in the same step that enforces it. Still to come:
 
 | Area | Codes |
 |---|---|
 | Targets | `targets.add`, `targets.approve` |
 | Scans | `scans.run`, `scans.view` |
-| Assets | `assets.view`, `assets.edit`, `assets.retire` |
-| Vulnerabilities | `vulnerabilities.view`, `vulnerabilities.view_evidence`, `vulnerabilities.report`, `vulnerabilities.triage`, `vulnerabilities.change_severity`, `vulnerabilities.retest`, `vulnerabilities.comment` |
 | Remediation | `plans.manage`, `plans.view`, `tasks.assign`, `tasks.work`, `tasks.review` |
 | Requests | `requests.extension`, `requests.false_positive`, `requests.risk_acceptance`, `requests.decide`, `requests.decide_risk` |
-| Reports | `reports.create` |
-| Administration | `users.manage`, `settings.manage`, `audit.view` |
 
-`scans.view` follows `scans.run`. `vulnerabilities.report` (adding one by hand) and `vulnerabilities.triage` belong to Super Admin and Security.
+`scans.view` follows `scans.run`.
 
 ## 2. Vulnerability status
 

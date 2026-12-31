@@ -7,6 +7,7 @@ from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
+from apps.accounts.models import Role
 from apps.accounts.services.users import delete_user, update_user
 
 User = get_user_model()
@@ -59,7 +60,7 @@ class EmailTests(TestCase):
         self.assertEqual((self.rina.first_name, self.rina.phone), ('Rina', '123'))
 
     def test_profile_cannot_change_role_or_access(self):
-        self.post_profile(role='super_admin', is_superuser='on', is_staff='on')
+        self.post_profile(role_id='super_admin', is_superuser='on', is_staff='on')
         self.assertFalse(self.rina.is_super_admin() or self.rina.is_staff)
 
     def test_sign_in_with_email_in_any_case_or_username(self):
@@ -71,19 +72,19 @@ class EmailTests(TestCase):
 class DeactivationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.admin = create_user('admin', role='super_admin')
+        cls.admin = create_user('admin', role_id='super_admin')
         cls.rina = create_user('rina')
 
     def test_deactivated_user_cannot_sign_in(self):
-        update_user(user_id=self.rina.pk, changes={'is_active': False})
+        update_user(actor=self.admin, user_id=self.rina.pk, changes={'is_active': False})
         self.assertFalse(self.client.login(username='rina', password='right-password'))
 
     def test_old_session_stays_ended_after_reactivation(self):
         self.client.force_login(self.rina)
         other = self.client_class()
         other.force_login(self.admin)
-        update_user(user_id=self.rina.pk, changes={'is_active': False})
-        update_user(user_id=self.rina.pk, changes={'is_active': True})
+        update_user(actor=self.admin, user_id=self.rina.pk, changes={'is_active': False})
+        update_user(actor=self.admin, user_id=self.rina.pk, changes={'is_active': True})
         self.assertEqual(self.client.get(reverse('accounts:profile')).status_code, 302)
         self.assertEqual(other.get(reverse('accounts:profile')).status_code, 200)
 
@@ -101,29 +102,32 @@ class DeactivationTests(TestCase):
 class LastSuperAdminTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.admin = create_user('admin', role='super_admin')
-        create_user('inactive', role='super_admin', is_active=False)
+        cls.admin = create_user('admin', role_id='super_admin')
+        create_user('inactive', role_id='super_admin', is_active=False)
         create_user('security')
+        cls.security = Role.objects.get(pk='security_team')
 
     def test_last_super_admin_is_protected(self):
-        for changes in ({'is_active': False}, {'role': 'security_team'}):
+        for changes in ({'is_active': False}, {'role': self.security}):
             with self.subTest(changes=changes), self.assertRaises(ValidationError):
-                update_user(user_id=self.admin.pk, changes=changes)
+                update_user(actor=self.admin, user_id=self.admin.pk, changes=changes)
         with self.assertRaises(ValidationError):
-            delete_user(user_id=self.admin.pk)
+            delete_user(actor=self.admin, user_id=self.admin.pk)
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.is_active and self.admin.is_super_admin())
 
     def test_other_details_of_the_last_super_admin_can_change(self):
-        update_user(user_id=self.admin.pk, changes={'phone': '1', 'role': 'super_admin', 'is_active': True})
+        update_user(
+            actor=self.admin, user_id=self.admin.pk, changes={'phone': '1', 'role': self.admin.role, 'is_active': True}
+        )
 
     def test_allowed_when_another_super_admin_is_active(self):
-        create_user('second', role='super_admin')
-        update_user(user_id=self.admin.pk, changes={'is_active': False})
+        create_user('second', role_id='super_admin')
+        update_user(actor=self.admin, user_id=self.admin.pk, changes={'is_active': False})
 
     def test_superuser_can_lose_the_role(self):
         root = User.objects.create_superuser('root', 'root@example.com', 'x')
-        update_user(user_id=root.pk, changes={'role': 'security_team'})
+        update_user(actor=self.admin, user_id=root.pk, changes={'role': self.security})
         root.refresh_from_db()
         self.assertFalse(root.is_super_admin())
 
@@ -157,14 +161,16 @@ class LastSuperAdminTests(TestCase):
 
 
 class SimultaneousDeactivationTests(TransactionTestCase):
+    serialized_rollback = True  # keeps the built-in roles
+
     def test_two_super_admins_cannot_remove_each_other(self):
-        admins = [create_user('one', role='super_admin'), create_user('two', role='super_admin')]
+        admins = [create_user('one', role_id='super_admin'), create_user('two', role_id='super_admin')]
         barrier = Barrier(2, timeout=10)
 
         def deactivate(user):
             try:
                 barrier.wait()
-                update_user(user_id=user.pk, changes={'is_active': False})
+                update_user(actor=user, user_id=user.pk, changes={'is_active': False})
             except ValidationError:
                 return 'refused'
             finally:

@@ -38,22 +38,23 @@ Added at the owner's request to complete the sign-in and account pages.
 
 **Tests:** each action by role and by GET; pages closed until the password is changed; sessions ended.
 
-## 1.3 Team leaders
+## 1.3 Roles, permissions and team members
 
 **Build**
-- `Membership` model (`team`, `user`, `is_leader`, `joined_at`), keeping `Team.members` through it. The migration keeps every current member
-- Services: add member, remove member, set leader. `Team.requires_review`, on by default
-- Leaders shown and edited on the team page
+- `Role` model (`code`, `name`, `kind`, `scope`, `permissions`), with the five existing roles and the team roles Team Leader and Team Member built in. Users keep their role
+- `core/permissions/catalog.py`: the list of permissions. `policy.py`: `can(user, code, obj=None) -> bool`, the only place that decides
+- `Membership` model (`team`, `user`, `role`, `joined_at`), keeping `Team.members` through it. The migration keeps every current member
+- Services for roles, users, teams and members that apply ACC-8 to ACC-10
+- Pages to create and edit roles, and to give each team member a role
 
-**Tests:** migration with existing members; several leaders; a leader in one team is not a leader in another.
+**Tests:** migration with existing users and members, in both directions; several leaders; a leader in one team is not a leader in another; nobody gives more access than they have.
 
-## 1.4 Permission policy
+## 1.4 Permissions on every page
 
 **Build**
-- `core/permissions/policy.py` with `can(user, code, obj=None) -> bool`, using the codes in the rules
-- Selectors `visible_assets(user)`, `visible_vulnerabilities(user)` and `visible_teams(user)`, each in its own module
-- A view mixin and decorator that apply ACC-3, used by every view, report and download
-- Templates hide actions the user cannot perform
+- `Asset`, `Vulnerability` and `Team` querysets with `allowed(user, code)`, used by every page, count and report
+- View mixins and a decorator that apply ACC-3, used by every view, report and download
+- Templates and menus hide actions the user cannot perform
 - Until phase 4 adds tasks, "assigned" uses the vulnerability's current user and team fields
 
 **Tests:** one table-driven test with every role and every code; every URL with every role; counts and exports limited to visible records. A test fails if a new URL has no permission entry.
@@ -91,7 +92,7 @@ Added at the owner's request to complete the sign-in and account pages.
 ## 1.8 Known defects and query limits
 
 **Build**
-- Fix defects 8, 9, 10, 13, 15, 17 and 18, each starting from a failing test
+- Fix defects 8, 10, 13, 17 and 18, each starting from a failing test
 - Use STA-4 as the only definition of open
 - Asset, vulnerability, team and report lists run a fixed number of queries
 

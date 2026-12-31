@@ -13,7 +13,7 @@ class SettingsPageTests(TestCase):
             username='settingsadmin',
             email='settingsadmin@example.com',
             password='testpass123',
-            role='super_admin',
+            role_id='super_admin',
             is_superuser=True,
             is_staff=True,
         )

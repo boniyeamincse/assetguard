@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- New users without a chosen role get Software Team, which has less access, instead of Security Team.
+- **After updating:** present team members become Team Member. Choose the leaders on each team page.
 - The product is now shown as Ariba AssetGuard. Docker image, database and folder names stay the same.
 - Repository split into `backend/` (application and tests), `infra/` (Docker) and `docs/`. An existing `.env` belongs in `backend/`.
 - Django apps moved under `backend/apps/`, shared code under `backend/core/`. App labels and database tables are unchanged.
@@ -21,6 +23,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- Removing a team member needs a POST request, and member actions no longer fail when signed out.
+- Deleting a team shows a confirmation.
 - The dashboard no longer says that all actions are logged; the audit log is not finished yet.
 - Users can no longer take the email of another user, which broke sign-in for that person.
 - The start page opens the dashboard for signed-in users instead of the sign-in page.
@@ -28,6 +32,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Vulnerability status history records the real previous status.
 
 ### Security
+- Someone who manages users, roles or a team cannot give or take over more access than they have.
 - Activating and deactivating users needs a POST request, which CSRF protection covers. Profile pictures are limited to images up to 5 MB.
 - Repeated failed sign-ins are limited. Changing your own email needs your current password.
 - Deactivating a user ends their sessions, and the last active Super Admin is protected.
@@ -35,6 +40,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- Roles can be created and edited, with permissions chosen from a list. The five existing roles are built in, and users keep theirs.
+- Team members have a role in each team, such as Team Leader or Team Member. Several people can be added at once.
+- People who may create teams, by default everyone except Management Viewers, lead the teams they create.
 - Super Admins can reset a user's password. New users and users with a reset password must choose their own after signing in.
 - AssetGuard logo and a new sign-in page that works without internet access.
 - Continuous integration, Ruff linting, `docker-compose.yml`, `Makefile`, and tests for pages and the vulnerability workflow.

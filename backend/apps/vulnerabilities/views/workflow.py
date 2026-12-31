@@ -64,7 +64,7 @@ def vulnerability_reopen(request, pk):
 def resolve_bug(request, pk):
     vulnerability = get_object_or_404(Vulnerability, pk=pk)
     user = request.user
-    allowed = user == vulnerability.assigned_to or user.is_super_admin() or user.is_software_team()
+    allowed = user == vulnerability.assigned_to or user.is_super_admin() or user.role_id == 'software_team'
     if allowed and request.method == 'POST':
         workflow.resolve(vulnerability, user, request.POST.get('resolution_note', ''))
     return _to_detail(pk)
@@ -74,7 +74,7 @@ def resolve_bug(request, pk):
 def reopen_bug(request, pk):
     vulnerability = get_object_or_404(Vulnerability, pk=pk)
     user = request.user
-    if user.is_super_admin() or user.is_security_team() or vulnerability.asset.project_owner == user:
+    if user.is_super_admin() or user.role_id == 'security_team' or vulnerability.asset.project_owner == user:
         workflow.reopen_resolved(vulnerability, user)
     return _to_detail(pk)
 

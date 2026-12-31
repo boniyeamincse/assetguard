@@ -1,28 +1,32 @@
+from contextlib import contextmanager
+
 from django.contrib import messages
-from django.contrib.auth import get_user_model
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.db.models import Count
+from django.http import Http404
+from django.shortcuts import redirect
+from django.urls import reverse, reverse_lazy
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from core.pagination import DEFAULT_PAGE_SIZE
-from core.permissions import SuperAdminRequiredMixin
+from core.permissions import can, may_grant
+from core.permissions.views import PermissionMixin, RecordPermissionMixin, get_permitted, permission_required
 
-from .forms import TeamForm
-from .models import Team
+from . import services
+from .forms import AddMembersForm, RoleInTeamForm, TeamCreateForm, TeamForm
+from .models import Membership, Team
 
-User = get_user_model()
 
-
-class TeamListView(LoginRequiredMixin, ListView):
+class TeamListView(PermissionMixin, ListView):
+    permission = 'teams.view'
     model = Team
     template_name = 'teams/team_list.html'
     context_object_name = 'teams'
     paginate_by = DEFAULT_PAGE_SIZE
 
     def get_queryset(self):
-        queryset = Team.objects.all().order_by('-created_at')
+        queryset = Team.objects.allowed(self.request.user, 'teams.view').order_by('-created_at')
+        queryset = queryset.annotate(people=Count('memberships'))
         search = self.request.GET.get('search', '')
         team_type = self.request.GET.get('type', '')
         status = self.request.GET.get('status', '')
@@ -38,6 +42,9 @@ class TeamListView(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['editable'] = set(Team.objects.allowed(user, 'teams.manage').values_list('pk', flat=True))
+        context['deletable'] = set(Team.objects.allowed(user, 'teams.delete').values_list('pk', flat=True))
         context['team_types'] = Team.TEAM_TYPE_CHOICES
         context['statuses'] = Team.STATUS_CHOICES
         context['current_search'] = self.request.GET.get('search', '')
@@ -46,86 +53,116 @@ class TeamListView(LoginRequiredMixin, ListView):
         return context
 
 
-class TeamDetailView(LoginRequiredMixin, DetailView):
+class TeamDetailView(RecordPermissionMixin, DetailView):
+    permission = visible = 'teams.view'
     model = Team
     template_name = 'teams/team_detail.html'
     context_object_name = 'team'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['members'] = self.object.members.all()
-        context['available_users'] = User.objects.exclude(id__in=self.object.members.all())
+        user, team = self.request.user, self.object
+        memberships = list(team.memberships.select_related('user__role', 'role'))
+        if can(user, 'teams.manage', team):
+            for membership in memberships:
+                if may_grant(user, membership.role, team):
+                    membership.role_form = RoleInTeamForm(actor=user, team=team, initial={'role': membership.role_id})
+            context['add_form'] = AddMembersForm(actor=user, team=team)
+        context['memberships'] = memberships
         return context
 
 
-class TeamCreateView(LoginRequiredMixin, SuperAdminRequiredMixin, CreateView):
+class TeamFormMixin:
     model = Team
-    form_class = TeamForm
     template_name = 'teams/team_form.html'
-    success_url = reverse_lazy('teams:team_list')
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'actor': self.request.user}
 
     def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, f'Team {form.instance.team_name} created successfully!')
-        return response
+        self.object = self.save(form.cleaned_data)
+        messages.success(self.request, f'Team {self.object.team_name} saved.')
+        return redirect('teams:team_detail', pk=self.object.pk)
 
 
-class TeamUpdateView(LoginRequiredMixin, SuperAdminRequiredMixin, UpdateView):
-    model = Team
+class TeamCreateView(TeamFormMixin, PermissionMixin, CreateView):
+    permission = 'teams.create'
+    form_class = TeamCreateForm
+
+    def save(self, details):
+        return services.create_team(actor=self.request.user, **details)
+
+
+class TeamUpdateView(TeamFormMixin, RecordPermissionMixin, UpdateView):
+    permission = 'teams.manage'
+    visible = 'teams.view'
     form_class = TeamForm
-    template_name = 'teams/team_form.html'
-    success_url = reverse_lazy('teams:team_list')
 
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, f'Team {form.instance.team_name} updated successfully!')
-        return response
+    def save(self, details):
+        return services.update_team(actor=self.request.user, team_id=self.kwargs['pk'], changes=details)
 
 
-class TeamDeleteView(LoginRequiredMixin, SuperAdminRequiredMixin, DeleteView):
+class TeamDeleteView(RecordPermissionMixin, DeleteView):
+    permission = 'teams.delete'
+    visible = 'teams.view'
     model = Team
     template_name = 'teams/team_confirm_delete.html'
     success_url = reverse_lazy('teams:team_list')
 
-    def delete(self, request, *args, **kwargs):
-        team = self.get_object()
-        response = super().delete(request, *args, **kwargs)
-        messages.success(request, f'Team {team.team_name} deleted successfully!')
-        return response
+    def form_valid(self, form):
+        services.delete_team(actor=self.request.user, team_id=self.object.pk)
+        messages.success(self.request, f'Team {self.object.team_name} deleted successfully!')
+        return redirect(self.success_url)
 
 
-def add_team_member(request, team_id):
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
-
-    team = get_object_or_404(Team, pk=team_id)
-
-    if request.method == 'POST':
-        user_id = request.POST.get('user_id')
-        user = get_object_or_404(User, pk=user_id)
-
-        if not team.members.filter(pk=user.pk).exists():
-            team.members.add(user)
-            messages.success(request, f'{user.get_full_name()} added to {team.team_name}')
-
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return JsonResponse({'status': 'success'})
-
-    return redirect('teams:team_detail', pk=team_id)
+def _managed_team(request, pk):
+    return get_permitted(Team.objects, request.user, 'teams.manage', visible='teams.view', pk=pk)
 
 
-def remove_team_member(request, team_id, user_id):
-    if not request.user.is_super_admin():
-        return redirect('dashboard:dashboard')
+@contextmanager
+def _missing_is_404():
+    try:
+        yield
+    except Membership.DoesNotExist as error:
+        raise Http404 from error
 
-    team = get_object_or_404(Team, pk=team_id)
-    user = get_object_or_404(User, pk=user_id)
 
-    if team.members.filter(pk=user.pk).exists():
-        team.members.remove(user)
-        messages.success(request, f'{user.get_full_name()} removed from {team.team_name}')
+def _to_members(team):
+    return redirect(f'{reverse("teams:team_detail", args=[team.pk])}#members')
 
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({'status': 'success'})
 
-    return redirect('teams:team_detail', pk=team_id)
+@permission_required('teams.manage')
+@require_POST
+def add_team_members(request, pk):
+    team = _managed_team(request, pk)
+    form = AddMembersForm(request.POST, actor=request.user, team=team)
+    if form.is_valid():
+        added = services.add_members(actor=request.user, team_id=team.pk, **form.cleaned_data)
+        messages.success(request, f'{len(added)} added to {team.team_name}.')
+    else:
+        messages.error(request, 'Choose at least one person and a role.')
+    return _to_members(team)
+
+
+@permission_required('teams.manage')
+@require_POST
+def change_member_role(request, pk, user_id):
+    team = _managed_team(request, pk)
+    form = RoleInTeamForm(request.POST, actor=request.user, team=team)
+    if form.is_valid():
+        with _missing_is_404():
+            services.change_member_role(actor=request.user, team_id=team.pk, user_id=user_id, **form.cleaned_data)
+        messages.success(request, 'Team role changed.')
+    else:
+        messages.error(request, 'Choose a role you may give.')
+    return _to_members(team)
+
+
+@permission_required('teams.manage')
+@require_POST
+def remove_team_member(request, pk, user_id):
+    team = _managed_team(request, pk)
+    with _missing_is_404():
+        membership = services.remove_member(actor=request.user, team_id=team.pk, user_id=user_id)
+    messages.success(request, f'{membership.user.get_full_name()} removed from {team.team_name}.')
+    return redirect('teams:team_list') if membership.user == request.user else _to_members(team)

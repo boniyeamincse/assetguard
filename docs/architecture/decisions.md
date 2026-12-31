@@ -35,8 +35,8 @@ Target names and vulnerabilities are sensitive. Third-party lookups, public call
 ### 11. Build remediation in, instead of integrating with Jira
 The product promise is a complete solution in one installation, and automatic verification needs tasks and scan results in the same database. **Cost:** we maintain task features ourselves, so scope stays limited to fixing vulnerabilities.
 
-### 12. Make team leader a position within a team
-A global role could not express leading one team while being a member of another. The five existing roles stay unchanged.
+### 12. Make team leader a role within a team
+A global role could not express leading one team while being a member of another. A membership therefore has its own role, which counts only for that team.
 
 ### 13. Separate tasks from vulnerabilities
 One upgrade can fix many vulnerabilities. A task tracks work; a vulnerability tracks security status, which changes on evidence rather than on someone moving a card.
@@ -49,3 +49,6 @@ Easy installation matters more than horizontal scaling for one organisation.
 
 ### 16. Update from the host, not from the web page
 A button in the application would need control over Docker, and so over the server.
+
+### 17. Keep our own roles instead of Django's groups
+Django's permissions apply to a whole table. AssetGuard needs "this team's vulnerabilities" and "only assigned to me". Roles store a list of permissions, and one policy module turns them into database filters, so lists, counts and single records always agree. **Cost:** the Django admin does not know these roles, so it stays for Django superusers only.

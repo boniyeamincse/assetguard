@@ -271,11 +271,11 @@
     </style>
 </head>
 <body>
-    {% include 'layouts/modern_sidebar.html' %}
+    {% if user.is_authenticated %}{% include 'layouts/modern_sidebar.html' %}{% endif %}
 
     <div class="main-content" style="margin-left: 280px; transition: margin-left 0.3s ease;">
 
-        {% include 'layouts/navbar.html' %}
+        {% if user.is_authenticated %}{% include 'layouts/navbar.html' %}{% endif %}
 
         {% include 'components/messages.html' %}
 

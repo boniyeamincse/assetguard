@@ -3,7 +3,11 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.forms import UserCreationForm as DjangoUserCreationForm
 
+from apps.accounts.models import Role
+from apps.accounts.selectors.roles import account_roles, grantable
 from apps.accounts.services.sign_in import is_limited
+from core.permissions import may_grant
+from core.permissions.catalog import AREAS, PERMISSIONS
 
 User = get_user_model()
 
@@ -27,7 +31,17 @@ class UniqueEmailMixin:
         return email
 
 
-class UserCreationForm(UniqueEmailMixin, DjangoUserCreationForm):
+class RoleChoiceMixin:
+    """Offers only the roles this actor may give, and the one the user has now."""
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        keep = self.instance.role if self.instance.pk else None
+        self.fields['role'].queryset = grantable(account_roles(), actor, keep=keep)
+        self.fields['role'].empty_label = None
+
+
+class UserCreationForm(RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm):
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
     first_name = forms.CharField(
         required=True, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First Name'})
@@ -35,7 +49,6 @@ class UserCreationForm(UniqueEmailMixin, DjangoUserCreationForm):
     last_name = forms.CharField(
         required=True, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Last Name'})
     )
-    role = forms.ChoiceField(choices=User.ROLE_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}))
     phone = forms.CharField(
         required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone Number'})
     )
@@ -60,6 +73,7 @@ class UserCreationForm(UniqueEmailMixin, DjangoUserCreationForm):
             'password1',
             'password2',
         )
+        widgets = {'role': forms.Select(attrs={'class': 'form-control'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -68,7 +82,7 @@ class UserCreationForm(UniqueEmailMixin, DjangoUserCreationForm):
         self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirm Password'})
 
 
-class UserUpdateForm(UniqueEmailMixin, forms.ModelForm):
+class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = (
@@ -144,3 +158,43 @@ class ChangePasswordForm(PasswordChangeForm):
     def save(self, commit=True):
         self.user.must_change_password = False
         return super().save(commit)
+
+
+class RoleForm(forms.ModelForm):
+    permissions = forms.MultipleChoiceField(required=False)
+
+    class Meta:
+        model = Role
+        fields = ('name', 'description', 'scope', 'permissions')
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.TextInput(attrs={'class': 'form-control'}),
+            'scope': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        kind, is_team_role = self.instance.kind, self.instance.is_team_role
+        self.offered = [
+            permission
+            for permission in PERMISSIONS.values()
+            if (permission.in_teams or not is_team_role)
+            and may_grant(actor, Role(kind=kind, permissions=[permission.code]))
+        ]
+        self.fields['permissions'].choices = [(permission.code, permission.label) for permission in self.offered]
+        self.fields['name'].disabled = self.instance.is_system
+        if is_team_role:
+            del self.fields['scope']
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cleaned_data.setdefault('scope', Role.Scope.OWN)
+        return cleaned_data
+
+    def areas(self):
+        """The permissions grouped for the page: area name, then each permission and whether it is chosen."""
+        chosen = self['permissions'].value() or []
+        groups = {}
+        for permission in self.offered:
+            groups.setdefault(AREAS[permission.area], []).append((permission, permission.code in chosen))
+        return groups.items()

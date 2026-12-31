@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.3 | Claude Opus 5.6 | finished
+
+- Done: editable roles, permission catalog and policy, a role for each team member, pages for all of it.
+- Good to know: the owner asked for custom roles and for teams made by users, so `is_leader` in the old plan became a team role.
+- Good to know: a user object reads its team roles once. In tests, load the user again after changing a membership.
+- Good to know: `TransactionTestCase` empties the roles table. Set `serialized_rollback = True`.
+- Not done or not tested: assets, vulnerabilities and reports do not check permissions until step 1.4.
+- Next: step 1.4.
+
 ## 2026-12-31 | step 1.2a | Claude Opus 5.6 | finished
 
 - Done: password reset by a Super Admin, forced change of temporary passwords, POST-only account actions.

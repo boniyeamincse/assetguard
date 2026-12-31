@@ -21,8 +21,8 @@ A module changes only its own tables. Other modules call its services and select
 
 | Module | Owns | Exists | Main services |
 |---|---|---|---|
-| [accounts](accounts.md) | Users, roles, profile | Yes | create, activate, deactivate |
-| [teams](teams.md) | Teams, memberships, leaders | Yes | add, remove, set leader |
+| [accounts](accounts.md) | Users, roles, profile | Yes | create, update, reset password; save role |
+| [teams](teams.md) | Teams, memberships, team roles | Yes | create, add members, change role, remove |
 | [assets](assets.md) | Assets, addresses, services, risk score | Partly | create, merge, retire, record observation |
 | [vulnerabilities](vulnerabilities.md) | Vulnerabilities, status, evidence, comments | Yes | transition, change severity, record finding |
 | [audit](audit.md) | Audit entries | Page only | `record()` |
@@ -33,7 +33,7 @@ A module changes only its own tables. Other modules call its services and select
 | [targets](targets.md) | Targets, approval, exclusions | No | create, approve, revoke |
 | [scans](scans.md) | Profiles, scans, stages, findings, schedules | No | request, cancel, finish stage |
 | [remediation](remediation.md) | Plans, tasks, reviews, requests | No | assign, submit, review, decide |
-| `core` | Permission policy, shared helpers | Partly | `can()` |
+| `core` | Permission policy, shared helpers | Yes | `can()`, `allowed()` |
 | [scanner](scanner.md) | Engine; no tables or pages | No | run a scan |
 
 ## Allowed dependencies

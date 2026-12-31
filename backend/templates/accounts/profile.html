@@ -108,7 +108,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Role</strong></label>
-                            <input type="text" class="form-control" value="{{ user.get_role_display }}" disabled>
+                            <input type="text" class="form-control" value="{{ user.role.name }}" disabled>
                             <small class="text-muted">Contact admin to change</small>
                         </div>
                     </div>
@@ -156,7 +156,7 @@
 
                 <!-- Role Badge -->
                 <div class="mb-3">
-                    <span class="badge bg-primary" style="padding: 8px 16px; font-size: 12px;">{{ user.get_role_display }}</span>
+                    <span class="badge bg-primary" style="padding: 8px 16px; font-size: 12px;">{{ user.role.name }}</span>
                 </div>
 
                 <!-- User Details -->

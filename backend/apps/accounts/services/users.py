@@ -4,23 +4,41 @@ import secrets
 
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.contrib.sessions.models import Session
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.selectors.users import active_super_admins
 from apps.accounts.services.sign_in import clear_all_failures
+from core.permissions import can, may_grant, require
 
 User = get_user_model()
 
 
-def _require_another_super_admin(user_id):
-    """Refuse when this user is the last active Super Admin.
+def may_manage(actor, user):
+    """Whether the actor may change this account: only when they have all the access it has (ACC-8, ACC-9)."""
+    if not can(actor, 'users.manage'):
+        return False
+    if user.is_super_admin():
+        return actor.is_super_admin()
+    memberships = user.memberships.select_related('role', 'team')
+    return may_grant(actor, user.role) and all(may_grant(actor, item.role, item.team) for item in memberships)
 
-    Locks every active Super Admin, so two requests cannot remove each other's.
-    """
-    remaining = set(active_super_admins().select_for_update().order_by('pk').values_list('pk', flat=True))
-    if remaining == {user_id}:
+
+def _get_for_change(actor, user_id):
+    user = User.objects.select_for_update().get(pk=user_id)
+    if not may_manage(actor, user):
+        raise PermissionDenied
+    return user
+
+
+def _lock_super_admins():
+    """The active Super Admins, locked so that two requests cannot remove each other's."""
+    return set(active_super_admins().select_for_update().order_by('pk').values_list('pk', flat=True))
+
+
+def _require_another_super_admin(super_admins, user):
+    if super_admins == {user.pk}:
         raise ValidationError('At least one active Super Admin must remain.')
 
 
@@ -30,15 +48,36 @@ def _end_sessions(user):
     Session.objects.filter(pk__in=ended).delete()
 
 
-@transaction.atomic
-def update_user(*, user_id, changes):
-    """Apply changes to a user. Deactivation also ends the user's sessions."""
-    loses_role = changes.get('role', User.SUPER_ADMIN) != User.SUPER_ADMIN
-    deactivated = changes.get('is_active') is False
-    if loses_role or deactivated:
-        _require_another_super_admin(user_id)
+def _require_account_role(actor, role):
+    if role.is_team_role:
+        raise ValidationError('Choose an account role. Team roles are given on the team page.')
+    if not may_grant(actor, role):
+        raise PermissionDenied
 
-    user = User.objects.select_for_update().get(pk=user_id)
+
+@transaction.atomic
+def create_user(*, actor, password, **details):
+    """Create an account. The user must replace the password after signing in."""
+    require(actor, 'users.manage')
+    user = User(**details, must_change_password=True)
+    _require_account_role(actor, user.role)
+    user.set_password(password)
+    user.save()
+    return user
+
+
+@transaction.atomic
+def update_user(*, actor, user_id, changes):
+    """Apply changes to a user. Deactivation also ends the user's sessions."""
+    role = changes.get('role')
+    loses_role = role is not None and not role.is_super_admin
+    deactivated = changes.get('is_active') is False
+    super_admins = _lock_super_admins() if loses_role or deactivated else set()
+
+    user = _get_for_change(actor, user_id)
+    if role is not None and role != user.role:
+        _require_account_role(actor, role)
+    _require_another_super_admin(super_admins, user)
     for field, value in changes.items():
         setattr(user, field, value)
     if loses_role:
@@ -50,9 +89,9 @@ def update_user(*, user_id, changes):
 
 
 @transaction.atomic
-def reset_password(*, user_id):
+def reset_password(*, actor, user_id):
     """Give the user a temporary password and return it. It is not stored in readable form."""
-    user = User.objects.select_for_update().get(pk=user_id)
+    user = _get_for_change(actor, user_id)
     password = secrets.token_urlsafe(12)
     user.set_password(password)
     user.must_change_password = True
@@ -63,6 +102,8 @@ def reset_password(*, user_id):
 
 
 @transaction.atomic
-def delete_user(*, user_id):
-    _require_another_super_admin(user_id)
-    User.objects.get(pk=user_id).delete()
+def delete_user(*, actor, user_id):
+    super_admins = _lock_super_admins()
+    user = _get_for_change(actor, user_id)
+    _require_another_super_admin(super_admins, user)
+    user.delete()

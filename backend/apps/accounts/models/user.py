@@ -2,19 +2,18 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils.functional import cached_property
+
+from core.permissions.catalog import SUPER_ADMIN
+
+from .role import Role
 
 
 class User(AbstractUser):
-    SUPER_ADMIN = 'super_admin'
-    ROLE_CHOICES = [
-        (SUPER_ADMIN, 'Super Admin'),
-        ('security_team', 'Security Team'),
-        ('software_team', 'Software Team'),
-        ('project_owner', 'Project Owner'),
-        ('management_viewer', 'Management Viewer'),
-    ]
-
-    role = models.CharField(max_length=50, choices=ROLE_CHOICES, default='security_team')
+    # The default gives the least access: only work assigned to the user.
+    role = models.ForeignKey(
+        Role, on_delete=models.PROTECT, db_column='role', related_name='users', default='software_team'
+    )
     phone = models.CharField(max_length=20, blank=True)
     department = models.CharField(max_length=100, blank=True)
     designation = models.CharField(max_length=100, blank=True)
@@ -35,24 +34,18 @@ class User(AbstractUser):
         ]
 
     def __str__(self):
-        return f'{self.get_full_name()} ({self.get_role_display()})'
+        return f'{self.get_full_name()} ({self.role})'
 
     def save(self, *args, **kwargs):
-        if self.is_superuser and self.role != self.SUPER_ADMIN:
-            self.role = self.SUPER_ADMIN
+        if self.is_superuser:
+            self.role_id = SUPER_ADMIN
         super().save(*args, **kwargs)
 
     def is_super_admin(self):
-        return self.is_superuser or self.role == self.SUPER_ADMIN
+        return self.is_superuser or self.role_id == SUPER_ADMIN
 
-    def is_security_team(self):
-        return self.role == 'security_team'
-
-    def is_software_team(self):
-        return self.role == 'software_team'
-
-    def is_project_owner(self):
-        return self.role == 'project_owner'
-
-    def is_management_viewer(self):
-        return self.role == 'management_viewer'
+    @cached_property
+    def team_permissions(self):
+        """Permissions in each active team, by team. Read once for each request."""
+        memberships = self.memberships.filter(team__status='active')
+        return dict(memberships.values_list('team_id', 'role__permissions'))

@@ -88,7 +88,30 @@
                 </ul>
             </li>
 
-            <!-- Settings (Admin Only) -->
+            <!-- People -->
+            {% can 'users.manage' as manages_users %}
+            {% can 'roles.manage' as manages_roles %}
+            {% can 'teams.view' as views_teams %}
+            {% if manages_users or manages_roles or views_teams %}
+            <li class="nav-item">
+                <button class="nav-link dropdown-toggle" data-toggle="people-menu">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 20v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 11a4 4 0 100-8 4 4 0 000 8zM22 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>
+                    </svg>
+                    <span class="nav-text">People</span>
+                    <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                    </svg>
+                </button>
+                <ul id="people-menu" class="submenu">
+                    {% if manages_users %}<li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if request.resolver_match.view_name == 'accounts:user_list' %}active{% endif %}">Users</a></li>{% endif %}
+                    {% if views_teams %}<li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Teams</a></li>{% endif %}
+                    {% if manages_roles %}<li><a href="{% url 'accounts:role_list' %}" class="submenu-link {% if request.resolver_match.view_name == 'accounts:role_list' %}active{% endif %}">Roles</a></li>{% endif %}
+                </ul>
+            </li>
+            {% endif %}
+
+            <!-- Settings -->
             {% if user.is_super_admin or user.is_superuser %}
             <li class="nav-item">
                 <button class="nav-link dropdown-toggle" data-toggle="settings-menu">
@@ -104,8 +127,6 @@
                 <ul id="settings-menu" class="submenu">
                     <li><a href="{% url 'settings:platform_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'platform_settings' %}active{% endif %}">Platform</a></li>
                     <li><a href="{% url 'settings:general_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'general_settings' %}active{% endif %}">General Settings</a></li>
-                    <li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'user_list' %}active{% endif %}">User Management</a></li>
-                    <li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Team Management</a></li>
                     <li><a href="{% url 'settings:server_monitor' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'server_monitor' %}active{% endif %}">Server Monitor</a></li>
                     <li><a href="{% url 'settings:notification_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'notification_settings' %}active{% endif %}">Notifications</a></li>
                     <li><a href="{% url 'settings:security_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'security_settings' %}active{% endif %}">Security</a></li>

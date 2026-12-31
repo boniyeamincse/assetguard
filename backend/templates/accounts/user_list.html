@@ -10,9 +10,13 @@
         <h2 class="page-title mb-0">User Management</h2>
         <p class="text-muted small">Manage system users and their permissions</p>
     </div>
-    <a href="{% url 'accounts:user_create' %}" class="btn btn-primary rounded-pill px-4">
-        <i class="fas fa-user-plus me-2"></i> Add New User
-    </a>
+    <div class="d-flex gap-2">
+        {% can 'roles.manage' as manages_roles %}
+        {% if manages_roles %}
+        <a href="{% url 'accounts:role_list' %}" class="btn btn-outline-primary rounded-pill px-4"><i class="fas fa-user-shield me-2"></i> Roles</a>
+        {% endif %}
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-primary rounded-pill px-4"><i class="fas fa-user-plus me-2"></i> Add New User</a>
+    </div>
 </div>
 
 <div class="card glass-card mb-4">
@@ -25,8 +29,8 @@
             <div class="col-md-2">
                 <select name="role" class="form-control">
                     <option value="">All Roles</option>
-                    {% for value, display in role_choices %}
-                    <option value="{{ value }}" {% if current_role == value %}selected{% endif %}>{{ display }}</option>
+                    {% for role in roles %}
+                    <option value="{{ role.code }}" {% if current_role == role.code %}selected{% endif %}>{{ role.name }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -81,7 +85,7 @@
                         </td>
                         <td>{{ user.email }}</td>
                         <td>
-                            <span class="badge bg-info">{{ user.get_role_display }}</span>
+                            <span class="badge bg-info">{{ user.role.name }}</span>
                         </td>
                         <td>{{ user.department|default:"—" }}</td>
                         <td class="text-center">

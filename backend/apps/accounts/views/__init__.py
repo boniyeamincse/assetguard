@@ -1,4 +1,5 @@
 from .profile import ChangePasswordView, profile
+from .roles import RoleCreateView, RoleDeleteView, RoleListView, RoleUpdateView
 from .users import (
     UserActivateView,
     UserCreateView,
@@ -12,6 +13,10 @@ from .users import (
 
 __all__ = [
     'ChangePasswordView',
+    'RoleCreateView',
+    'RoleDeleteView',
+    'RoleListView',
+    'RoleUpdateView',
     'UserActivateView',
     'UserCreateView',
     'UserDeactivateView',

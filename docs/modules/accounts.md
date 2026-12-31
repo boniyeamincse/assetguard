@@ -2,47 +2,122 @@
 
 ## In short
 
-Accounts decides who can sign in and which role each person has.
+Accounts decides who can sign in and what each person may do.
 
 ## Who uses it
 
 | Person | What they do |
 |---|---|
-| Super Admin | Creates users, sets roles, resets passwords, deactivates accounts |
+| Super Admin | Creates users and roles, gives roles, resets passwords, deactivates accounts |
+| Someone with a role that includes "Manage users" | The same for users, but only with access they have themselves |
 | Everyone | Signs in, edits their own profile, changes their password |
 
 ## Example
 
-Rina joins as a developer. A Super Admin creates her account with the Software Team role. When she leaves, the account is deactivated: she is signed out at once, her open tasks return to her team, and her past work stays in the history.
+Rina joins as a developer. A Super Admin creates her account with the Software Team role, so she sees only work assigned to her. She then joins the Payments team as a Team Member and also sees that team's assets. When she leaves, the account is deactivated: she is signed out at once, and her past work stays in the history.
+
+## How access is decided
+
+A person's access is the sum of two parts:
+
+```
+account role                 +   role in each team
+all records or own work only     that team's records only
+```
+
+| Part | Given on | Applies to |
+|---|---|---|
+| Account role, "All records" | The user page | Everything of the kinds the role names |
+| Account role, "Only their own work" | The user page | See the table below |
+| Team role | The team page | Records of that team. See [teams](teams.md) |
+
+A person without a team works with the account role alone. Parts only add access; a team role never takes any away.
+
+**Own work** means:
+
+| Record | It is someone's own when |
+|---|---|
+| Vulnerability | It is assigned to them, they reported it, or they own its asset. To start or resolve work, it must be assigned to them |
+| Asset | They are its project owner. They can also view an asset when a vulnerability on it is assigned to them |
+| Team | They are a member |
+
+### Built-in roles
+
+| Role | Kind | Applies to | In short |
+|---|---|---|---|
+| Super Admin | Account | Everything | All permissions, always. Cannot be changed |
+| Security Team | Account | All records | Reports, triages, assigns and retests; adds and edits assets |
+| Software Team | Account | Own work | Fixes assigned vulnerabilities, comments, adds evidence |
+| Project Owner | Account | Own work | Follows their assets, comments, reopens |
+| Management Viewer | Account | All records | Reads all except evidence; changes nothing |
+| Team Leader | Team | The team | Manages members, assigns the team's work |
+| Team Member | Team | The team | Sees the team and its assets |
+
+The full list per action is in the [permission table](../security/scanner-security.md#permissions).
+
+### Own roles
+
+A Super Admin can change the permissions of every role except Super Admin, and create new account roles and team roles, for example "Auditor" with only "View the audit log". Changes apply from the next page someone opens.
+
+- A role with any permission in an area can also view that area
+- A built-in role keeps its name and cannot be deleted
+- A role in use cannot be deleted; give its users another one first
+
+### No one gives more than they have
+
+ACC-8 closes the usual ways to gain access. Someone who is not a Super Admin cannot:
+
+- create or edit a role that has a permission they lack, or that applies to all records when theirs does not
+- give such a role, to others or to themselves
+- edit, deactivate, delete or reset the password of someone with more access, including access from a team role
 
 ## Information it keeps
 
 - **User:** name, email, role, contact details, and whether the account is active
-- **Role:** one of Super Admin, Security Team, Software Team, Project Owner or Management Viewer
+- **Role:** name, description, kind (account or team), what it applies to, and its permissions
 
 ## Pages
 
-| Page | Purpose |
-|---|---|
-| Sign in, sign out | `/accounts/login/` |
-| My profile, change password | `/accounts/profile/` |
-| User list, add, edit, reset password, deactivate | `/accounts/users/`, Super Admin only |
+| Page | Address | Permission |
+|---|---|---|
+| Sign in, sign out | `/accounts/login/` | None |
+| My profile, change password | `/accounts/profile/` | Signed in |
+| Users: list, details with access and teams, add, edit, reset password, deactivate, delete | `/accounts/users/` | `users.manage` |
+| Roles: list, add, edit, delete | `/accounts/roles/` | `roles.manage` |
 
 ## Rules
 
-- [Access rules](../product/rules.md#1-access-rules): what each role may do
+- [Access rules](../product/rules.md#1-access-rules) ACC-1 to ACC-10
 - An email belongs to one user only
-- At least one active Super Admin must always remain
-- A password set by a Super Admin is temporary: the user must change it after signing in
+- A password set by an administrator is temporary: the user must change it after signing in
 - Changing your own email needs your current password
 - After 5 failed sign-ins to one account from one address, wait 15 minutes. One account or one address alone is limited after 50
 
+## For developers
+
+| Need | Use |
+|---|---|
+| May this user do this? | `can(user, 'assets.edit', asset)`; without a record, "to at least one" |
+| Stop when not permitted | `require(user, code, record)` |
+| Records a user may see | `Asset.objects.allowed(user, 'assets.view')` |
+| A page with a list or a form | `PermissionMixin` with `permission = '...'` |
+| A page for one record | `RecordPermissionMixin` with `permission` and `visible`; gives 404 when hidden and 403 when forbidden |
+| A function view | `@permission_required('...')` and `get_permitted(...)` |
+| Hide a button | `{% can 'assets.edit' asset as editable %}` |
+| May this user give this role? | `may_grant(actor, role, team)` |
+
+These are in `backend/core/permissions/`. Never compare role names in code: roles can be changed.
+
+**To add a permission:** add it to `catalog.py`, enforce it, and give it to built-in roles with a data migration. **To limit a new kind of record:** use a queryset based on `ScopedQuerySet` with the methods `own` and `of_teams`.
+
+Change users and roles only through `accounts/services/`. The services check the permission, lock the last Super Admin and end sessions.
+
 ## Works with
 
-- **[teams](teams.md):** a user can belong to several teams
+- **[teams](teams.md):** a user can belong to several teams, with a role in each
 - **[audit](audit.md):** records sign-ins and account changes
 - **[remediation](remediation.md):** returns the tasks of a deactivated user
 
 ## Progress
 
-Working today. Still to come: permissions for each role in step 1.4, and sign-ins in the audit log in step 1.6 of [phase 1](../development/plan/phase-1.md).
+Working today: users, roles and permissions. Still to come: account changes in the audit log in step 1.6 of [phase 1](../development/plan/phase-1.md).

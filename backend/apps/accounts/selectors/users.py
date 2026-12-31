@@ -1,6 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
+from apps.accounts.models import Role
+from core.permissions.catalog import SUPER_ADMIN
+
 User = get_user_model()
 
 
@@ -9,7 +12,13 @@ def active_users():
 
 
 def active_super_admins():
-    return User.objects.filter(Q(is_superuser=True) | Q(role=User.SUPER_ADMIN), is_active=True)
+    return User.objects.filter(Q(is_superuser=True) | Q(role_id=SUPER_ADMIN), is_active=True)
+
+
+def active_users_with(code):
+    """Active users whose account role gives this permission for all records."""
+    roles = Role.objects.filter(scope=Role.Scope.ALL, permissions__contains=[code])
+    return User.objects.filter(Q(role__in=roles) | Q(pk__in=active_super_admins()), is_active=True)
 
 
 def find_user(name):
@@ -21,7 +30,7 @@ def find_user(name):
 
 def search_users(search='', role='', active=''):
     """Users for the admin list, newest first. Empty filters are ignored."""
-    queryset = User.objects.all().order_by('-created_at')
+    queryset = User.objects.select_related('role').order_by('-created_at')
     if search:
         queryset = queryset.filter(
             Q(username__icontains=search)
@@ -30,7 +39,7 @@ def search_users(search='', role='', active=''):
             | Q(last_name__icontains=search)
         )
     if role:
-        queryset = queryset.filter(role=role)
+        queryset = queryset.filter(role_id=role)
     if active in ('active', 'inactive'):
         queryset = queryset.filter(is_active=active == 'active')
     return queryset

@@ -5,7 +5,7 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 | # | Module | Defect | Fixed in step |
 |---|---|---|---|
 | 1 | assets, vulnerabilities, reports | Any signed-in user can view and change everything, including deleting assets (tested) | 1.4 |
-| 4 | vulnerabilities, teams, notifications | Close, reopen, start progress, delete evidence, remove member and notification actions change data on GET | 1.5 |
+| 4 | vulnerabilities, notifications | Close, reopen, start progress, delete evidence and notification actions change data on GET | 1.5 |
 | 5 | vulnerabilities | Any text is accepted as a status (tested) | 1.5 |
 | 6 | audit | Nothing writes to the log, and the page fails with a server error for other roles (tested) | 1.6 |
 | 7 | vulnerabilities | Evidence files have no type or size check, and are not served in production | 1.7 |
@@ -14,8 +14,6 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 | 10 | vulnerabilities | The "open" filter leaves out `triaged` | 1.8 |
 | 11 | dashboard | "Top Risky Assets" shows the five newest assets, not the riskiest | 1.10 |
 | 13 | all lists | No query uses `select_related` or `prefetch_related`; the asset list ran 49 queries for 11 assets (tested) | 1.8 |
-| 14 | teams | Add and remove member fail with a server error when signed out (tested) | 1.4 |
-| 15 | teams | "Deleted successfully" is never shown, because Django 4 and later do not call the overridden `delete()` on POST | 1.8 |
 | 16 | settings | Security and notification options are saved but have no effect; Platform and General edit the same values | 1.9 |
 | 17 | reports | The two PDF views repeat most of their code; CSV cells are not protected against formulas | 1.8 |
 | 18 | assets, vulnerabilities | Yearly codes can clash when two records are created at once | 1.8 |

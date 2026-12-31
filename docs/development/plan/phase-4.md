@@ -10,7 +10,7 @@ Behaviour: [remediation management](../../modules/remediation.md) and rules REM-
 
 ## 4.2 Task workflow and review
 
-**Build:** one `transition_task()` service with the states in the workflow diagram. Submit, return, approve, block and unblock. The team's review setting.
+**Build:** one `transition_task()` service with the states in the workflow diagram. Submit, return, approve, block and unblock. `Team.requires_review`, on by default.
 
 **Tests:** every allowed and refused change; self-review refused, including for a leader and a Super Admin; blocked needs a reason; vulnerability status follows the task.
 

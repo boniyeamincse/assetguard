@@ -27,4 +27,8 @@ urlpatterns = [
     path('users/<int:pk>/activate/', views.UserActivateView.as_view(), name='user_activate'),
     path('users/<int:pk>/deactivate/', views.UserDeactivateView.as_view(), name='user_deactivate'),
     path('users/<int:pk>/reset-password/', views.UserResetPasswordView.as_view(), name='user_reset_password'),
+    path('roles/', views.RoleListView.as_view(), name='role_list'),
+    path('roles/create/<str:kind>/', views.RoleCreateView.as_view(), name='role_create'),
+    path('roles/<slug:pk>/edit/', views.RoleUpdateView.as_view(), name='role_edit'),
+    path('roles/<slug:pk>/delete/', views.RoleDeleteView.as_view(), name='role_delete'),
 ]

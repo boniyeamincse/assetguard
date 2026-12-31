@@ -17,7 +17,7 @@ CHANGE = reverse('accounts:change_password')
 class AccountTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.admin = User.objects.create_user('admin', 'admin@example.com', 'right-password', role='super_admin')
+        cls.admin = User.objects.create_user('admin', 'admin@example.com', 'right-password', role_id='super_admin')
         cls.rina = User.objects.create_user('rina', 'rina@example.com', 'right-password')
 
     def post(self, name, user, client=None):
@@ -70,15 +70,15 @@ class ActionTests(AccountTestCase):
                 response = self.client.get(reverse(f'accounts:{action}', args=[self.rina.pk]))
                 self.assertEqual(response.status_code, 405)
 
-    def test_only_super_admins_may_use_them(self):
-        security = User.objects.create_user('security', role='security_team')
-        for user in (None, security):
+    def test_only_people_who_manage_users_may_use_them(self):
+        security = User.objects.create_user('security', role_id='security_team')
+        for user, status in ((None, 302), (security, 403)):
             client = self.client_class()
             if user:
                 client.force_login(user)
             for action in self.actions:
                 with self.subTest(user=user, action=action):
-                    self.assertEqual(self.post(action, self.rina, client).status_code, 302)
+                    self.assertEqual(self.post(action, self.rina, client).status_code, status)
         self.rina.refresh_from_db()
         self.assertTrue(self.rina.is_active and self.rina.check_password('right-password'))
 
@@ -133,11 +133,14 @@ class UserPagesTests(AccountTestCase):
     def test_new_user_must_change_the_password_from_the_administrator(self):
         data = {'username': 'karim', 'email': 'karim@example.com', 'first_name': 'Karim', 'last_name': 'x'}
         data |= {'role': 'software_team', 'password1': 'Given-by-admin-1', 'password2': 'Given-by-admin-1'}
-        self.assertRedirects(self.client.post(reverse('accounts:user_create'), data), reverse('accounts:user_list'))
-        self.assertTrue(User.objects.get(username='karim').must_change_password)
+        response = self.client.post(reverse('accounts:user_create'), data)
+        karim = User.objects.get(username='karim')
+        self.assertRedirects(response, reverse('accounts:user_detail', args=[karim.pk]))
+        self.assertTrue(karim.must_change_password and karim.check_password('Given-by-admin-1'))
+        self.assertEqual(karim.role_id, 'software_team')
 
     def test_page_links_keep_the_filters(self):
-        User.objects.bulk_create(User(username=f'u{n}', role='software_team') for n in range(21))
+        User.objects.bulk_create(User(username=f'u{n}', role_id='software_team') for n in range(21))
         response = self.client.get(reverse('accounts:user_list'), {'role': 'software_team', 'active': 'active'})
         self.assertContains(response, '?role=software_team&amp;active=active&amp;page=2')
 

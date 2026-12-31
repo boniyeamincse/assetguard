@@ -103,8 +103,21 @@ Task steps, discussion, and an append-only history of every change.
 
 ## Changes to existing tables
 
+### `accounts_role` (built)
+| Column | Notes |
+|---|---|
+| `code` | Primary key, never changes. `accounts_user.role` and `teams_membership.role_id` point to it |
+| `name` | Unique, ignoring case |
+| `kind` | `account` or `team` |
+| `scope` | `all` or `own`; used by account roles only |
+| `permissions` | JSON list of codes, checked against the catalog when saved |
+| `is_system` | Built in |
+
+### `teams_membership` (built)
+`team`, `user`, `role_id` and `joined_at` (empty for members from before this table). Unique on `team`, `user`. It replaced the plain member list.
+
 ### `teams_team`
-The plain member list becomes a `teams_membership` table with `team`, `user`, `is_leader` and `joined_at`. The migration keeps all current members. Add `requires_review`, on by default.
+Add `requires_review`, on by default, in phase 4.
 
 ### `assets_asset`
 | Change | Reason |
