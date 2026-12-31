@@ -114,3 +114,13 @@ def record_observation(*, host, addresses=None, services=(), at=None):
     _seen(asset, at)
     asset.save(update_fields=['first_seen', 'last_seen', 'updated_at'])
     return asset
+
+
+def record_closed_ports(*, host, address, ports, at):
+    """A machine refused connections to these ports. Services that a scan found there earlier are no longer open.
+
+    Only for a refusal. No answer at all may mean that the machine is off, so it says nothing about the service.
+    """
+    owner = Address.objects.filter(value=_host(host)[1], identifies=True).values('asset')
+    services = Service.objects.filter(address__asset__in=owner, address__value=_host(address)[1], is_open=True)
+    return services.filter(protocol='tcp', port__in=ports, last_seen__lt=at).update(is_open=False)

@@ -7,13 +7,14 @@ are limited.
 import contextlib
 import logging
 import os
-import resource
 import selectors
 import signal
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+from django.conf import settings
 
 from .adapter import Limits
 from .versions import tool_path
@@ -24,6 +25,9 @@ CHUNK = 64 * 1024
 STDERR_KEPT = 4 * 1024
 POLL = 0.2  # seconds
 GRACE = 2  # seconds between asking a tool to stop and killing it
+# Both replace themselves with the next program, so the process number stays the same.
+SETPRIV, PRLIMIT = '/usr/bin/setpriv', '/usr/bin/prlimit'
+COULD_NOT_START = (126, 127)  # their exit codes when they cannot run the next program
 
 
 class ToolFailed(Exception):
@@ -48,15 +52,19 @@ class ToolRun:
     def __iter__(self):
         command = self._command()
         with tempfile.TemporaryDirectory(prefix='assetguard-', ignore_cleanup_errors=True) as folder:
-            targets = Path(folder, 'targets.txt')
+            targets, home = Path(folder, 'targets.txt'), Path(folder, 'home')
+            home.mkdir()
+            if settings.SCANNER_TOOLS_USER:
+                os.chmod(folder, 0o711)  # noqa: S103 - the tool may pass through, but not look around
+                os.chmod(home, 0o777)  # noqa: S103 - the one place where the tool may write
             targets.write_text(''.join(f'{target}\n' for target in self.inputs.targets), encoding='utf-8')
-            with targets.open('rb') as stdin, self._start(command, folder, stdin) as process:
+            with targets.open('rb') as stdin, self._start(command, home, stdin) as process:
                 try:
-                    self._limit(process.pid)
                     for line in self._lines(process):
                         yield from self._observations(line)
                 finally:
                     _stop(process)
+                    _empty(home)
         if self.bad_lines:
             logger.warning('%s: %s lines were not understood', self.adapter.name, self.bad_lines)
         self._check_result(process.returncode)
@@ -71,7 +79,7 @@ class ToolRun:
         program = Path(self.program or tool_path(self.adapter.name))
         if not program.is_file():
             raise ToolFailed(f'The tool {self.adapter.name} is not installed.')
-        return [str(program), *arguments]
+        return [*_as_tool_user(), *self._limited(), str(program), *arguments]
 
     def _start(self, command, folder, stdin):
         # Nothing of the worker's environment, which holds the database password. No `preexec_fn`: the worker has
@@ -91,15 +99,10 @@ class ToolRun:
             logger.warning('%s could not start: %s', self.adapter.name, error)
             raise ToolFailed(f'The tool {self.adapter.name} could not start.') from error
 
-    def _limit(self, pid):
-        limits = {
-            # Not RLIMIT_AS: Go programs reserve far more address space than they use.
-            resource.RLIMIT_DATA: self.limits.memory_bytes,
-            resource.RLIMIT_FSIZE: self.limits.file_bytes,
-            resource.RLIMIT_CORE: 0,
-        }
-        for kind, value in limits.items():
-            resource.prlimit(pid, kind, (value, value))
+    def _limited(self):
+        # Not --as: Go programs reserve far more address space than they use.
+        data, files = self.limits.memory_bytes, self.limits.file_bytes
+        return [PRLIMIT, f'--data={data}', f'--fsize={files}', '--core=0', '--']
 
     def _lines(self, process):
         """Complete lines of standard output, until the tool ends."""
@@ -144,6 +147,9 @@ class ToolRun:
 
     def _check_result(self, exit_code):
         stderr = self.stderr.decode('utf-8', 'replace')
+        if exit_code in COULD_NOT_START:
+            logger.warning('%s could not start: %s', self.adapter.name, ascii(stderr))
+            raise ToolFailed(f'The tool {self.adapter.name} could not start.')
         if not self.adapter.is_success(exit_code, stderr):
             logger.warning('%s ended with code %s: %s', self.adapter.name, exit_code, ascii(stderr))
             raise ToolFailed(f'{self.adapter.name} stopped with an error (code {exit_code}).')
@@ -174,6 +180,23 @@ class _Splitter:
     def rest(self):
         if self.buffer and not self.dropping:
             yield self.buffer
+
+
+def _as_tool_user():
+    """Start as another user, who cannot read the files and settings of AssetGuard or send signals to it."""
+    user = settings.SCANNER_TOOLS_USER
+    if not user:
+        return []
+    identity = [f'--reuid={user}', f'--regid={user}', '--clear-groups', '--no-new-privs']
+    nothing = ['--inh-caps=-all', '--ambient-caps=-all']
+    return [SETPRIV, *identity, *nothing, '--pdeathsig=KILL', '--']
+
+
+def _empty(home):
+    """The worker may not delete the files of the tool user, so that user does it."""
+    if prefix := _as_tool_user():
+        command = [*prefix, '/usr/bin/find', str(home), '-mindepth', '1', '-delete']
+        subprocess.run(command, env={}, capture_output=True, timeout=60, check=False)  # noqa: S603 - fixed command
 
 
 def _has_ended(process):

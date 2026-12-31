@@ -48,6 +48,8 @@ class Scan(models.Model):
     status_note = models.CharField(max_length=300, blank=True)  # why it was cancelled or has no result
     scope_snapshot = models.JSONField()
     settings_snapshot = models.JSONField()
+    resolved_addresses = models.JSONField(default=list)  # of the names in the target, looked up by this scan
+    tool_versions = models.JSONField(default=dict)
     requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
     queued_at = models.DateTimeField(auto_now_add=True)
     started_at = models.DateTimeField(null=True)

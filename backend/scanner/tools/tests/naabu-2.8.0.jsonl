@@ -1,0 +1,2 @@
+{"ip":"192.0.2.5","timestamp":"2026-12-31T18:43:08.990526049Z","port":80,"protocol":"tcp","tls":false}
+{"ip":"192.0.2.5","timestamp":"2026-12-31T18:43:11.991704595Z","port":81,"protocol":"tcp","tls":false,"state":"closed"}

@@ -16,6 +16,7 @@ from apps.assets.services import (
     ServiceSeen,
     delete_asset,
     merge_assets,
+    record_closed_ports,
     record_observation,
     retire_asset,
 )
@@ -85,6 +86,18 @@ class ObservationTests(TestCase):
             with self.subTest(host=host), self.assertRaises((ValueError, ValidationError)):
                 record_observation(host=host)
         self.assertFalse(Asset.objects.exists())
+
+    def test_only_a_refusal_closes_a_service(self):
+        record_observation(host='10.0.0.5', services=[ServiceSeen(80), ServiceSeen(443)], at=EARLIER)
+        record_observation(host='a.example.com', addresses=['10.0.0.5'], services=[ServiceSeen(80, address='10.0.0.5')])
+        seen = {'host': '10.0.0.5', 'address': '10.0.0.5', 'ports': {80, 81}}
+        record_closed_ports(**seen, at=EARLIER)  # not newer than the sighting
+        self.assertEqual(Service.objects.filter(is_open=False).count(), 0)
+        record_closed_ports(**seen, at=NOW)
+        self.assertEqual(Service.objects.get(is_open=False).port, 80)
+        self.assertEqual(Address.objects.filter(services__is_open=True).count(), 2)
+        record_observation(host='10.0.0.5', services=[ServiceSeen(80)], at=NOW)
+        self.assertFalse(Service.objects.filter(is_open=False).exists())
 
     def test_a_retired_asset_stays_retired(self):
         asset = record_observation(host='10.0.0.5', at=EARLIER)

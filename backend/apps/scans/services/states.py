@@ -14,6 +14,8 @@ def move(scan, status, note=''):
     scan.status, scan.status_note, now = status, note, timezone.now()
     if status == ScanStatus.RUNNING:
         scan.started_at = now
+    if status == ScanStatus.QUEUED:
+        scan.started_at = None
     if status not in ACTIVE:
         scan.finished_at = now
         left = scan.stages.filter(status__in=(StageStatus.PENDING, StageStatus.RUNNING))

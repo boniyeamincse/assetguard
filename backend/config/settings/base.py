@@ -182,6 +182,7 @@ OWN_NETWORKS = config('OWN_NETWORKS', default='', cast=Csv())
 PROCRASTINATE_IMPORT_PATHS = ['scanner.tasks']  # imported by workers only
 PROCRASTINATE_WORKER_DEFAULTS = {'delete_jobs': 'successful'}
 # Where `make tools` puts the scanning tools.
+SCANNER_TOOLS_USER = config('SCANNER_TOOLS_USER', default='')  # run tools as this user; the Docker image sets it
 SCANNER_TOOLS_DIR = config('SCANNER_TOOLS_DIR', default=str(BASE_DIR / '.tools'))
 PASSWORD_RESET_TIMEOUT = 86400  # 24 hours
 

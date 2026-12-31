@@ -9,7 +9,7 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `DJANGO_SETTINGS_MODULE` | see below | Environment variable only, not read from `.env`. |
 | `SECRET_KEY` | none | Required in production. The Docker image generates and stores one if unset. |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. The Docker image defaults to `*`; set your real host in production. |
-| `DATABASE_URL` | the `make db-up` database in development | Required in production: `postgres://user:pass@host:5432/name`. Use PostgreSQL 15 or later. |
+| `DATABASE_URL` | the `make db-up` database in development | Required in production: `postgres://user:pass@host:5432/name`. Use PostgreSQL 15 or later. The Docker image has its own database and generates the password; leave it unset there unless you use another server. |
 | `MEDIA_ROOT` | `./media` | Upload directory. `/data/media` in the Docker image. |
 | `TIME_ZONE` | `Asia/Dhaka` | Display time zone. |
 | `LOG_LEVEL` | `INFO` | Application log level. |
@@ -20,6 +20,8 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `USE_X_FORWARDED_FOR` | `False` | Set to `True` only behind a proxy that adds the visitor's address to `X-Forwarded-For`. Without it, everyone behind the proxy shares one sign-in limit. |
 | `SITE_URL` | empty | The address people open, such as `https://assetguard.example.com`. Links in emails start with it. |
 | `OWN_NETWORKS` | empty | Addresses and networks of the AssetGuard server, separated by commas. They are never scanned. |
+| `SCANNER_TOOLS_DIR` | `backend/.tools` | Where the scanning tools are. Set in the Docker image. |
+| `SCANNER_TOOLS_USER` | empty | Run scanning tools as this user. Set in the Docker image. Elsewhere the scan worker needs the rights `CAP_SETUID`, `CAP_SETGID` and `CAP_KILL` for it. |
 | `EMAIL_HOST`, `EMAIL_PORT` | empty, `587` | Your mail server. Email is off until this and `SITE_URL` are set. |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | Sign-in for the mail server. |
 | `EMAIL_USE_SSL` | `False` | `True` for port 465. Otherwise the connection uses STARTTLS; set `EMAIL_USE_TLS=False` only for a server on the same machine. |

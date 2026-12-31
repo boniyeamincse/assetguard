@@ -91,8 +91,10 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 
 ## Isolating the scanner
 
-- The scanner runs as a normal user without extra Linux capabilities, with a read-only file system and a small temporary area. It has no access to the Docker socket.
-- Tools run as a different user from the worker, with an empty environment, so they cannot read database credentials. **Only the empty environment is built.** Until the different user is, a tool that a hostile host has taken over could read the worker's settings through `/proc`; step 2.7 adds the user before the image contains any tool.
+- The scanner runs as a normal user, whose only extra rights are the three described below, with a read-only file system and a small temporary area. It has no access to the Docker socket.
+- Tools run as a different user from the worker, with an empty environment, so they cannot read database credentials, uploads or the settings of other processes. The Docker image does this (`SCANNER_TOOLS_USER`). For it, the scan worker has the rights to change user and to stop programs of other users, but becoming root gives it no further rights.
+- An installation without Docker runs tools as the worker's own user unless `SCANNER_TOOLS_USER` is set, and the worker needs those rights for it. There, a tool that a hostile host has taken over could read the worker's settings.
+- Inside the image, the database accepts only a password that is generated at the first start and readable by root.
 - Time, memory, output and file size limits apply to each tool (`backend/scanner/tools/runner.py`). Its children are stopped with it. The number of processes and the processor share are limited by the container.
 - Tools are downloaded only in the pinned version and only with the expected SHA-256.
 - The scanner's database account cannot change users, permissions or settings, and cannot edit or delete audit entries.

@@ -150,8 +150,7 @@ class RunnerTests(SimpleTestCase):
         run.program = Path(self.folder.name, 'missing')
         self.collect(run, 'is not installed')
         run.program = Path(self.folder.name, 'broken')
-        run.program.write_bytes(b'\0')
-        run.program.chmod(0o755)
+        run.program.write_bytes(b'\0')  # and without the right to run it
         with self.assertLogs('scanner', 'WARNING'), self.assertRaisesRegex(ToolFailed, 'could not start'):
             list(run)
 

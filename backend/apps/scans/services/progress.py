@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from apps.scans.constants import WITHOUT_RESULT, ScanStatus, StageStatus
 from apps.scans.models import Scan, Stage
-from apps.scans.overlap import may_share_a_host
+from apps.scans.overlap import scans_share_a_host
 from apps.targets.models import Target
 from apps.targets.selectors import scope_snapshot
 
@@ -70,11 +70,45 @@ def begin_scan(scan_id, own=()):
     if opens := _opens_at(target, timezone.localtime()):
         raise NotYet(opens)
     running = [other for other in active.values() if other.status == ScanStatus.RUNNING]
-    if any(may_share_a_host(scan.scope_snapshot['target'], other.scope_snapshot['target']) for other in running):
+    if any(scans_share_a_host(scan, other) for other in running):
         raise NotYet(timezone.now() + WAIT)  # SCN-3
     scan.scope_snapshot, scan.settings_snapshot = _narrowed(scan, target, own)
     move(scan, ScanStatus.RUNNING)
     return scan
+
+
+def reserve_addresses(scan, addresses):
+    """Record what the names in the target point to, before contacting it.
+
+    Raises NotYet, with the scan waiting again, if another scan is busy with one of these addresses (SCN-3).
+    """
+    if not _reserve(scan.pk, addresses):
+        raise NotYet(timezone.now() + WAIT)
+
+
+@transaction.atomic
+def _reserve(scan_id, addresses):
+    active = {scan.pk: scan for scan in Scan.objects.active().select_for_update().order_by('pk')}
+    scan = active.pop(scan_id)
+    scan.resolved_addresses = addresses
+    running = [other for other in active.values() if other.status == ScanStatus.RUNNING]
+    if scan.cancel_requested_at or not any(scans_share_a_host(scan, other) for other in running):
+        scan.save(update_fields=['resolved_addresses'])
+        return True
+    scan.resolved_addresses = []
+    scan.stages.update(status=StageStatus.PENDING, done=0, total=0, started_at=None, finished_at=None, error_summary='')
+    move(scan, ScanStatus.QUEUED)
+    return False
+
+
+def record_tool(scan, name, version):
+    """Which version of a tool the results come from."""
+    scan.tool_versions = {**scan.tool_versions, name: version}
+    Scan.objects.filter(pk=scan.pk).update(tool_versions=scan.tool_versions)
+
+
+def report_progress(stage, done, total):
+    Stage.objects.filter(pk=stage.pk).update(done=done, total=total)
 
 
 def is_cancel_requested(scan_id):

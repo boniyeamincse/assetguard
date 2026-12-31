@@ -223,8 +223,8 @@ class EndTests(ScanTestCase):
         for statuses, expected in (
             ([done] * 5, 'completed'),
             ([done, done, done, done, skipped], 'partial'),
-            ([done, done, failed], 'partial'),
-            ([done, failed], 'failed'),
+            ([done, done, done, failed], 'partial'),
+            ([done, done, failed], 'failed'),  # only the scope and the names, so nothing was found
             ([], 'failed'),
         ):
             with self.subTest(statuses=statuses):
@@ -278,6 +278,31 @@ class OverlapTests(ScanTestCase):
             with self.subTest(first=first['value'], second=second['value']):
                 self.assertEqual(may_share_a_host(first, second), expected)
                 self.assertEqual(may_share_a_host(second, first), expected)
+
+
+class ReserveTests(ScanTestCase):
+    def test_a_scan_waits_for_one_that_is_busy_with_an_address_behind_the_domain(self):
+        domain = self.running(self.approved('a.example.com'))
+        services.reserve_addresses(domain, ['10.0.0.7', '2001:db8::1'])
+        for address in ('10.0.0.0/24', '2001:db8::1'):
+            with self.subTest(address), self.assertRaises(services.NotYet):
+                self.running(self.approved(address))
+        self.assertTrue(self.running(self.approved('10.9.0.0/24')))
+        other = self.running(self.approved('b.example.com'))
+        with self.assertRaises(services.NotYet):
+            services.reserve_addresses(other, ['10.0.0.7'])
+        other.refresh_from_db()
+        self.assertEqual(other.status, 'queued')
+
+    def test_a_cancelled_scan_is_not_queued_again(self):
+        self.running()
+        scan = self.running(self.approved('a.example.com'))
+        services.request_cancel(actor=self.karim, scan_id=scan.pk)
+        services.reserve_addresses(scan, ['10.0.0.7'])
+        self.assertEqual(services.finish_scan(scan.pk).status, 'cancelled')
+
+    def test_the_builtin_profile_exists(self):
+        self.assertTrue(Profile.objects.get(name='Discovery').is_builtin)
 
 
 class SimultaneousStartTests(TransactionTestCase):

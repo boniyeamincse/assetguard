@@ -12,6 +12,17 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.7 | Claude Opus 5.6 | finished
+
+- Done: Naabu adapter, `scanner/stages/`, the Discovery profile, tools as their own user in Docker.
+- Also fixed: the database in the image needed no password.
+- Good to know: stages receive `Work`. `reserve_addresses()` sends a scan back to the queue if another one is busy with the same address.
+- Good to know: do not use Naabu's `-top-ports`; it is Nmap data.
+- Good to know: tests cannot find real tools; an older test had scanned `192.0.2.1`. Only `ContainerTests` names the program; CI skips it.
+- Not done: the licenses of the Go libraries in Naabu; needed before publishing an image. A killed worker leaves a folder in `/tmp` (2.9).
+- Not tested: IPv6 with the real tool, a large network, arm64.
+- Next: step 2.8. It downloads httpx, tlsx and dnsx; ask the owner first.
+
 ## 2027-01-01 | step 2.6 | Claude Opus 5.6 | finished
 
 - Done: `Address`, `Service`, `record_observation()`, `merge_assets()`, `retire_asset()`; the migration copies typed addresses.
@@ -93,10 +104,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: settings middleware adds one query on authenticated requests. With external stylesheets blocked the shared profile menu covers content. See defect 20 when testing step 1.10. The deadline tests include a daylight saving transition.
 - Not tested: production data or other browsers.
 - Next: step 1.10, offline interface and first overview.
-
-## 2026-12-31 | step 1.8 | Codex | finished
-
-- Done: reproduced all five defects on isolated PostgreSQL. Team reports dropped from 18 and 108 queries to 8 for both sizes. Twenty concurrent creations produced distinct codes in each app. Checked text and pagination in both PDF exports.
-- Good to know: list tests raise page size to 100 so the second measurement renders all rows. Apply core.0001 before creating records on an existing installation.
-- Not tested: production data, browser rendering or opening CSV files in spreadsheet software.
-- Next: step 1.9, working settings and SLA days.

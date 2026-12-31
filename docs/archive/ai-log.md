@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.8 | Codex | finished
+
+- Done: reproduced all five defects on isolated PostgreSQL. Team reports dropped from 18 and 108 queries to 8 for both sizes. Twenty concurrent creations produced distinct codes in each app. Checked text and pagination in both PDF exports.
+- Good to know: list tests raise page size to 100 so the second measurement renders all rows. Apply core.0001 before creating records on an existing installation.
+- Not tested: production data, browser rendering or opening CSV files in spreadsheet software.
+- Next: step 1.9, working settings and SLA days.
+
 ## 2026-12-31 | step 1.7 | Codex | finished
 
 - Done: verified all eight file formats, size boundaries and download roles. Migrated a sample file from 0005 to 0006 on isolated PostgreSQL. Chromium confirmed that the original link through the app still works and that removed evidence returns 404.

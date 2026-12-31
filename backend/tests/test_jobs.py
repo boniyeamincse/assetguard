@@ -169,7 +169,8 @@ class QueueTests(TransactionTestCase):
         with app.replace_connector(app.connector.get_worker_connector()) as worker:
             worker.run_worker(queues=[jobs.SCANS], wait=False, install_signal_handlers=False)
         scan.refresh_from_db()
-        self.assertEqual((scan.status, scan.stages.first().status), ('failed', 'skipped'))  # no tools yet
+        self.assertEqual(scan.status, 'failed')
+        self.assertIn('is not installed', scan.stages.get(name='ports').error_summary)  # tests have no tools
 
     @staticmethod
     def fail_with_secret():

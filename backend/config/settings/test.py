@@ -16,6 +16,9 @@ STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
+# No tool is found here, so that no test can scan by accident. A test that starts its own containers names the program.
+SCANNER_TOOLS_DIR = '/nonexistent'
+SCANNER_TOOLS_USER = ''
 SECURE_SSL_REDIRECT = False
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False

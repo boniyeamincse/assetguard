@@ -1,5 +1,7 @@
 """Download the scanning tools listed in scanner/tools/versions.toml. Used by `make tools`.
 
+Name tools to install only those: `python scripts/install_tools.py naabu`.
+
 Nothing is installed unless its SHA-256 matches. Tools that are already there are skipped.
 """
 
@@ -43,16 +45,19 @@ def install(name, tool, folder, arch):
     return target
 
 
-def main():
+def main(names):
+    tools = tomllib.loads(VERSIONS.read_text(encoding='utf-8'))
+    if unknown := set(names) - set(tools):
+        sys.exit(f'Unknown: {", ".join(sorted(unknown))}. Known: {", ".join(tools)}.')
     arch = ARCHITECTURES.get(platform.machine())
     if sys.platform != 'linux' or arch is None:
         sys.exit('The scanning tools are available for Linux on x86_64 and arm64.')
     folder = Path(os.environ.get('SCANNER_TOOLS_DIR') or BACKEND / '.tools')
     folder.mkdir(parents=True, exist_ok=True)
-    for name, tool in tomllib.loads(VERSIONS.read_text(encoding='utf-8')).items():
-        done = install(name, tool, folder, arch)
-        print(f'{name} {tool["version"]}: {"installed" if done else "already there"}')
+    for name in names or tools:
+        done = install(name, tools[name], folder, arch)
+        print(f'{name} {tools[name]["version"]}: {"installed" if done else "already there"}')
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1:])

@@ -39,4 +39,4 @@ For `shop.example.com` the scanner finds the address, checks which ports are ope
 
 ## Progress
 
-The scope check (`backend/scanner/scope/`) was built in step 2.2. The orchestrator (`backend/scanner/orchestrator/`) was built in step 2.4; its table of stages is still empty, so nothing is scanned yet. The tool runner (`backend/scanner/tools/`) was built in step 2.5. Next: [phase 2](../development/plan/phase-2.md) from step 2.7, and [phase 3](../development/plan/phase-3.md). Full design: [scanner engine](../architecture/scanner-engine.md).
+The scope check (`backend/scanner/scope/`) was built in step 2.2. The orchestrator (`backend/scanner/orchestrator/`) was built in step 2.4. The tool runner (`backend/scanner/tools/`) was built in step 2.5. Finding machines and open ports (`backend/scanner/stages/`) was built in step 2.7. Next: [phase 2](../development/plan/phase-2.md) from step 2.8, and [phase 3](../development/plan/phase-3.md). Full design: [scanner engine](../architecture/scanner-engine.md).

@@ -62,10 +62,12 @@ erDiagram
 | `status` | See [scan states](platform.md#scan-states) |
 | `status_note` | Why it was cancelled, is partial or failed |
 | `scope_snapshot`, `settings_snapshot` | What was approved and chosen. Narrowed at the start if something was forbidden meanwhile |
+| `resolved_addresses` | What the names in the target pointed to. Other scans wait if they would contact the same address |
+| `tool_versions` | For example `{"naabu": "2.8.0"}` |
 | `requested_by`, `queued_at`, `started_at`, `finished_at` | A finished scan always has `finished_at` |
 | `cancel_requested_at` | |
 
-Added by the steps that use them: `heartbeat_at` (2.9), `tool_versions` (2.7), `rule_pack_version` (3.1), `asset` and `kind` (`scan` or `retest`), `schedule` (5.2).
+Added by the steps that use them: `heartbeat_at` (2.9), `rule_pack_version` (3.1), `asset` and `kind` (`scan` or `retest`), `schedule` (5.2).
 
 ### `scans_stage` (built)
 `scan`, `name`, `position`, `status`, `done` and `total` ("12 of 40 hosts"), `started_at`, `finished_at`, `error_summary`. Unique on `scan`, `name`.

@@ -18,7 +18,14 @@ ACTIVE = (ScanStatus.QUEUED, ScanStatus.RUNNING)
 # Every permitted change. See "Scan states" in docs/architecture/platform.md.
 NEXT_STATUS = {
     ScanStatus.QUEUED: {ScanStatus.RUNNING, ScanStatus.CANCELLED},
-    ScanStatus.RUNNING: {ScanStatus.COMPLETED, ScanStatus.PARTIAL, ScanStatus.FAILED, ScanStatus.CANCELLED},
+    # Back to the queue when it turns out that another scan is busy with the same host.
+    ScanStatus.RUNNING: {
+        ScanStatus.QUEUED,
+        ScanStatus.COMPLETED,
+        ScanStatus.PARTIAL,
+        ScanStatus.FAILED,
+        ScanStatus.CANCELLED,
+    },
 }
 
 
@@ -56,4 +63,4 @@ STAGES = {
 }
 
 # These find nothing themselves. A scan where only they finished has no usable result.
-WITHOUT_RESULT = {StageName.SCOPE, StageName.SAVE}
+WITHOUT_RESULT = {StageName.SCOPE, StageName.RESOLVE, StageName.SAVE}

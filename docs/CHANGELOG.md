@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Scans of an approved target now find machines and their open TCP ports and add them to the assets. The pages to start a scan follow in a later step.
+- **Docker, when updating:** the database inside the image now needs a password, which is generated at the first start and kept in `/data/db_password`. Existing databases get it automatically. Remove `DATABASE_URL` if you had set it to the database inside the container. For `psql`, use `docker exec -u postgres`.
 - An asset that has vulnerabilities can no longer be deleted. Retire it instead: its vulnerabilities and history are kept.
 - Two records of one machine or website can be merged from the asset page by people who may retire assets.
 - The asset page lists addresses and services. Updating copies the present domain and server IP there when they are valid addresses.

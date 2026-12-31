@@ -7,7 +7,7 @@ from pathlib import Path
 from django.test import SimpleTestCase
 
 from scanner.tools.versions import VERSIONS, tool_path
-from scripts.install_tools import install
+from scripts.install_tools import install, main
 
 
 class InstallToolsTests(SimpleTestCase):
@@ -39,6 +39,10 @@ class InstallToolsTests(SimpleTestCase):
         with self.assertRaisesMessage(ValueError, 'checksum is wrong'):
             install('tool', self.tool, self.folder, 'amd64')
         self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_an_unknown_name_installs_nothing(self):
+        with self.assertRaisesMessage(SystemExit, 'Unknown: nmap'):
+            main(['naabu', 'nmap'])
 
     def test_every_tool_is_pinned(self):
         for name, tool in VERSIONS.items():

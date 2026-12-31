@@ -1,6 +1,6 @@
 # Scanner Engine
 
-Status: planned.
+Status: partly built. Host and port discovery works (step 2.7).
 
 ## Approach
 
@@ -95,7 +95,7 @@ for observation in run:  # arrives while the tool works, so save as you go
 # ToolFailed is raised at the end if the tool did not finish properly; run.bad_lines counts unknown lines
 ```
 
-Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`.
+Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`; `python scripts/install_tools.py naabu` downloads one. The Docker image contains only the tools that a stage uses.
 
 Rules for all adapters:
 
@@ -115,7 +115,17 @@ Rules for all adapters:
 | No `-code`, `-file` or `-enable-self-contained` | Prevents templates from running local code, reading local files, or choosing their own targets |
 | `-exclude-tags` with `dos`, `bruteforce`, `intrusive` | Excludes disruptive tests. The final list is reviewed against each template release |
 
-Port scanning uses Naabu's connect mode, which needs no raw-socket privilege.
+### Naabu
+
+| Choice | Reason |
+|---|---|
+| Connect mode (`-scan-type c`) | Needs no raw-socket privilege. This build needs no `libpcap` either |
+| Only IP addresses, already checked against the scope | Naabu looks up nothing itself |
+| Own list of common ports in `scanner/stages/ports.py` | Naabu's `-top-ports` list comes from Nmap data |
+| `-port-state` | Reports refused connections, which close a service. Silence does not: the machine may be off |
+| `-rate` with the speed of the target, two attempts for each port | Measured on 1 January 2027: Naabu never opened more connections per second than allowed |
+
+An asset is created only for an open port, because a firewall may refuse connections for a whole network. A scan that could take more than three days is refused with the reason.
 
 ## AssetGuard's own checks
 

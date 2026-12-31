@@ -9,7 +9,8 @@ from apps.scans import services
 from apps.scans.constants import RUN_SCAN
 from apps.scans.tests.test_services import ScanTestCase
 from core import jobs
-from scanner.orchestrator import StageFailed, own_networks, run, run_scan
+from scanner.orchestrator import own_networks, run, run_scan
+from scanner.stages import StageFailed
 from scanner.tasks import run as job
 
 
@@ -49,14 +50,15 @@ class RunTests(ScanTestCase):
 
     def test_a_scan_without_tools_never_looks_complete(self):
         scan = self.request(self.approved())
-        run_scan(scan.pk)
+        with mock.patch.dict(run.STAGES, clear=True):
+            run_scan(scan.pk)
         scan.refresh_from_db()
         self.assertEqual(scan.status, 'failed')
         self.assertIn('cannot do this yet', scan.stages.first().error_summary)
 
     def test_cancel_stops_before_the_next_stage(self):
-        def cancel(scan):
-            services.request_cancel(actor=self.karim, scan_id=scan.pk)
+        def cancel(work):
+            services.request_cancel(actor=self.karim, scan_id=work.scan.pk)
 
         scan = self.run_with(resolve=cancel)
         self.assertEqual((scan.status, self.calls), ('cancelled', ['scope']))
@@ -71,6 +73,20 @@ class RunTests(ScanTestCase):
         self.assertGreater(queue.call_args.kwargs['at'], timezone.now())
         scan.refresh_from_db()
         self.assertEqual(scan.status, 'queued')
+
+    def test_a_scan_that_must_wait_after_a_lookup_starts_again_later(self):
+        self.running()
+        scan = self.request(self.approved('a.example.com', include_resolved_ips=True))
+        answer = [(None, None, None, None, ('10.0.0.7', 0))]
+        with (
+            mock.patch('scanner.stages.addresses.socket.getaddrinfo', return_value=answer),
+            mock.patch('scanner.tasks.start_named') as queue,
+        ):
+            job(scan_id=scan.pk)
+        queue.assert_called_once()
+        scan.refresh_from_db()
+        self.assertEqual((scan.status, scan.started_at, scan.resolved_addresses), ('queued', None, []))
+        self.assertEqual(set(scan.stages.values_list('status', 'started_at')), {('pending', None)})
 
 
 class OwnNetworkTests(SimpleTestCase):

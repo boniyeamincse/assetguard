@@ -77,6 +77,7 @@ stateDiagram-v2
     [*] --> queued
     queued --> running
     queued --> cancelled
+    running --> queued: another scan has the same host
     running --> completed
     running --> partial: a stage failed
     running --> failed: no usable result
