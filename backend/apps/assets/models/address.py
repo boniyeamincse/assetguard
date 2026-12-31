@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from django.db import models
 from django.db.models import Q
 
@@ -46,6 +48,9 @@ class Service(models.Model):
     name = models.CharField(max_length=50, blank=True)
     product = models.CharField(max_length=200, blank=True)
     version = models.CharField(max_length=100, blank=True)
+    title = models.CharField(max_length=300, blank=True)  # of the first web page
+    technologies = models.JSONField(default=list)
+    certificate = models.JSONField(null=True)  # see CertificateSeen.details()
     is_open = models.BooleanField(default=True)
     first_seen = models.DateTimeField()
     last_seen = models.DateTimeField()
@@ -59,3 +64,7 @@ class Service(models.Model):
 
     def __str__(self):
         return f'{self.port}/{self.protocol}'
+
+    @property
+    def certificate_expires(self):
+        return datetime.fromisoformat(self.certificate['expires']) if self.certificate else None

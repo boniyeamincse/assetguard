@@ -58,6 +58,11 @@ class ObservationTests(TestCase):
         record_observation(host='10.0.0.5', services=[ServiceSeen(80)], at=NOW)
         self.assertEqual(Service.objects.get().product, 'nginx')
 
+    def test_another_product_does_not_keep_the_old_version(self):
+        for product, version in (('nginx', '1.27'), ('Apache', '')):
+            record_observation(host='10.0.0.5', services=[ServiceSeen(80, product=product, version=version)])
+        self.assertEqual((Service.objects.get().product, Service.objects.get().version), ('Apache', ''))
+
     def test_different_spellings_are_one_asset(self):
         hosts = ('Example.COM.', 'example.com', '2001:DB8::1', '2001:db8:0:0:0:0:0:1')
         self.assertEqual(len({record_observation(host=host).pk for host in hosts}), 2)
@@ -78,8 +83,13 @@ class ObservationTests(TestCase):
         self.assertTrue(asset.addresses.get(value='10.0.0.6').is_current)  # unknown is not the same as none
 
     def test_hostile_text_is_cleaned_and_cut(self):
-        record_observation(host='10.0.0.5', services=[ServiceSeen(80, product='a\x00\x1b\n' + 'b' * 500)])
-        self.assertEqual(Service.objects.get().product, 'a' + 'b' * 199)
+        bad = 'a\x00\x1b\n' + 'b' * 500
+        details = {'product': bad, 'technologies': [bad] * 60, 'certificate': {'names': [bad]}}
+        record_observation(host='10.0.0.5', services=[ServiceSeen(80, **details)])
+        service = Service.objects.get()
+        self.assertEqual(service.product, 'a' + 'b' * 199)
+        self.assertEqual((len(service.technologies), service.technologies[0]), (50, 'a' + 'b' * 99))
+        self.assertNotIn('\x00', service.certificate['names'][0])
 
     def test_only_one_host_is_accepted(self):
         for host in ('10.0.0.0/24', 'not a host', ''):

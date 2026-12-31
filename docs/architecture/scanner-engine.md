@@ -1,6 +1,6 @@
 # Scanner Engine
 
-Status: partly built. Host and port discovery works (step 2.7).
+Status: partly built. Discovery works: machines, ports, subdomains, websites and certificates (steps 2.7 and 2.8).
 
 ## Approach
 
@@ -95,7 +95,7 @@ for observation in run:  # arrives while the tool works, so save as you go
 # ToolFailed is raised at the end if the tool did not finish properly; run.bad_lines counts unknown lines
 ```
 
-Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`; `python scripts/install_tools.py naabu` downloads one. The Docker image contains only the tools that a stage uses.
+Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`; `python scripts/install_tools.py naabu` downloads one. The Docker image contains them.
 
 Rules for all adapters:
 
@@ -126,6 +126,18 @@ Rules for all adapters:
 | `-rate` with the speed of the target, two attempts for each port | Measured on 1 January 2027: Naabu never opened more connections per second than allowed |
 
 An asset is created only for an open port, because a firewall may refuse connections for a whole network. A scan that could take more than three days is refused with the reason.
+
+### httpx, tlsx and dnsx
+
+| Choice | Reason |
+|---|---|
+| httpx and tlsx get an IP address and, for a website, its name as the `Host` header and SNI | They look up nothing, so only the address that was checked is contacted |
+| Redirects are never followed | The new address may be excluded. A redirect shows up as the title, such as "302 Found" |
+| tlsx has no speed option | Its threads wait between connections instead |
+| dnsx always gets the DNS servers of this machine | Otherwise it asks public ones, which would learn the names |
+| Subdomains come from `scanner/data/subdomains.txt` and from certificates | Nothing is asked from third parties |
+| Names that get only addresses that random names get too are left out | Some domains answer for every name |
+| Certificates of hosts that were found through a certificate are not searched for more names | It could go on for ever |
 
 ## AssetGuard's own checks
 

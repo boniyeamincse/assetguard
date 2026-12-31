@@ -48,6 +48,6 @@ Karim starts a Full scan of an approved network. The page shows "Checking servic
 
 ## Progress
 
-Records, states, permissions, request and cancel were built in step 2.4. Since step 2.7 a scan finds machines and open ports. It ends as "partial", because services are recognised only from step 2.8. There are no pages yet. Next: steps 2.8 to 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
+Records, states, permissions, request and cancel were built in step 2.4. A Discovery scan works since step 2.8. There are no pages to start one yet. Next: steps 2.9 and 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
 
 For developers: people's actions are in `services/requests.py`, the scanner's reports in `services/progress.py`, and `services/states.py` is the only place that changes a status. Lock the target before its scans.

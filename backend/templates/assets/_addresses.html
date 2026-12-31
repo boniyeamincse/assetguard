@@ -20,7 +20,12 @@
                             <td>{{ address.value }}{% if not address.is_current %} <span class="badge bg-light text-dark border">Earlier</span>{% endif %}</td>
                             <td>
                                 {% for service in address.services.all %}{% if service.is_open %}
-                                <div>{{ service }} {{ service.name }} {{ service.product }} {{ service.version }}</div>
+                                <div class="mb-2">
+                                    <div>{{ service }} {{ service.name }} {{ service.product }} {{ service.version }}</div>
+                                    {% if service.title %}<div class="small text-muted text-break">Title: {{ service.title }}</div>{% endif %}
+                                    {% if service.technologies %}<div class="small text-muted text-break">Technologies: {{ service.technologies|join:", " }}</div>{% endif %}
+                                    {% if service.certificate %}<div class="small text-muted text-break">Certificate: expires {{ service.certificate_expires|date:"j M Y" }}, issued by {{ service.certificate.issuer }}{% if service.certificate.self_signed %} (self-signed){% endif %}</div>{% endif %}
+                                </div>
                                 {% endif %}{% endfor %}
                             </td>
                             <td>{{ address.first_seen|date:"j M Y, H:i"|default:"Entered by a person" }}</td>

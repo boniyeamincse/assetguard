@@ -47,4 +47,4 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 
 ## Progress
 
-The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses, services, retiring and merging are built. Scans start filling them in step 2.7. The Merge button is on the asset page. Tables: [database design](../architecture/database.md).
+The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses, services, retiring and merging are built. Scans fill them, with the software, page title and certificate of each service. The Merge button is on the asset page. Tables: [database design](../architecture/database.md).

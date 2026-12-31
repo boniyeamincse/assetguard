@@ -58,7 +58,7 @@ Operating-system packages in the Docker images, some of them GPL, remain separat
 
 Scanner tools and their licenses are listed in the [scanner engine](../architecture/scanner-engine.md#bundled-tools) document. The other licenses above must be confirmed from the exact version bundled.
 
-The Docker image contains Naabu 2.8.0 (MIT; its notice is in `THIRD_PARTY_NOTICES.md`). It was built from about 100 Go libraries, whose licenses are **not reviewed or included yet**. Do this before publishing an image that contains it; `go version -m` on the program lists them.
+The Docker image contains Naabu, httpx, tlsx and dnsx (all MIT), each built from many Go libraries. The owner decided on 1 January 2027 that AssetGuard is for private use, so those libraries were not reviewed. Review them before an image is ever published; `go version -m` on a program lists them.
 
 Data has terms too. Record the source and terms of CVE, CWE, KEV and EPSS data before shipping it in a rule pack.
 

@@ -9,6 +9,7 @@ from .progress import (
     record_tool,
     report_progress,
     reserve_addresses,
+    reserve_more_addresses,
     start_stage,
 )
 from .requests import cancel_scans_of, request_cancel, request_scan
@@ -25,5 +26,6 @@ __all__ = [
     'request_cancel',
     'request_scan',
     'reserve_addresses',
+    'reserve_more_addresses',
     'start_stage',
 ]

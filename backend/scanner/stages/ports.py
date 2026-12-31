@@ -38,10 +38,14 @@ def count_ports(ports):
 
 
 def find_ports(work):
+    scan_addresses(work, list(dict.fromkeys(address for host in work.hosts for address in host.addresses)))
+
+
+def scan_addresses(work, addresses):
+    """Save the open ports of these addresses, which belong to ``work.hosts``, and note them in the work."""
     settings = work.scan.settings_snapshot
     ports, speed = PORTS[settings['ports']], settings['max_requests_per_second']
     seconds_per_address = count_ports(ports) * ATTEMPTS / speed
-    addresses = list(dict.fromkeys(address for host in work.hosts for address in host.addresses))
     _refuse_endless(len(addresses) * seconds_per_address)
     record_tool(work.scan, Naabu.name, VERSIONS[Naabu.name]['version'])
 
@@ -51,7 +55,7 @@ def find_ports(work):
         if is_cancel_requested(work.scan.pk):
             raise StageFailed('Stopped because the scan was cancelled.')
         limits = Limits(seconds=60 + 2 * len(batch) * seconds_per_address, requests_per_second=speed)
-        _scan(work.hosts, ToolRun(Naabu(), StageInput(batch, {'ports': ports}), limits))
+        _scan(work, ToolRun(Naabu(), StageInput(batch, {'ports': ports}), limits))
         done += len(batch)
         report_progress(work.stage, done, len(addresses))
 
@@ -64,17 +68,19 @@ def _refuse_endless(seconds):
         )
 
 
-def _scan(hosts, run):
+def _scan(work, run):
     found = {address: defaultdict(set) for address in run.inputs.targets}
     try:
         for seen in run:
             if seen.address in found:
                 found[seen.address][seen.is_open].add(seen.port)
+                if seen.is_open:
+                    work.open_ports[seen.address].add(seen.port)
             else:
                 logger.warning('%s reported an address that it was not given', run.adapter.name)
     finally:  # keep what was found before a failure
         at = timezone.now()
-        for host in hosts:
+        for host in work.hosts:
             if any(found.get(address) for address in host.addresses):
                 _save(host, found, at)
 

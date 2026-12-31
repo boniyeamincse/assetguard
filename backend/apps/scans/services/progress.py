@@ -82,12 +82,21 @@ def reserve_addresses(scan, addresses):
 
     Raises NotYet, with the scan waiting again, if another scan is busy with one of these addresses (SCN-3).
     """
-    if not _reserve(scan.pk, addresses):
+    if not _reserve(scan.pk, addresses, or_wait=True):
         raise NotYet(timezone.now() + WAIT)
+    scan.resolved_addresses = addresses
+
+
+def reserve_more_addresses(scan, addresses):
+    """The same for addresses found later. Returns False, and the scan goes on without them, if they are busy."""
+    addresses = [*scan.resolved_addresses, *(item for item in addresses if item not in scan.resolved_addresses)]
+    if reserved := _reserve(scan.pk, addresses, or_wait=False):
+        scan.resolved_addresses = addresses
+    return reserved
 
 
 @transaction.atomic
-def _reserve(scan_id, addresses):
+def _reserve(scan_id, addresses, *, or_wait):
     active = {scan.pk: scan for scan in Scan.objects.active().select_for_update().order_by('pk')}
     scan = active.pop(scan_id)
     scan.resolved_addresses = addresses
@@ -95,6 +104,8 @@ def _reserve(scan_id, addresses):
     if scan.cancel_requested_at or not any(scans_share_a_host(scan, other) for other in running):
         scan.save(update_fields=['resolved_addresses'])
         return True
+    if not or_wait:
+        return False
     scan.resolved_addresses = []
     scan.stages.update(status=StageStatus.PENDING, done=0, total=0, started_at=None, finished_at=None, error_summary='')
     move(scan, ScanStatus.QUEUED)

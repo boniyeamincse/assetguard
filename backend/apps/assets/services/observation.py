@@ -12,6 +12,7 @@ from core.utilities.addresses import normalise
 from .addresses import KINDS
 
 ATTEMPTS = 3
+MAX_TECHNOLOGIES = 50
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,9 @@ class ServiceSeen:
     name: str = ''
     product: str = ''
     version: str = ''
+    title: str = ''
+    technologies: tuple[str, ...] = ()
+    certificate: dict | None = None
     address: str = ''  # empty: the address that identifies the asset
 
 
@@ -31,9 +35,17 @@ def _host(text):
     return KINDS[kind], value
 
 
+def _clean(value):
+    """Data from a scanned host, which may contain anything, without control characters."""
+    if isinstance(value, str):
+        return ''.join(c for c in value if c.isprintable()).strip()
+    if isinstance(value, dict):
+        return {key: _clean(item) for key, item in value.items()}
+    return [_clean(item) for item in value] if isinstance(value, list | tuple) else value
+
+
 def _text(value, field):
-    """Text from a scanned host, which may contain anything, in a form that fits the column."""
-    return ''.join(c for c in value if c.isprintable()).strip()[: Service._meta.get_field(field).max_length]
+    return _clean(value)[: Service._meta.get_field(field).max_length]
 
 
 def _identified(value):
@@ -77,15 +89,27 @@ def _see_address(asset, kind, value, at):
     return address
 
 
+def _describe(service, seen):
+    """A scan that learns less does not erase what is known."""
+    product = _text(seen.product, 'product')
+    if product and product != service.product:
+        service.version = ''  # it belonged to the earlier product
+    for field in ('name', 'product', 'version', 'title'):
+        if text := _text(getattr(seen, field), field):
+            setattr(service, field, text)
+    if seen.technologies:
+        service.technologies = [item[:100] for item in _clean(seen.technologies)][:MAX_TECHNOLOGIES]
+    if seen.certificate:
+        service.certificate = _clean(seen.certificate)
+
+
 def _see_service(address, seen, at):
     service = Service.objects.filter(address=address, port=seen.port, protocol=seen.protocol).first()
     if service is None:
         service = Service(address=address, port=seen.port, protocol=seen.protocol)
     if service.last_seen is None or at >= service.last_seen:
         service.is_open = True
-        for field in ('name', 'product', 'version'):
-            if text := _text(getattr(seen, field), field):  # a scan that learns less does not erase what is known
-                setattr(service, field, text)
+        _describe(service, seen)
     _seen(service, at)
     service.save()
 

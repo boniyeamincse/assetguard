@@ -50,7 +50,7 @@ erDiagram
 (built) `asset`, `kind` (`ip` or `hostname`), `value`, `identifies`, `is_current`, `first_seen`, `last_seen`. Unique on `asset`, `value`. A scan that finds an address with `identifies` updates its asset; only one asset can have that for a value, and a merged asset has several. The times are empty for an address a person entered that no scan has seen.
 
 ### `assets_service`
-(built) `address`, `port`, `protocol`, `name`, `product`, `version`, `is_open`, `first_seen`, `last_seen`. Unique on `address`, `port`, `protocol`. The asset is the one that has the address.
+(built) `address`, `port`, `protocol`, `name`, `product`, `version`, `title`, `technologies`, `certificate` (subject, issuer, names, dates, TLS version), `is_open`, `first_seen`, `last_seen`. Unique on `address`, `port`, `protocol`. The asset is the one that has the address.
 
 ### `scans_profile` (built)
 `name`, `kind` (`discovery`, `quick`, `full` or `web`; decides the stages), `settings` (only known names and values), `is_builtin`.

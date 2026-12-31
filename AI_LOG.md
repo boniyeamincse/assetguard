@@ -12,6 +12,16 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.8 | Claude Opus 5.6 | finished
+
+- Done: dnsx, tlsx and httpx adapters, subdomains, `scanner/stages/services.py`, service details on the asset page. A Discovery scan can now end as completed.
+- Owner's decision: private product, so do not review licenses of open-source tools. Commercial code stays forbidden.
+- Good to know: the tools get IP addresses, never names to look up. Always pass `resolvers` to dnsx.
+- Good to know: the GitHub repository was public on this day; the owner wants it private. Ask before pushing.
+- Not done: services without TLS or HTTP, such as SSH, have no product or version.
+- Not tested: real internet sites, IPv6 with the real tools, arm64.
+- Next: step 2.9.
+
 ## 2027-01-01 | step 2.7 | Claude Opus 5.6 | finished
 
 - Done: Naabu adapter, `scanner/stages/`, the Discovery profile, tools as their own user in Docker.
@@ -97,10 +107,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: only one AI should work in this folder at a time. Two did today.
 - Not done or not tested: the Docker image was not rebuilt; only Chromium was used.
 - Next: step 2.1. Until step 2.3, someone must schedule `take_daily_snapshot`.
-
-## 2026-12-31 | step 1.9 | Codex | finished
-
-- Done: migrated isolated PostgreSQL to vulnerabilities.0007 and passed 242 tests. Checked the form at 390 and 1366 pixels in Chromium and saved a support email and a high severity deadline.
-- Good to know: settings middleware adds one query on authenticated requests. With external stylesheets blocked the shared profile menu covers content. See defect 20 when testing step 1.10. The deadline tests include a daylight saving transition.
-- Not tested: production data or other browsers.
-- Next: step 1.10, offline interface and first overview.

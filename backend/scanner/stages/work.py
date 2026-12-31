@@ -1,3 +1,4 @@
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 from apps.scans.models import Scan, Stage
@@ -26,6 +27,7 @@ class Work:
     scan: Scan
     stage: Stage | None = None  # the present one
     hosts: list[Host] = field(default_factory=list)
+    open_ports: dict[str, set[int]] = field(default_factory=lambda: defaultdict(set))  # by address
 
     @property
     def target(self):

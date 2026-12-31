@@ -3,7 +3,7 @@ import logging
 from apps.scans import services
 from apps.scans.constants import StageName, StageStatus
 from apps.settings.services import site_time
-from scanner.stages import StageFailed, Work, choose_addresses, find_ports, look_up_names
+from scanner.stages import StageFailed, Work, choose_addresses, find_ports, look_up_names, recognise_services
 from scanner.tools import ToolFailed
 
 from .own_networks import own_networks
@@ -15,12 +15,13 @@ def _save(work):
     """Nothing is left to save yet: the stages before this one save what they find. Findings follow in step 3.2."""
 
 
-# The function for each stage name. It receives the ``Work``. Step 2.8 and later add the others; a stage without a
+# The function for each stage name. It receives the ``Work``. Phase 3 adds the others; a stage without a
 # function is skipped, so the scan cannot look complete.
 STAGES = {
     StageName.SCOPE: choose_addresses,
     StageName.RESOLVE: look_up_names,
     StageName.PORTS: find_ports,
+    StageName.SERVICES: recognise_services,
     StageName.SAVE: _save,
 }
 

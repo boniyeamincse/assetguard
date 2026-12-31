@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.9 | Codex | finished
+
+- Done: migrated isolated PostgreSQL to vulnerabilities.0007 and passed 242 tests. Checked the form at 390 and 1366 pixels in Chromium and saved a support email and a high severity deadline.
+- Good to know: settings middleware adds one query on authenticated requests. With external stylesheets blocked the shared profile menu covers content. See defect 20 when testing step 1.10. The deadline tests include a daylight saving transition.
+- Not tested: production data or other browsers.
+- Next: step 1.10, offline interface and first overview.
+
 ## 2026-12-31 | step 1.8 | Codex | finished
 
 - Done: reproduced all five defects on isolated PostgreSQL. Team reports dropped from 18 and 108 queries to 8 for both sizes. Twenty concurrent creations produced distinct codes in each app. Checked text and pagination in both PDF exports.

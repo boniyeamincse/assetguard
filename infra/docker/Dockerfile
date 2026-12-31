@@ -23,10 +23,10 @@ WORKDIR /app
 COPY backend/requirements/ requirements/
 RUN pip install -r requirements/production.txt
 
-# The scanning tools, checked against the SHA-256 in versions.toml. Only those that a stage uses.
+# The scanning tools, checked against the SHA-256 in versions.toml.
 COPY backend/scripts/install_tools.py scripts/
 COPY backend/scanner/tools/versions.toml scanner/tools/
-RUN python scripts/install_tools.py naabu
+RUN python scripts/install_tools.py
 
 COPY LICENSE THIRD_PARTY_NOTICES.md ./
 COPY backend/ ./

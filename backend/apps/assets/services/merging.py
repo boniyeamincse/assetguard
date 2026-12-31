@@ -24,7 +24,7 @@ def _move_service(service, address):
         service.save(update_fields=['address'])
         return
     if _is_newer(service, kept):
-        for field in ('name', 'product', 'version', 'is_open'):
+        for field in ('name', 'product', 'version', 'title', 'technologies', 'certificate', 'is_open'):
             setattr(kept, field, getattr(service, field))
     _join_times(kept, service)
     kept.save()
