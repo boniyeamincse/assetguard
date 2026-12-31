@@ -79,6 +79,14 @@ class MenuTests(UserManagementTestCase):
                     self.assertEqual(reverse(f'accounts:{name}') in page, shown)
 
 
+class HeaderTests(UserManagementTestCase):
+    def test_header_names_the_page(self):
+        for name, title in (('user_list', 'User Management'), ('role_list', 'Roles'), ('profile', 'My Profile')):
+            with self.subTest(name=name):
+                page = self.client.get(reverse(f'accounts:{name}'))
+                self.assertContains(page, f'<h5 class="navbar-title">{title}</h5>', html=True)
+
+
 class BulkTests(UserManagementTestCase):
     def apply(self, action, *users, filters='', **data):
         data |= {'action': action, 'users': [user.pk for user in users]}
@@ -116,6 +124,7 @@ class BulkTests(UserManagementTestCase):
 
     def test_incomplete_requests_change_nothing(self):
         self.assertEqual(self.messages(self.apply('activate')), ['Tick at least one user first.'])
+        self.assertEqual(self.messages(self.apply('', self.rina)), ['Choose an action.'])
         self.assertEqual(self.messages(self.apply('change_role', self.rina)), ['Choose the new role.'])
 
 

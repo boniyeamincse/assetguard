@@ -23,6 +23,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- The page header names the current page. It always said "Dashboard".
+- Pages fit on a phone, and the menu button shows its icon.
+- Menus show one arrow instead of two, and opening the personal menu no longer causes a script error.
 - The page header shows the signed-in person on the pages for editing and deleting a user, not that user.
 - Removing a team member needs a POST request, and member actions no longer fail when signed out.
 - Deleting a team shows a confirmation.

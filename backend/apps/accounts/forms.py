@@ -73,7 +73,7 @@ class UserCreationForm(RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm
             'password1',
             'password2',
         )
-        widgets = {'role': forms.Select(attrs={'class': 'form-control'})}
+        widgets = {'role': forms.Select(attrs={'class': 'form-select'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -99,7 +99,7 @@ class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'role': forms.Select(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-select'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'department': forms.TextInput(attrs={'class': 'form-control'}),
             'designation': forms.TextInput(attrs={'class': 'form-control'}),
@@ -120,7 +120,9 @@ class BulkUserForm(forms.Form):
     users = forms.ModelMultipleChoiceField(
         User.objects.all(), error_messages={'required': 'Tick at least one user first.'}
     )
-    action = forms.ChoiceField(choices=ACTIONS.items(), error_messages={'required': 'Choose an action.'})
+    action = forms.ChoiceField(
+        choices=[('', 'Choose an action'), *ACTIONS.items()], error_messages={'required': 'Choose an action.'}
+    )
     role = forms.ModelChoiceField(Role.objects.none(), required=False)
 
     def __init__(self, *args, actor, **kwargs):
@@ -128,7 +130,7 @@ class BulkUserForm(forms.Form):
         self.fields['role'].queryset = grantable(account_roles(), actor)
         self.fields['role'].empty_label = 'Choose a role'
         for name in ('action', 'role'):
-            self.fields[name].widget.attrs.update({'class': 'form-select form-select-sm', 'form': 'bulk'})
+            self.fields[name].widget.attrs.update({'class': 'form-select form-select-sm w-auto', 'form': 'bulk'})
 
     def clean(self):
         cleaned_data = super().clean()

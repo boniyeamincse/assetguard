@@ -5,12 +5,12 @@
 {% block page_title %}User Management{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="page-title mb-0">User Management</h2>
         <p class="text-muted small">Manage system users and their permissions</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         {% can 'roles.manage' as manages_roles %}
         {% if manages_roles %}
         <a href="{% url 'accounts:role_list' %}" class="btn btn-outline-primary rounded-pill px-4"><i class="fas fa-user-shield me-2"></i> Roles</a>
@@ -36,7 +36,7 @@
                 <input type="text" name="search" class="form-control" placeholder="Search by name, email, or username..." value="{{ current_search }}">
             </div>
             <div class="col-md-2">
-                <select name="role" class="form-control">
+                <select name="role" class="form-select" aria-label="Role">
                     <option value="">All Roles</option>
                     {% for role in roles %}
                     <option value="{{ role.code }}" {% if current_role == role.code %}selected{% endif %}>{{ role.name }}</option>
@@ -44,7 +44,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="active" class="form-control">
+                <select name="active" class="form-select" aria-label="Status">
                     <option value="">All Status</option>
                     <option value="active" {% if current_active == 'active' %}selected{% endif %}>Active</option>
                     <option value="inactive" {% if current_active == 'inactive' %}selected{% endif %}>Inactive</option>
@@ -53,8 +53,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="department" class="form-control" aria-label="Department">
-                    <option value="">All Departments</option>
+                <select name="department" class="form-select" aria-label="Department">
+                    <option value="">Department</option>
                     {% for department in departments %}
                     <option {% if current_department == department %}selected{% endif %}>{{ department }}</option>
                     {% endfor %}
@@ -73,12 +73,12 @@
             <i class="fas fa-users me-2 text-primary"></i>
             Users found: <span class="badge bg-primary">{{ paginator.count }}</span>
         </h5>
-        <form id="bulk" method="post" action="{% url 'accounts:user_bulk' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="d-flex gap-2" onsubmit="return confirm('Do this for all ticked users?')">
+        <form id="bulk" method="post" action="{% url 'accounts:user_bulk' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="d-flex flex-wrap gap-2" onsubmit="return confirm('Do this for all ticked users?')">
             {% csrf_token %}
-            <span class="small text-muted text-nowrap align-self-center">Ticked users:</span>
+            <span class="small text-muted text-nowrap align-self-center">Ticked users: <span id="ticked">0</span></span>
             {{ bulk_form.action }}
             {{ bulk_form.role }}
-            <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+            <button type="submit" class="btn btn-sm btn-primary" id="apply" disabled>Apply</button>
         </form>
     </div>
     <div class="card-body p-0">
@@ -160,15 +160,26 @@
 </nav>
 {% endif %}
 <script>
-    document.getElementById('tick-all').addEventListener('change', function () {
-        document.querySelectorAll('input[name="users"]').forEach((box) => { box.checked = this.checked; });
-    });
     (function () {
+        const all = document.getElementById('tick-all');
+        const boxes = [...document.querySelectorAll('input[name="users"]')];
         const action = document.querySelector('select[name="action"][form="bulk"]');
         const role = document.querySelector('select[name="role"][form="bulk"]');
-        const update = () => { role.hidden = action.value !== 'change_role'; };
-        action.addEventListener('change', update);
-        update();
+        const update = () => {
+            const ticked = boxes.filter((box) => box.checked).length;
+            const changesRole = action.value === 'change_role';
+            role.hidden = !changesRole;
+            all.checked = ticked > 0 && ticked === boxes.length;
+            all.indeterminate = ticked > 0 && ticked < boxes.length;
+            document.getElementById('ticked').textContent = ticked;
+            document.getElementById('apply').disabled = !ticked || !action.value || (changesRole && !role.value);
+        };
+        all.addEventListener('change', () => {
+            boxes.forEach((box) => { box.checked = all.checked; });
+            update();
+        });
+        [...boxes, action, role].forEach((field) => field.addEventListener('change', update));
+        window.addEventListener('pageshow', update); // the browser restores ticks after "back"
     })();
 </script>
 {% endblock %}

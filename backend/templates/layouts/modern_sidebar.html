@@ -37,7 +37,7 @@
                     </svg>
                     <span class="nav-text">Asset Management</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
                 <ul id="asset-menu" class="submenu">
@@ -56,7 +56,7 @@
                     </svg>
                     <span class="nav-text">Vulnerabilities</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
                 <ul id="vuln-menu" class="submenu">
@@ -77,7 +77,7 @@
                     </svg>
                     <span class="nav-text">Reports</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
                 <ul id="reports-menu" class="submenu">
@@ -100,7 +100,7 @@
                     </svg>
                     <span class="nav-text">User Management</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
                 <ul id="people-menu" class="submenu{% if request.resolver_match.app_name == 'teams' or 'accounts:user_' in request.resolver_match.view_name or 'accounts:role_' in request.resolver_match.view_name %} open{% endif %}">
@@ -127,7 +127,7 @@
                     </svg>
                     <span class="nav-text">Settings</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
                 <ul id="settings-menu" class="submenu">
@@ -424,8 +424,8 @@
         flex: 1;
     }
 
-    .dropdown-toggle {
-        position: relative;
+    .modern-sidebar .dropdown-toggle::after {
+        display: none; /* the chevron replaces Bootstrap's arrow */
     }
 
     .chevron-icon {
@@ -491,6 +491,13 @@
         z-index: 999;
     }
 
+    .sidebar-toggle-btn svg,
+    .sidebar-close-btn svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
     .sidebar-toggle-btn {
         display: none;
         position: fixed;
@@ -502,7 +509,7 @@
         padding: 8px;
         border-radius: 6px;
         cursor: pointer;
-        z-index: 1001;
+        z-index: 950; /* above the page header, below the open menu */
     }
 
     /* Responsive Design */
@@ -510,6 +517,7 @@
         .modern-sidebar {
             width: 280px;
             transform: translateX(-100%);
+            box-shadow: none;
         }
 
         .modern-sidebar.open {
@@ -567,7 +575,7 @@
 
 
         // Accordion functionality for dropdowns
-        const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+        const dropdownToggles = sidebar.querySelectorAll('.dropdown-toggle');
         dropdownToggles.forEach(toggle => {
             toggle.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -595,7 +603,7 @@
         });
 
         // Close sidebar on mobile when clicking a link
-        const navLinks = document.querySelectorAll('.nav-link, .submenu-link');
+        const navLinks = sidebar.querySelectorAll('a.nav-link, .submenu-link');
         navLinks.forEach(link => {
             link.addEventListener('click', function() {
                 if (window.innerWidth <= 768) {
