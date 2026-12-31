@@ -14,13 +14,13 @@ If you'd like to submit code, please follow the steps below.
 2. **Clone your fork** locally:
    ```bash
    git clone https://github.com/<your-username>/assetguard.git
-   cd assetguard
+   cd assetguard/backend
    ```
 3. **Set up a virtual environment** and install dependencies:
    ```bash
    python3 -m venv venv
    source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-   pip install -r requirements.txt
+   pip install -r requirements/development.txt
    ```
 4. **Environment Variables**:
    Copy the example environment file and configure it:
@@ -47,7 +47,13 @@ If you'd like to submit code, please follow the steps below.
 
 ## 4. Code Style & Standards
 
-- **Python**: We follow standard PEP 8 conventions for Django.
+- **Python**: We follow PEP 8, checked with [Ruff](https://docs.astral.sh/ruff/). CI runs these on every pull request, so run them first, from `backend/`:
+  ```bash
+  ruff check .
+  ruff format --check .
+  python manage.py makemigrations --check --dry-run
+  python manage.py test
+  ```
 - **Frontend**: The project uses vanilla CSS with a glassmorphic Cyber-Enterprise design system (refer to `base.html` for CSS variables). Please reuse existing `.glass-card` classes where possible.
 
 We look forward to reviewing your contributions!

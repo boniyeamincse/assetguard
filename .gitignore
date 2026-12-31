@@ -38,14 +38,15 @@ ENV/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-/media
-/staticfiles
+/backend/media
+/backend/staticfiles
 .env
 .env.local
 
 # Testing
 .coverage
 .pytest_cache/
+.ruff_cache/
 htmlcov/
 
 # OS

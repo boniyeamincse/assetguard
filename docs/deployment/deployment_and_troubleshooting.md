@@ -1,0 +1,88 @@
+# Deployment & Troubleshooting
+
+## Configuration
+
+Settings come from environment variables, or from `backend/.env` (see `backend/.env.example`). Run the commands on this page from `backend/`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DJANGO_SETTINGS_MODULE` | see below | Environment variable only, not read from `.env`. |
+| `SECRET_KEY` | none | Required in production. The Docker image generates and stores one if unset. |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. The Docker image defaults to `*`; set your real host in production. |
+| `DATABASE_URL` | `./db.sqlite3` in development | Required in production. For example `sqlite:///db.sqlite3` or `postgres://user:pass@host:5432/name`. |
+| `MEDIA_ROOT` | `./media` | Upload directory. `/data/media` in the Docker image. |
+| `TIME_ZONE` | `Asia/Dhaka` | Display time zone. |
+| `LOG_LEVEL` | `INFO` | Application log level. |
+| `SECURE_SSL_REDIRECT` | `False` | Redirect HTTP to HTTPS. |
+| `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `False` | Set to `True` when serving over HTTPS. |
+| `CSRF_TRUSTED_ORIGINS` | empty | For example `https://assetguard.example.com`. |
+| `USE_X_FORWARDED_PROTO` | `False` | Set to `True` only behind a proxy that always overwrites `X-Forwarded-Proto`. |
+
+`manage.py` defaults to `config.settings.development`; WSGI/ASGI servers and the Docker image default to `config.settings.production`.
+
+Docker only, used when no administrator exists yet: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`.
+
+## Deployment
+
+### Docker (recommended)
+```bash
+docker run -d -p 8001:8001 --name assetguard \
+  -v assetguard-db:/var/lib/postgresql/data \
+  -v assetguard-data:/data \
+  -e ALLOWED_HOSTS=assetguard.example.com \
+  boniyeamin/assetguard:latest
+```
+
+### Gunicorn
+```bash
+export DJANGO_SETTINGS_MODULE=config.settings.production
+pip install -r requirements/production.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+gunicorn config.wsgi:application --bind 127.0.0.1:8001 --workers 3
+```
+Put Nginx or another HTTPS proxy in front of it, and run it under systemd for automatic startup.
+
+## Scheduled Jobs
+
+Nothing schedules these automatically. Run the script once a day from cron or a similar scheduler; it sends auto-close reminders and closes vulnerabilities whose waiting period is over:
+
+```bash
+DJANGO_SETTINGS_MODULE=config.settings.production scripts/run_daily_jobs.sh
+```
+
+In Docker the jobs need the same database settings as the web process:
+
+```bash
+docker exec assetguard sh -c 'SECRET_KEY=$(cat /data/secret_key) DATABASE_URL=postgres://assetguard:assetguard@127.0.0.1:5432/assetguard scripts/run_daily_jobs.sh'
+```
+
+## Logging
+
+The application, Gunicorn and PostgreSQL log to the console. With Docker, read them with `docker logs assetguard`.
+
+Known limitations are listed in the [security notes](../security/README.md).
+
+## Troubleshooting
+
+### Database Issues
+If you encounter database inconsistencies during development:
+```bash
+# Reset the entire database (Development ONLY)
+python manage.py flush  
+
+# Fix migration history issues
+python manage.py migrate --fake-initial  
+```
+
+### Static Files Not Loading
+Ensure you collect static files in production environments:
+```bash
+python manage.py collectstatic
+```
+
+### Permission/Access Issues
+If users cannot access certain features:
+1. Check the user's assigned role and cross-reference with the [Workflows & Roles guide](../user-guide/workflows.md).
+2. Verify their login status and session timeout.
+3. Check the Audit Logs within the application (Super Admin only) for explicit permission denial errors.

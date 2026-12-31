@@ -1,0 +1,23 @@
+name: assetguard
+
+services:
+  assetguard:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    image: boniyeamin/assetguard:latest
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Used on first start only. Leave the password empty to have one generated.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - assetguard-db:/var/lib/postgresql/data
+      - assetguard-data:/data
+
+volumes:
+  assetguard-db:
+  assetguard-data:
