@@ -28,7 +28,7 @@ def may_manage(actor, user):
     )
 
 
-def _get_for_change(actor, user_id):
+def get_for_change(actor, user_id):
     user = User.objects.select_for_update().get(pk=user_id)
     if not may_manage(actor, user):
         raise PermissionDenied
@@ -52,7 +52,7 @@ def _check_end_date(user, changed):
         raise ValidationError('A Super Admin account cannot have an end date.')
 
 
-def _end_sessions(user):
+def end_sessions(user):
     sessions = Session.objects.filter(expire_date__gt=timezone.now())
     ended = [session.pk for session in sessions.iterator() if session.get_decoded().get(SESSION_KEY) == str(user.pk)]
     Session.objects.filter(pk__in=ended).delete()
@@ -67,14 +67,19 @@ def _require_account_role(actor, role):
 
 @transaction.atomic
 def create_user(*, actor, password, **details):
-    """Create an account. The user must replace the password after signing in."""
+    """Create an account. The user must replace the password after signing in.
+
+    Without a password nobody can sign in until the user chooses one with an emailed link.
+    """
     require(actor, 'users.manage')
-    user = User(**details, must_change_password=True)
+    user = User(**details, must_change_password=password is not None)
     _require_account_role(actor, user.role)
     _check_end_date(user, changed=True)
     user.set_password(password)
     user.save()
-    record(actor, 'user.created', user, label=user.username, new=details)
+    record(
+        actor, 'user.created', user, label=user.username, new={name: value for name, value in details.items() if value}
+    )
     return user
 
 
@@ -96,7 +101,7 @@ def update_user(*, actor, user_id, changes):
     deactivated = changes.get('is_active') is False
     super_admins = _lock_super_admins() if loses_role or deactivated else set()
 
-    user = _get_for_change(actor, user_id)
+    user = get_for_change(actor, user_id)
     if role is not None and role != user.role:
         _require_account_role(actor, role)
     _require_another_super_admin(super_admins, user)
@@ -109,19 +114,19 @@ def update_user(*, actor, user_id, changes):
     user.save()
     _record_changes(actor, user, old, new)
     if deactivated:
-        _end_sessions(user)
+        end_sessions(user)
     return user
 
 
 @transaction.atomic
 def reset_password(*, actor, user_id):
     """Give the user a temporary password and return it. It is not stored in readable form."""
-    user = _get_for_change(actor, user_id)
+    user = get_for_change(actor, user_id)
     password = secrets.token_urlsafe(12)
     user.set_password(password)
     user.must_change_password = True
     user.save(update_fields=['password', 'must_change_password', 'updated_at'])
-    _end_sessions(user)
+    end_sessions(user)
     clear_all_failures(user.username)
     record(actor, 'user.password_reset', user, label=user.username)
     return password
@@ -130,8 +135,8 @@ def reset_password(*, actor, user_id):
 @transaction.atomic
 def sign_out_user(*, actor, user_id):
     """End every session of the user. They can sign in again."""
-    user = _get_for_change(actor, user_id)
-    _end_sessions(user)
+    user = get_for_change(actor, user_id)
+    end_sessions(user)
     record(actor, 'user.sessions_ended', user, label=user.username)
 
 
@@ -159,7 +164,7 @@ def change_many(*, actor, users, change):
 @transaction.atomic
 def delete_user(*, actor, user_id):
     super_admins = _lock_super_admins()
-    user = _get_for_change(actor, user_id)
+    user = get_for_change(actor, user_id)
     _require_another_super_admin(super_admins, user)
     record(
         actor,

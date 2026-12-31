@@ -50,6 +50,11 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
     @property
+    def is_invited(self):
+        """Has not yet chosen a password with the emailed link."""
+        return self.is_active and not self.has_usable_password()
+
+    @property
     def has_expired(self):
         return self.expires_on is not None and self.expires_on < timezone.localdate()
 

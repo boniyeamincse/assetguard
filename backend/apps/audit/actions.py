@@ -11,6 +11,8 @@ ACTIONS = {
     'user.deactivated': 'User deactivated',
     'user.deleted': 'User deleted',
     'user.password_reset': 'Password reset by an administrator',
+    'user.link_sent': 'Password link emailed by an administrator',
+    'user.link_requested': 'Forgotten password: link requested',
     'user.password_changed': 'Own password changed',
     'user.sessions_ended': 'User signed out everywhere',
     'user.exported': 'User list downloaded',

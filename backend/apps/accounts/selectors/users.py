@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import UNUSABLE_PASSWORD_PREFIX
 from django.db.models import Count, Q
 from django.utils import timezone
 
@@ -45,6 +46,7 @@ STATES = {
     'inactive': 'Inactive',
     'expired': 'Expired',
     'temporary': 'Temporary password',
+    'invited': 'Invited',
     'never': 'Never signed in',
     'unused': f'Unused for {UNUSED_DAYS} days',
 }
@@ -57,6 +59,7 @@ def _in_state():
         'inactive': Q(is_active=False),
         'expired': Q(is_active=True, expires_on__lt=timezone.localdate()),
         'temporary': usable & Q(must_change_password=True),
+        'invited': usable & Q(password__startswith=UNUSABLE_PASSWORD_PREFIX),
         'never': usable & Q(last_login=None),
         'unused': usable & (Q(last_login__lt=long_ago) | Q(last_login=None, created_at__lt=long_ago)),
     }

@@ -1,0 +1,13 @@
+{% autoescape off %}Hello {{ user.first_name|default:user.username }},
+
+An account was created for you in {{ product_name }}.
+
+Your username: {{ user.username }}
+Choose your password here:
+{{ link }}
+
+The link works once, for 24 hours. After that, use "Forgot your password?" on the sign-in page:
+{{ site_url }}
+
+If you did not expect this email, you can ignore it.
+{% endautoescape %}

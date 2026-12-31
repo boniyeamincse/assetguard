@@ -18,6 +18,12 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `CSRF_TRUSTED_ORIGINS` | empty | For example `https://assetguard.example.com`. |
 | `USE_X_FORWARDED_PROTO` | `False` | Set to `True` only behind a proxy that always overwrites `X-Forwarded-Proto`. |
 | `USE_X_FORWARDED_FOR` | `False` | Set to `True` only behind a proxy that adds the visitor's address to `X-Forwarded-For`. Without it, everyone behind the proxy shares one sign-in limit. |
+| `SITE_URL` | empty | The address people open, such as `https://assetguard.example.com`. Links in emails start with it. |
+| `EMAIL_HOST`, `EMAIL_PORT` | empty, `587` | Your mail server. Email is off until this and `SITE_URL` are set. |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | Sign-in for the mail server. |
+| `EMAIL_USE_SSL` | `False` | `True` for port 465. Otherwise the connection uses STARTTLS; set `EMAIL_USE_TLS=False` only for a server on the same machine. |
+| `DEFAULT_FROM_EMAIL` | the mail user | The sender of the emails. |
+| `EMAIL_BACKEND` | SMTP | `django.core.mail.backends.console.EmailBackend` writes emails to the terminal, to try the feature without a server. |
 
 `manage.py` defaults to `config.settings.development`; WSGI/ASGI servers and the Docker image default to `config.settings.production`.
 

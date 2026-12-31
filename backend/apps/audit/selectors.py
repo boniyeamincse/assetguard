@@ -15,3 +15,8 @@ def search_log(search='', action='', start=None, end=None):
     if end:
         entries = entries.filter(created_at__date__lte=end)
     return entries
+
+
+def count_recent(action, since, **filters):
+    """How often an action happened after a time, for limits. Filters are fields of AuditLog."""
+    return AuditLog.objects.filter(action=action, created_at__gte=since, **filters).count()

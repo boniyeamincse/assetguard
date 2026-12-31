@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} - {{ product_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <header class="intro">
+        <img src="{% static 'images/logo.svg' %}" alt="">
+        <h1>{{ product_name }}</h1>
+        <p>Know your assets. Fix what matters.</p>
+        <ul>
+            <li>One list of your assets and their owners</li>
+            <li>Vulnerabilities by severity and due date</li>
+            <li>Every fix assigned, tracked and retested</li>
+        </ul>
+    </header>
+
+    <main class="sign-in">
+        {% block form %}{% endblock %}
+    </main>
+</body>
+</html>

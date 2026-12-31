@@ -44,6 +44,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- Invite users by email, and "Forgot your password?" on the sign-in page. Both need a mail server; see the deployment guide.
 - An end date for accounts. After that day the user can no longer sign in.
 - A list of accounts that nobody has used for 90 days.
 - Choose the teams of a new user, and the role in them, while creating the user.

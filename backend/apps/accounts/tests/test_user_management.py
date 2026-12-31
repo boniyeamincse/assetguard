@@ -47,7 +47,16 @@ class UserListTests(UserManagementTestCase):
 
     def test_counts_match_the_filters(self):
         counts = self.client.get(LIST).context['counts']
-        expected = {'total': 4, 'active': 3, 'inactive': 1, 'expired': 0, 'temporary': 0, 'never': 2, 'unused': 0}
+        expected = {
+            'total': 4,
+            'active': 3,
+            'inactive': 1,
+            'expired': 0,
+            'temporary': 0,
+            'invited': 0,
+            'never': 2,
+            'unused': 0,
+        }
         self.assertEqual(counts, expected)
 
     def test_more_users_do_not_need_more_queries(self):

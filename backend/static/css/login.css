@@ -91,6 +91,13 @@ input:focus-visible, button:focus-visible { outline: 3px solid rgba(37, 99, 235,
 
 .submit:hover { background: var(--blue-dark); }
 
+.notice { padding: 12px 14px; font-size: 14px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; }
+.other { margin: 20px 0 0; text-align: center; }
+.other a { color: var(--blue-dark); }
+.text { width: 100%; max-width: 380px; }
+.text .other { text-align: left; }
+.rules { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+
 .error { padding: 12px 14px; font-size: 14px; color: var(--danger); background: #fef2f2; border: 1px solid #f3c1c1; border-radius: 10px; }
 
 @media (max-width: 860px) {

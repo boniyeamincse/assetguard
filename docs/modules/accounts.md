@@ -81,6 +81,7 @@ ACC-8 closes the usual ways to gain access. Someone who is not a Super Admin can
 | Page | Address | Permission |
 |---|---|---|
 | Sign in, sign out | `/accounts/login/` | None |
+| Forgot password, choose a password with an emailed link | `/accounts/forgot-password/` | None; only when email is set up |
 | My profile, change password | `/accounts/profile/` | Signed in |
 | Users: list, details with access and teams, add, edit, delete, and the actions below | `/accounts/users/` | `users.manage` |
 | Download the users as CSV | `/accounts/users/export/` | `users.manage` |
@@ -97,6 +98,8 @@ All of these except the profile are in the **User Management** menu. Each person
 | Find accounts nobody has used for 90 days | Menu > Unused Accounts. Deactivate those that are no longer needed |
 | Let access end on a date, for example for an intern | "Access ends on" when adding or editing the user. They can sign in on that day, and are signed out after it |
 | Add a user, and put them into teams at once | Menu > Add User |
+| Invite a user by email | Tick "Email an invitation" while adding them. They choose their own password with a link. Needs [email](../deployment/deployment_and_troubleshooting.md#configuration) |
+| Send a new link | The user's page > Email a Password Link |
 | Edit details or the role, see access and teams | The buttons in each row, or the user's page |
 | Reset a password | The user's page. A temporary password is shown once |
 | End all sessions, for example after a lost laptop | The user's page > Sign Out Everywhere. The password stays the same; reset it if others may know it |
@@ -123,6 +126,8 @@ Deactivate people who leave. Delete only accounts made by mistake.
 - An email belongs to one user only
 - A password set by an administrator is temporary: the user must change it after signing in
 - Changing your own email needs your current password
+- An emailed link works once and for 24 hours. It stops working when the password or email changes, or the account ends
+- "Forgot your password?" gives the same answer for every address, so that nobody learns who has an account. At most 3 emails for an account in 15 minutes
 - A Super Admin account cannot have an end date, so that the last administrator does not disappear
 - After 5 failed sign-ins to one account from one address, wait 15 minutes. One account or one address alone is limited after 50
 

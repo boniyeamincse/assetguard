@@ -1,13 +1,15 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.forms import UserCreationForm as DjangoUserCreationForm
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.accounts.selectors.roles import account_roles, grantable
-from apps.accounts.services.sign_in import is_limited
+from apps.accounts.services.sign_in import clear_all_failures, is_limited
+from apps.accounts.services.users import end_sessions
 from apps.audit.services import record
 from core.permissions import may_grant
 from core.permissions.catalog import AREAS, PERMISSIONS
@@ -60,6 +62,12 @@ def _end_date_input():
 
 
 class UserCreationForm(EndDateMixin, RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm):
+    invite = forms.BooleanField(
+        required=False,
+        initial=True,
+        label='Email an invitation, so that the person chooses the password',
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
     first_name = forms.CharField(
         required=True, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First Name'})
@@ -99,6 +107,20 @@ class UserCreationForm(EndDateMixin, RoleChoiceMixin, UniqueEmailMixin, DjangoUs
         self.fields['username'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Username'})
         self.fields['password1'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password'})
         self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirm Password'})
+        if settings.EMAIL_ENABLED:
+            self.fields['password1'].required = self.fields['password2'].required = False  # see clean()
+        else:
+            del self.fields['invite']
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('invite'):
+            cleaned_data['password1'] = cleaned_data['password2'] = None
+            return cleaned_data
+        for name in ('password1', 'password2'):
+            if not cleaned_data.get(name) and name not in self.errors:
+                self.add_error(name, 'Enter a password, or choose to email an invitation.')
+        return cleaned_data
 
 
 class UserUpdateForm(EndDateMixin, RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
@@ -223,6 +245,23 @@ class ChangePasswordForm(PasswordChangeForm):
         with transaction.atomic():
             record(self.user, 'user.password_changed', self.user, label=self.user.username)
             return super().save(commit)
+
+
+class ForgotPasswordForm(forms.Form):
+    email = forms.EmailField()
+
+
+class ChoosePasswordForm(SetPasswordForm):
+    """Choose a password with an emailed link."""
+
+    def save(self, commit=True):
+        self.user.must_change_password = False
+        with transaction.atomic():
+            user = super().save(commit)
+            end_sessions(user)
+            clear_all_failures(user.username)
+            record(user, 'user.password_changed', user, label=user.username)
+        return user
 
 
 class RoleForm(forms.ModelForm):

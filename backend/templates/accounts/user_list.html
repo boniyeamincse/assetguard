@@ -116,7 +116,7 @@
                             <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> Expired</span>
                             {% elif person.is_active %}
                             <span class="badge bg-success"><i class="fas fa-check"></i> Active</span>
-                            {% if person.must_change_password %}<div class="small text-muted">Temporary password</div>{% endif %}
+                            {% if person.is_invited %}<div class="small text-muted">Invited, no password yet</div>{% elif person.must_change_password %}<div class="small text-muted">Temporary password</div>{% endif %}
                             {% else %}
                             <span class="badge bg-secondary"><i class="fas fa-ban"></i> Inactive</span>
                             {% endif %}

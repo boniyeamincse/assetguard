@@ -128,7 +128,10 @@
                         </div>
                     </div>
                     {% else %}
-                    <div class="row">
+                    {% if form.invite %}
+                    <div class="form-check mb-3">{{ form.invite }} <label for="{{ form.invite.id_for_label }}" class="form-check-label">{{ form.invite.label }}</label></div>
+                    {% endif %}
+                    <div class="row" id="passwords">
                         <div class="col-md-6 mb-3">
                             <label for="{{ form.password1.id_for_label }}" class="form-label">{{ form.password1.label }}</label>
                             {{ form.password1 }}
@@ -180,4 +183,14 @@
         </div>
     </div>
 </div>
+{% if form.invite %}
+<script>
+    (function () {
+        const invite = document.getElementById('{{ form.invite.id_for_label }}');
+        const update = () => { document.getElementById('passwords').hidden = invite.checked; };
+        invite.addEventListener('change', update);
+        window.addEventListener('pageshow', update);
+    })();
+</script>
+{% endif %}
 {% endblock %}

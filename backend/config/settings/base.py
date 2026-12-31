@@ -157,6 +157,21 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 # Bootstrap calls its error style "danger"
 MESSAGE_TAGS = {message_levels.ERROR: 'danger'}
 
+# Email, for invitations and forgotten passwords. Off until a server and SITE_URL are set.
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_SSL = config('EMAIL_USE_SSL', default=False, cast=bool)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=not EMAIL_USE_SSL, cast=bool)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'assetguard@localhost')
+# Links in emails start with this. The address of the request is not used, because a visitor can forge it.
+SITE_URL = config('SITE_URL', default='').rstrip('/')
+EMAIL_ENABLED = bool(SITE_URL and (EMAIL_HOST or 'smtp' not in EMAIL_BACKEND))
+PASSWORD_RESET_TIMEOUT = 86400  # 24 hours
+
 # Session settings
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False

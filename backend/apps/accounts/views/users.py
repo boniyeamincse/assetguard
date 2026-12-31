@@ -15,6 +15,7 @@ from apps.accounts.extensions import new_user_sections
 from apps.accounts.forms import BulkUserForm, UserCreationForm, UserUpdateForm
 from apps.accounts.selectors.roles import account_roles
 from apps.accounts.selectors.users import STATES, count_users, departments, search_users
+from apps.accounts.services.password_links import send_password_link
 from apps.accounts.services.users import (
     change_many,
     create_user,
@@ -98,6 +99,15 @@ class UserDetailView(UserPermissionMixin, DetailView):
         )
 
 
+def _send_link(request, user):
+    try:
+        send_password_link(actor=request.user, user_id=user.pk)
+    except ValidationError as error:
+        messages.error(request, error.message)
+    else:
+        messages.success(request, f'A link to choose a password was sent to {user.email}. It works for 24 hours.')
+
+
 class UserCreateView(RoleChoiceViewMixin, UserPermissionMixin, CreateView):
     model = User
     form_class = UserCreationForm
@@ -118,18 +128,23 @@ class UserCreateView(RoleChoiceViewMixin, UserPermissionMixin, CreateView):
         valid = [part.is_valid() for part in (form, *sections)]  # all of them, to show every error at once
         if not all(valid):
             return self.render_to_response(self.get_context_data(form=form, sections=sections))
-        return self.save(form, sections)
+        user = self.save(form, sections)
+        messages.success(request, f'User {user.get_full_name()} created successfully!')
+        if form.cleaned_data.get('invite'):
+            _send_link(request, user)
+        return redirect('accounts:user_detail', pk=user.pk)
 
     @transaction.atomic
     def save(self, form, sections):
         details = {
-            name: form.cleaned_data[name] for name in form.cleaned_data if name not in ('password1', 'password2')
+            name: form.cleaned_data[name]
+            for name in form.cleaned_data
+            if name not in ('invite', 'password1', 'password2')
         }
         user = create_user(actor=self.request.user, password=form.cleaned_data['password1'], **details)
         for section in sections:
             section.save(self.request.user, user)
-        messages.success(self.request, f'User {user.get_full_name()} created successfully!')
-        return redirect('accounts:user_detail', pk=user.pk)
+        return user
 
 
 class UserUpdateView(RoleChoiceViewMixin, ManagedUserMixin, UpdateView):
@@ -170,6 +185,12 @@ class UserActionView(UserPermissionMixin, View):
 
     def post(self, request, pk):
         return self.run(request, get_object_or_404(User, pk=pk))
+
+
+class UserSendLinkView(UserActionView):
+    def run(self, request, user):
+        _send_link(request, user)
+        return redirect('accounts:user_detail', pk=user.pk)
 
 
 class UserSignOutView(UserActionView):
