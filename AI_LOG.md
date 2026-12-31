@@ -12,6 +12,16 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.6 | Claude Opus 5.6 | finished
+
+- Done: `Address`, `Service`, `record_observation()`, `merge_assets()`, `retire_asset()`; the migration copies typed addresses.
+- Differs from the plan: no `Asset.identifier`. `Address.identifies` replaces it, so a scan after a merge finds the kept asset.
+- Good to know: use one transaction for each host in `record_observation()`. Holding several assets can make two scans wait for each other.
+- Good to know: `apps.assets` triggers `apps.vulnerabilities` through the signal `assets_merged`.
+- Good to know: the general part of `apps/targets/addresses.py` moved to `core/utilities/addresses.py`.
+- Not done: no page for merging (2.10). Nothing marks a service closed yet; the save stage of 2.7 must do it for ports it checked.
+- Next: step 2.7. It downloads Naabu; ask the owner first.
+
 ## 2027-01-01 | step 2.5 | Claude Opus 5.6 | finished
 
 - Done: `ToolRun`, the adapter interface, pinned versions and `make tools`. Checksums match the releases.
@@ -89,10 +99,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: list tests raise page size to 100 so the second measurement renders all rows. Apply core.0001 before creating records on an existing installation.
 - Not tested: production data, browser rendering or opening CSV files in spreadsheet software.
 - Next: step 1.9, working settings and SLA days.
-
-## 2026-12-31 | step 1.7 | Codex | finished
-
-- Done: verified all eight file formats, size boundaries and download roles. Migrated a sample file from 0005 to 0006 on isolated PostgreSQL. Chromium confirmed that the original link through the app still works and that removed evidence returns 404.
-- Good to know: use the download view. Evidence storage deliberately has no public URL. Existing uploads keep their paths. File validation checks format only. Step 1.9 can replace the constant in evidence_files.py with a typed setting.
-- Not tested: production data, reverse proxy configuration or other browsers.
-- Next: step 1.8, known defects and query limits.

@@ -32,8 +32,11 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 ## Rules
 
 - [Asset risk](../product/rules.md#4-asset-risk): how the score is calculated
-- An asset with history is retired, not deleted
-- The same address never creates two assets
+- An asset that has vulnerabilities cannot be deleted, only retired
+- A retired asset stays retired when a scan sees it again
+- A website and the IP address it runs on are separate assets, because many sites can share one address
+- Merging moves addresses, services and vulnerabilities to one asset; the other is retired and names it
+- Scans that find the same address update one asset
 
 ## Works with
 
@@ -43,4 +46,4 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 
 ## Progress
 
-The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses and services come in step 2.6 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).
+The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses, services, retiring and merging are built. Scans start filling them in step 2.7. Merging has no page yet; it comes in step 2.10 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).

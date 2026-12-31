@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 
-from apps.targets.addresses import Kind, network, normalise
+from core.utilities.addresses import Kind, network, normalise
 
 from .denied import DENIED, with_embedded
 from .paths import is_inside

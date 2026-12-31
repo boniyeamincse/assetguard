@@ -4,6 +4,8 @@ ACTIONS = {
     'asset.created': 'Asset created',
     'asset.updated': 'Asset changed',
     'asset.deleted': 'Asset deleted',
+    'asset.retired': 'Asset retired',
+    'asset.merged': 'Asset merged into another',
     'target.created': 'Scan target added',
     'target.updated': 'Scan target changed',
     'target.approval_requested': 'Approval of a scan target requested again',

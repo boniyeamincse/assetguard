@@ -2,10 +2,11 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from apps.audit.services import differences, record
-from apps.targets.addresses import Kind, network, normalise, normalise_target
+from apps.targets.addresses import normalise_target
 from apps.targets.models import Exclusion, Target
 from apps.targets.signals import approval_ended
 from core.permissions import require
+from core.utilities.addresses import Kind, network, normalise
 
 # Changing one of these returns the target to "pending". Only adding an exclusion never needs approval.
 SCOPE = {'kind', 'value', 'include_subdomains', 'include_resolved_ips', 'allow_injection_tests', 'permission_note'}

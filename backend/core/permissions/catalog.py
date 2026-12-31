@@ -44,7 +44,7 @@ PERMISSIONS = {
         Permission('assets.view', 'View assets'),
         _installation('assets.add', 'Add assets'),
         Permission('assets.edit', 'Edit assets'),
-        Permission('assets.retire', 'Delete assets', in_teams=False),
+        Permission('assets.retire', 'Retire, merge and delete assets', in_teams=False),
         _installation('targets.view', 'View scan targets'),
         _installation('targets.add', 'Add and change scan targets'),
         _installation('targets.approve', 'Approve, reject and withdraw scan targets'),

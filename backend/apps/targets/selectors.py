@@ -2,7 +2,8 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 
-from .addresses import Kind, network
+from core.utilities.addresses import Kind, network
+
 from .models import Exclusion, Target
 
 STATUS_FILTERS = [*Target.Approval.choices, ('expired', 'Approval expired')]

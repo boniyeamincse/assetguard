@@ -27,6 +27,10 @@ class AssetQuerySet(ScopedQuerySet):
 
 
 class Asset(models.Model):
+    class Origin(models.TextChoices):
+        MANUAL = 'manual', 'Added by a person'
+        DISCOVERED = 'discovered', 'Found by a scan'
+
     ASSET_TYPE_CHOICES = [
         ('web_app', 'Web Application'),
         ('mobile_app', 'Mobile Application'),
@@ -75,6 +79,11 @@ class Asset(models.Model):
     database_name = models.CharField(max_length=100, blank=True)
     criticality = models.CharField(max_length=20, choices=CRITICALITY_CHOICES, default='medium')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    origin = models.CharField(max_length=10, choices=Origin, default=Origin.MANUAL, editable=False)
+    # When a scan saw it. Empty until then.
+    first_seen = models.DateTimeField(null=True, editable=False)
+    last_seen = models.DateTimeField(null=True, editable=False)
+    merged_into = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, editable=False, related_name='merged')
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='created_assets')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

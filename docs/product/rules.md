@@ -25,7 +25,7 @@ Code uses these names. The ones checked today are in `backend/core/permissions/c
 | Area | Codes | In team roles |
 |---|---|---|
 | Assets | `assets.view`, `assets.edit` | Yes |
-| Assets | `assets.add`, `assets.retire` (deletes, until retiring is built) | No |
+| Assets | `assets.add`, `assets.retire` (retire, merge, and delete an asset that has no vulnerabilities) | No |
 | Targets | `targets.view`, `targets.add` (also changes), `targets.approve` | No |
 | Scans | `scans.view`, `scans.run` (also cancels) | No |
 | Vulnerabilities | `vulnerabilities.view`, `.view_evidence`, `.manage_evidence`, `.report`, `.triage`, `.change_severity`, `.assign`, `.work`, `.retest`, `.reopen`, `.comment` | Yes |

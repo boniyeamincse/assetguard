@@ -11,7 +11,7 @@ erDiagram
     TARGET ||--o{ SCHEDULE : has
     TARGET }o--o{ ASSET : contains
     ASSET ||--o{ ASSET_ADDRESS : has
-    ASSET ||--o{ SERVICE : exposes
+    ASSET_ADDRESS ||--o{ SERVICE : exposes
     ASSET ||--o{ VULNERABILITY : has
     SERVICE |o--o{ VULNERABILITY : on
     SCAN_PROFILE ||--o{ SCAN : configures
@@ -47,10 +47,10 @@ erDiagram
 `target`, `kind` (`ip`, `cidr`, `domain` or `path`), `value` and `reason`. Unique on `target`, `value`. Exclusions always win over the scope.
 
 ### `assets_address`
-`asset`, `kind` (`ip` or `hostname`), `value`, `is_current`, `first_seen`, `last_seen`.
+(built) `asset`, `kind` (`ip` or `hostname`), `value`, `identifies`, `is_current`, `first_seen`, `last_seen`. Unique on `asset`, `value`. A scan that finds an address with `identifies` updates its asset; only one asset can have that for a value, and a merged asset has several. The times are empty for an address a person entered that no scan has seen.
 
 ### `assets_service`
-`asset`, `address`, `port`, `protocol`, `name`, `product`, `version`, `is_open`, `first_seen`, `last_seen`. Unique on `asset`, `address`, `port`, `protocol`.
+(built) `address`, `port`, `protocol`, `name`, `product`, `version`, `is_open`, `first_seen`, `last_seen`. Unique on `address`, `port`, `protocol`. The asset is the one that has the address.
 
 ### `scans_profile` (built)
 `name`, `kind` (`discovery`, `quick`, `full` or `web`; decides the stages), `settings` (only known names and values), `is_builtin`.
@@ -132,10 +132,10 @@ Add `requires_review`, on by default, in phase 4.
 ### `assets_asset`
 | Change | Reason |
 |---|---|
-| Add `identifier`, unique when set | The IP or hostname that identifies a discovered asset |
-| Add `origin` (`manual` or `discovered`), `first_seen`, `last_seen` | Inventory history |
+| `origin` (`manual` or `discovered`), `first_seen`, `last_seen` added in 2.6 | Inventory history |
+| `merged_into` added in 2.6, empty unless merged | Shows where the records of a merged asset went |
 
-`server_ip` and `domain` are copied into `assets_address`, then removed in a later release.
+Step 2.6 copied `server_ip` and `domain` into `assets_address`. The asset form still uses the two columns; they are removed in a later release.
 
 ### `vulnerabilities_vulnerability`
 | Change | Reason |
@@ -150,7 +150,7 @@ Add `requires_review`, on by default, in phase 4.
 | Add `first_seen`, `last_seen`, `last_checked` | History |
 | Move `assigned_to` and `assigned_team` to a task | One place for assignment. The migration creates a task for each open, assigned vulnerability; the old columns are removed in a later release |
 | Lengthen `affected_url` to 2,000 characters | Real URLs exceed the current 200 |
-| Change `asset` from cascade to protect | Deleting an asset must not erase its vulnerabilities; assets are retired instead |
+| `asset` changed from cascade to protect in 2.6 | Deleting an asset must not erase its vulnerabilities; assets are retired instead |
 
 ### `vulnerabilities_vulnerabilitystatushistory`
 Step 1.9 adds nullable `previous_due_date` on reopening. The latest reopening time starts the current SLA period. Before the first reopening the period starts at vulnerability creation.
@@ -169,7 +169,7 @@ Add `scan` and the result `inconclusive`.
 
 - Saving uses database constraints with insert-or-update, not a check followed by an insert, so parallel scans cannot create duplicates.
 - Asset and vulnerability codes use one locked row in `core_yearlycounter` per prefix and UTC year. On first use, the counter starts from the highest existing numeric suffix for that prefix and year. Numbers use at least four digits, for example `AST-2026-0001`.
-- Index vulnerabilities on status with severity, asset with status, and last seen; index findings on scan; index services on asset.
+- Index vulnerabilities on status with severity, asset with status, and last seen; index findings on scan; index services on address.
 
 ## Retention
 

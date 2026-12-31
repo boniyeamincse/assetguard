@@ -1,6 +1,6 @@
 """Whether two targets may contain the same host (SCN-3)."""
 
-from apps.targets.addresses import Kind, network
+from core.utilities.addresses import Kind, network
 
 
 def _is_inside(name, target):

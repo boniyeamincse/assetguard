@@ -26,7 +26,7 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 | View assets | All | All | Team's | Team's, and with work assigned | Own | All |
 | Add assets | Yes | Yes | No | No | No | No |
 | Edit assets | All | All | No | No | No | No |
-| Delete assets (later: retire) | Yes | No | No | No | No | No |
+| Retire, merge and delete assets | Yes | No | No | No | No | No |
 | View, add and change scan targets | Yes | Yes | No | No | No | No |
 | Approve, reject or withdraw a scan target | Yes | No | No | No | No | No |
 | View, start and cancel scans | Yes | Yes | No | No | No | No |

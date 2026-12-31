@@ -5,8 +5,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from core.permissions import ScopedQuerySet
-
-from .addresses import Kind
+from core.utilities.addresses import Kind
 
 MAX_SPEED = 100
 

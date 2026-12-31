@@ -1,5 +1,12 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.7 | Codex | finished
+
+- Done: verified all eight file formats, size boundaries and download roles. Migrated a sample file from 0005 to 0006 on isolated PostgreSQL. Chromium confirmed that the original link through the app still works and that removed evidence returns 404.
+- Good to know: use the download view. Evidence storage deliberately has no public URL. Existing uploads keep their paths. File validation checks format only. Step 1.9 can replace the constant in evidence_files.py with a typed setting.
+- Not tested: production data, reverse proxy configuration or other browsers.
+- Next: step 1.8, known defects and query limits.
+
 ## 2026-12-31 | step 1.6 | Codex | finished
 
 - Done: the owner confirmed that only Super Admins may read the activity log. Existing custom grants are ignored. Tested audit rollback, proxy flags, retention, direct changes and account deletion on isolated PostgreSQL.

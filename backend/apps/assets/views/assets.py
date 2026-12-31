@@ -1,13 +1,15 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
+from django.views.generic.detail import SingleObjectMixin
 
 from apps.assets.forms import AssetForm
 from apps.assets.models import Asset
 from apps.assets.selectors.assets import visible_assets, with_vulnerabilities
 from apps.assets.selectors.risk import asset_risk
-from apps.assets.services.assets import delete_asset, save_asset
+from apps.assets.services import delete_asset, retire_asset, save_asset
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids
 
@@ -37,10 +39,13 @@ class AssetDetailView(RecordPermissionMixin, DetailView):
     def get_queryset(self):
         team = self.request.GET.get('team', '')
         self.team = team if team.isascii() and team.isdecimal() and len(team) <= 18 else None
-        return with_vulnerabilities(super().get_queryset(), self.request.user, self.team)
+        assets = super().get_queryset().prefetch_related('addresses__services')
+        return with_vulnerabilities(assets, self.request.user, self.team)
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), **asset_risk(self.object, self.team)}
+        merged_into = Asset.objects.allowed(self.request.user, 'assets.view').filter(pk=self.object.merged_into_id)
+        context = {'merged_into': merged_into.first()}
+        return {**super().get_context_data(**kwargs), **asset_risk(self.object, self.team), **context}
 
 
 class AssetFormMixin:
@@ -73,7 +78,27 @@ class AssetDeleteView(RecordPermissionMixin, DeleteView):
     template_name = 'assets/asset_confirm_delete.html'
     success_url = reverse_lazy('assets:asset_list')
 
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), 'has_history': self.object.vulnerabilities.exists()}
+
     def form_valid(self, form):
-        delete_asset(self.request.user, self.object.pk)
+        try:
+            delete_asset(self.request.user, self.object.pk)
+        except ValidationError as error:
+            messages.error(self.request, error.message)
+            return redirect('assets:asset_delete', pk=self.object.pk)
         messages.success(self.request, f'Asset {self.object.asset_code} deleted.')
         return redirect(self.success_url)
+
+
+class AssetRetireView(RecordPermissionMixin, SingleObjectMixin, View):
+    permission = 'assets.retire'
+    visible = 'assets.view'
+    model = Asset
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        asset = self.get_object()
+        retire_asset(request.user, asset.pk)
+        messages.success(request, f'Asset {asset.asset_code} retired. Its vulnerabilities are kept.')
+        return redirect('assets:asset_detail', pk=asset.pk)

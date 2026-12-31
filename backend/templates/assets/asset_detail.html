@@ -21,6 +21,9 @@
     </div>
 </div>
 
+{% if asset.merged_into_id %}
+<div class="alert alert-info">This asset was merged into {% if merged_into %}<a href="{% url 'assets:asset_detail' merged_into.pk %}">{{ merged_into.asset_code }}</a>{% else %}another asset{% endif %}, which has its vulnerabilities now.</div>
+{% endif %}
 <div class="row">
     <div class="col-md-6">
         <div class="card">
@@ -80,6 +83,8 @@
         {% include 'components/charts/bars.html' with title="Open by severity" rows=severities maximum=severity_max subtitle="Each count is multiplied by the weight beside its severity." %}
     </div>
 </div>
+
+{% include 'assets/_addresses.html' %}
 
 <div class="ag-section-gap row">
     <div class="col-md-12">

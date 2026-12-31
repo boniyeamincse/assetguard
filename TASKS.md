@@ -3,14 +3,14 @@
 Where AssetGuard development is now. This is the only record of progress.
 
 <!-- progress:start -->
-**Next: 2.6 Asset addresses and services**
+**Next: 2.7 Host and port discovery**
 
-16 of 48 steps done.
+17 of 48 steps done.
 
 | Phase | Done |
 |---|---|
 | 1. Secure foundation | 11 of 11 |
-| 2. Targets and discovery | 5 of 10 |
+| 2. Targets and discovery | 6 of 10 |
 | 3. Vulnerability scanning | 0 of 10 |
 | 4. Remediation | 0 of 7 |
 | 5. Continuous management | 0 of 5 |
@@ -55,7 +55,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 | 2.3 | Job queue | 1.1 | done |
 | 2.4 | Scan records and states | 2.1, 2.3 | done |
 | 2.5 | Tool runner | 2.2 | done |
-| 2.6 | Asset addresses and services | 1.8 | todo |
+| 2.6 | Asset addresses and services | 1.8 | done |
 | 2.7 | Host and port discovery | 2.4, 2.5, 2.6 | todo |
 | 2.8 | Web, TLS and DNS discovery | 2.7 | todo |
 | 2.9 | Cancel and recovery | 2.7 | todo |
