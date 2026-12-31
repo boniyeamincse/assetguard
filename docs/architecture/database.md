@@ -1,0 +1,157 @@
+# Database Design
+
+Status: planned. Existing tables are extended, not replaced.
+
+## Relationships
+
+```mermaid
+erDiagram
+    TARGET ||--o{ TARGET_EXCLUSION : has
+    TARGET ||--o{ SCAN : receives
+    TARGET ||--o{ SCHEDULE : has
+    TARGET }o--o{ ASSET : contains
+    ASSET ||--o{ ASSET_ADDRESS : has
+    ASSET ||--o{ SERVICE : exposes
+    ASSET ||--o{ VULNERABILITY : has
+    SERVICE |o--o{ VULNERABILITY : on
+    SCAN_PROFILE ||--o{ SCAN : configures
+    SCAN ||--|{ SCAN_STAGE : runs
+    SCAN ||--o{ FINDING : records
+    VULNERABILITY ||--o{ FINDING : "is seen as"
+    VULNERABILITY ||--o{ RETEST_RESULT : verified_by
+    PLAN |o--o{ TASK : groups
+    TASK }o--o{ VULNERABILITY : fixes
+    TEAM ||--o{ TASK : owns
+    TEAM ||--o{ TEAM_MEMBERSHIP : has
+```
+
+## New tables
+
+### `targets_target`
+| Column | Notes |
+|---|---|
+| `kind` | `ip`, `cidr` or `domain` |
+| `value` | Normalised, unique together with `kind` |
+| `include_subdomains`, `include_resolved_ips` | Domain targets only; both off by default |
+| `approval_status` | `pending`, `approved`, `rejected` or `revoked` |
+| `approved_by`, `approved_at`, `approval_expires_at` | Who permitted scanning, and until when |
+| `permission_note` | Why the organisation may scan this target |
+| `allow_injection_tests` | Off by default |
+| `max_requests_per_second`, `scan_window` | Limits |
+| `created_by`, `created_at`, `updated_at` | |
+
+### `targets_exclusion`
+`target`, `value` (IP, CIDR, hostname or URL path) and `reason`. Exclusions always win over the scope.
+
+### `assets_address`
+`asset`, `kind` (`ip` or `hostname`), `value`, `is_current`, `first_seen`, `last_seen`.
+
+### `assets_service`
+`asset`, `address`, `port`, `protocol`, `name`, `product`, `version`, `is_open`, `first_seen`, `last_seen`. Unique on `asset`, `address`, `port`, `protocol`.
+
+### `scans_profile`
+`name`, `kind`, `settings` (JSON checked against a schema), `is_builtin`.
+
+### `scans_scan`
+| Column | Notes |
+|---|---|
+| `target`, `asset`, `profile`, `schedule` | `asset` is set when only one asset is scanned |
+| `kind` | `scan` or `retest` |
+| `status` | See [scan states](platform.md#scan-states) |
+| `scope_snapshot`, `settings_snapshot` | What was approved and used at the start |
+| `tool_versions`, `rule_pack_version` | For explaining results later |
+| `requested_by`, `queued_at`, `started_at`, `finished_at` | |
+| `heartbeat_at`, `cancel_requested_at` | Recovery and cancel |
+
+### `scans_stage`
+`scan`, `name`, `status`, `progress`, `started_at`, `finished_at`, `error_summary`. Unique on `scan`, `name`.
+
+### `scans_finding`
+| Column | Notes |
+|---|---|
+| `scan`, `vulnerability` | Unique together |
+| `check_id`, `severity`, `confidence` | As reported in this scan |
+| `location`, `parameter` | |
+| `request`, `response_excerpt` | Shortened, with secrets removed |
+| `observed_at` | |
+
+### `scans_schedule`
+`target`, `profile`, `frequency`, `next_run_at`, `is_enabled`, `created_by`.
+
+### `remediation_plan`
+`title`, `goal`, `owner`, `status` (`draft`, `active`, `completed` or `cancelled`), `start_date`, `due_date`, `created_by`.
+
+### `remediation_task`
+| Column | Notes |
+|---|---|
+| `plan` | Optional |
+| `title`, `instructions`, `priority` | |
+| `team`, `assignee` | The assignee must be a member of the team |
+| `status` | `todo`, `in_progress`, `blocked`, `in_review`, `verifying`, `done` or `cancelled` |
+| `due_date`, `original_due_date` | The original is kept after an extension |
+| `blocked_reason`, `fix_note`, `change_reference` | |
+| `reviewed_by`, `reviewed_at`, `completed_at` | |
+
+### `remediation_task_vulnerability`
+`task`, `vulnerability`, `is_active`, `result`. A partial unique constraint on `vulnerability` where `is_active` is true allows only one open task for each vulnerability.
+
+### `remediation_checklist_item`, `remediation_comment`, `remediation_activity`
+Task steps, discussion, and an append-only history of every change.
+
+### `remediation_request`
+`kind` (`extension`, `risk_acceptance` or `false_positive`), `task`, `vulnerability`, `reason`, `requested_until`, `requested_by`, `status`, `decided_by`, `decided_at`, `decision_note`. A database check prevents `decided_by` from being `requested_by`.
+
+## Changes to existing tables
+
+### `teams_team`
+The plain member list becomes a `teams_membership` table with `team`, `user`, `is_leader` and `joined_at`. The migration keeps all current members. Add `requires_review`, on by default.
+
+### `assets_asset`
+| Change | Reason |
+|---|---|
+| Add `identifier`, unique when set | The IP or hostname that identifies a discovered asset |
+| Add `origin` (`manual` or `discovered`), `first_seen`, `last_seen` | Inventory history |
+
+`server_ip` and `domain` are copied into `assets_address`, then removed in a later release.
+
+### `vulnerabilities_vulnerability`
+| Change | Reason |
+|---|---|
+| Add `source` (`manual` or `scanner`), `check_id`, `confidence` | Origin and certainty |
+| Add `fingerprint`, `fingerprint_version`; fingerprint unique when set | Prevent duplicates |
+| Add `service`, optional | Where the problem is |
+| Add `cwe_id`, `cve_ids`, `cvss_vector`, `cvss_version` | Standards |
+| Add `is_known_exploited`, `epss_score` | Prioritisation |
+| Add `scanner_severity`, `severity_reason` | Keep the original severity when a user changes it |
+| Add `risk_accepted_until` | Accepted risk must be reviewed |
+| Add `first_seen`, `last_seen`, `last_checked` | History |
+| Move `assigned_to` and `assigned_team` to a task | One place for assignment. The migration creates a task for each open, assigned vulnerability; the old columns are removed in a later release |
+| Lengthen `affected_url` to 2,000 characters | Real URLs exceed the current 200 |
+| Change `asset` from cascade to protect | Deleting an asset must not erase its vulnerabilities; assets are retired instead |
+
+### `vulnerabilities_retestresult`
+Add `scan` and the result `inconclusive`.
+
+## Identity rules
+
+- An IP target creates one asset for each live address. A domain target creates one asset for each hostname.
+- IP addresses use their standard form. Hostnames are lower case, without a trailing dot, in IDNA form.
+- A hostname and an IP address stay separate assets even if one resolves to the other, because many sites can share an address. A user can merge them.
+- An address reassigned by DHCP can make two machines look like one asset. The first releases accept this limit and show address history.
+
+## Integrity
+
+- Saving uses database constraints with insert-or-update, not a check followed by an insert, so parallel scans cannot create duplicates.
+- Yearly codes such as `AST-2026-0001` currently come from reading the last code, which can clash under parallel scans. They move to a locked counter table. The code format allows more than 9,999 records a year.
+- Index vulnerabilities on status with severity, asset with status, and last seen; index findings on scan; index services on asset.
+
+## Retention
+
+| Data | Default |
+|---|---|
+| Assets, vulnerabilities, status history | Kept |
+| Findings with request and response | 180 days, then evidence is removed; the latest evidence for each open vulnerability is kept |
+| Tool logs | 30 days |
+| Audit log | At least 1 year |
+
+A Super Admin can change these periods.

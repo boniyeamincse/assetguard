@@ -1,5 +1,7 @@
 # AssetGuard Software Specification v2.0
 
+> This is the original specification for vulnerability tracking. The [scanner platform documents](../README.md) take precedence where they differ.
+
 ## Cybersecurity Asset, Bug & Vulnerability Tracking System
 
 ## 1. Project Name

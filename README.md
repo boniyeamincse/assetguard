@@ -32,6 +32,8 @@ AssetGuard is a comprehensive web-based platform designed for modern Security Op
 
 ## 📚 Official Documentation
 
+Planned next: a complete, self-hosted vulnerability management solution with a built-in scanner for IP addresses and domains, and remediation planning for teams. See the [documentation index](docs/README.md) for its requirements, design and roadmap.
+
 All detailed documentation has been organized into our `docs/` folder:
 
 - 🚀 **[Features & Modules](docs/user-guide/features.md)**: Explore the core Django apps, security integrations, and performance optimizations.
