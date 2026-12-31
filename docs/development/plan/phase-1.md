@@ -11,7 +11,9 @@ Rules: [business rules](../../product/rules.md). Defects: [known defects](../kno
 - CI checks dependency licenses against the licensing policy
 - Update `.env.example`, README and CONTRIBUTING
 
-**Done when** all current tests pass on PostgreSQL locally and in CI, and nothing refers to SQLite as the default.
+**Done when** all current tests pass on PostgreSQL locally, and nothing refers to SQLite as the default.
+
+**Remaining:** confirm that CI passes after the first push. The owner chose to push later, once the serious defects are fixed.
 
 ## 1.2 Account safety
 

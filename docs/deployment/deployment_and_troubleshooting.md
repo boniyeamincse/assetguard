@@ -17,6 +17,7 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `False` | Set to `True` when serving over HTTPS. |
 | `CSRF_TRUSTED_ORIGINS` | empty | For example `https://assetguard.example.com`. |
 | `USE_X_FORWARDED_PROTO` | `False` | Set to `True` only behind a proxy that always overwrites `X-Forwarded-Proto`. |
+| `USE_X_FORWARDED_FOR` | `False` | Set to `True` only behind a proxy that adds the visitor's address to `X-Forwarded-For`. Without it, everyone behind the proxy shares one sign-in limit. |
 
 `manage.py` defaults to `config.settings.development`; WSGI/ASGI servers and the Docker image default to `config.settings.production`.
 

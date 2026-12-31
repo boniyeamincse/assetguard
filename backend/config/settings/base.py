@@ -160,6 +160,9 @@ SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=False, cast=bool
 if config('USE_X_FORWARDED_PROTO', default=False, cast=bool):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Enable only behind a proxy that adds the visitor's address to X-Forwarded-For.
+USE_X_FORWARDED_FOR = config('USE_X_FORWARDED_FOR', default=False, cast=bool)
+
 # Logging: everything to stderr, where Docker/systemd/Gunicorn collect it.
 LOGGING = {
     'version': 1,

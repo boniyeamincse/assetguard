@@ -12,14 +12,23 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
-## 2026-12-31 | step 1.1 | Claude Opus 5.6 | unfinished
+## 2026-12-31 | step 1.2 | Claude Opus 5.6 | finished
+
+- Done: unique emails, one active switch, protected last Super Admin, sign-in limit.
+- Good to know: change users only through `accounts/services/users.py`; it holds the locks and ends sessions. The Django admin is read-only for those fields.
+- Good to know: failed `--parallel` tests also show false "connection is closed" errors. Run without it to see the real one.
+- Good to know: activate and deactivate still work on GET; step 1.5 changes that.
+- Not done or not tested: nothing is pushed, so CI has not run. The owner pushes after the serious defects are fixed, because the defect list would be public.
+- Next: step 1.3.
+
+## 2026-12-31 | step 1.1 | Claude Opus 5.6 | finished
 
 - Done: development and tests use PostgreSQL 15 and `psycopg` 3; license check added; stricter Ruff rules in a separate commit.
 - Good to know: run `make db-up` before tests. Two test runs at the same time collide on `test_assetguard`; use `manage.py test --parallel` instead.
 - Good to know: `make license-check` reads every installed package, so use an environment with only this project's requirements.
 - Good to know: the owner wants standard code and existing code extended, not rewritten.
 - Not done or not tested: the new CI workflow has not run on GitHub.
-- Next: when the owner approves a push, check that CI passes and set 1.1 to `done`. Then step 1.2.
+- Next: step 1.2.
 
 ## 2026-12-31 | before step 1.1 | Claude Opus 5.6 | finished
 

@@ -33,6 +33,8 @@ Rina joins as a developer. A Super Admin creates her account with the Software T
 - [Access rules](../product/rules.md#1-access-rules): what each role may do
 - An email belongs to one user only
 - At least one active Super Admin must always remain
+- Changing your own email needs your current password
+- After 5 failed sign-ins to one account from one address, wait 15 minutes. One account or one address alone is limited after 50
 
 ## Works with
 
@@ -42,4 +44,4 @@ Rina joins as a developer. A Super Admin creates her account with the Software T
 
 ## Progress
 
-Working today, with defects 2 and 3 in [known defects](../development/known-defects.md). Steps 1.2 and 1.4 in [phase 1](../development/plan/phase-1.md).
+Working today. Permissions for each role come in step 1.4 of [phase 1](../development/plan/phase-1.md).

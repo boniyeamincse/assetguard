@@ -1,3 +1,4 @@
+from .sign_in import SignInFailure
 from .user import User
 
-__all__ = ['User']
+__all__ = ['SignInFailure', 'User']

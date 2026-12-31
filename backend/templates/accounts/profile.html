@@ -10,17 +10,6 @@
     <a href="{% url 'dashboard:dashboard' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
 </div>
 
-{% if messages %}
-<div style="margin-bottom: 20px;">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle me-2"></i> {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -45,7 +34,8 @@
                                 </div>
                             </div>
                             <div style="flex: 1;">
-                                <input type="file" name="profile_picture" id="profile_picture" class="form-control" accept="image/*">
+                                {{ form.profile_picture }}
+                                {% for error in form.profile_picture.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                                 <small class="text-muted d-block mt-2">
                                     <i class="fas fa-info-circle me-1"></i> JPG, PNG, or GIF. Max 5MB.
                                 </small>
@@ -62,34 +52,49 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="first_name" class="form-label"><strong>First Name</strong></label>
-                            <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}" required>
+                            <label for="id_first_name" class="form-label"><strong>First Name</strong></label>
+                            {{ form.first_name }}
+                            {% for error in form.first_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="last_name" class="form-label"><strong>Last Name</strong></label>
-                            <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="email" class="form-label"><strong>Email Address</strong></label>
-                            <input type="email" name="email" id="email" class="form-control" value="{{ user.email }}" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="phone" class="form-label"><strong>Phone Number</strong></label>
-                            <input type="tel" name="phone" id="phone" class="form-control" value="{{ user.phone|default:'' }}" placeholder="+1 (555) 123-4567">
+                            <label for="id_last_name" class="form-label"><strong>Last Name</strong></label>
+                            {{ form.last_name }}
+                            {% for error in form.last_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="department" class="form-label"><strong>Department</strong></label>
-                            <input type="text" name="department" id="department" class="form-control" value="{{ user.department|default:'' }}" placeholder="e.g., Security, Engineering">
+                            <label for="id_email" class="form-label"><strong>Email Address</strong></label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="designation" class="form-label"><strong>Designation</strong></label>
-                            <input type="text" name="designation" id="designation" class="form-control" value="{{ user.designation|default:'' }}" placeholder="e.g., Security Engineer">
+                            <label for="id_phone" class="form-label"><strong>Phone Number</strong></label>
+                            {{ form.phone }}
+                            {% for error in form.phone.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_department" class="form-label"><strong>Department</strong></label>
+                            {{ form.department }}
+                            {% for error in form.department.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_designation" class="form-label"><strong>Designation</strong></label>
+                            {{ form.designation }}
+                            {% for error in form.designation.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_current_password" class="form-label"><strong>Current Password</strong></label>
+                            {{ form.current_password }}
+                            <small class="text-muted">{{ form.current_password.help_text }}</small>
+                            {% for error in form.current_password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                     </div>
 
@@ -111,7 +116,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Account Status</strong></label>
-                            <input type="text" class="form-control" value="{{ user.get_status_display }}" disabled>
+                            <input type="text" class="form-control" value="{% if user.is_active %}Active{% else %}Inactive{% endif %}" disabled>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Member Since</strong></label>
@@ -187,11 +192,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label"><strong>Account Status</strong></label>
-                    <p><span class="badge bg-success">{{ user.get_status_display }}</span></p>
-                </div>
-                <hr>
-                <div class="alert alert-info small" style="margin-bottom: 0;">
-                    <i class="fas fa-info-circle me-1"></i> All profile changes are logged for security purposes.
+                    <p><span class="badge bg-success">Active</span></p>
                 </div>
             </div>
         </div>

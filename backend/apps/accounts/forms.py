@@ -1,11 +1,29 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.forms import UserCreationForm as DjangoUserCreationForm
+
+from apps.accounts.services.sign_in import is_limited
 
 User = get_user_model()
 
 
-class UserCreationForm(DjangoUserCreationForm):
+class SignInForm(AuthenticationForm):
+    def get_invalid_login_error(self):
+        if is_limited(self.request, self.cleaned_data['username']):
+            return forms.ValidationError('Too many failed sign-ins. Try again in 15 minutes.', code='limited')
+        return super().get_invalid_login_error()
+
+
+class UniqueEmailMixin:
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if email and User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Email already in use.')
+        return email
+
+
+class UserCreationForm(UniqueEmailMixin, DjangoUserCreationForm):
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
     first_name = forms.CharField(
         required=True, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First Name'})
@@ -23,7 +41,6 @@ class UserCreationForm(DjangoUserCreationForm):
     designation = forms.CharField(
         required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Designation/Title'})
     )
-    status = forms.ChoiceField(choices=User.STATUS_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}))
 
     class Meta:
         model = User
@@ -36,7 +53,6 @@ class UserCreationForm(DjangoUserCreationForm):
             'phone',
             'department',
             'designation',
-            'status',
             'password1',
             'password2',
         )
@@ -47,14 +63,8 @@ class UserCreationForm(DjangoUserCreationForm):
         self.fields['password1'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password'})
         self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirm Password'})
 
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if User.objects.filter(email=email).exists():
-            raise forms.ValidationError('Email already in use.')
-        return email
 
-
-class UserUpdateForm(forms.ModelForm):
+class UserUpdateForm(UniqueEmailMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = (
@@ -65,7 +75,6 @@ class UserUpdateForm(forms.ModelForm):
             'phone',
             'department',
             'designation',
-            'status',
             'is_active',
         )
         widgets = {
@@ -76,12 +85,35 @@ class UserUpdateForm(forms.ModelForm):
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'department': forms.TextInput(attrs={'class': 'form-control'}),
             'designation': forms.TextInput(attrs={'class': 'form-control'}),
-            'status': forms.Select(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('Email already in use.')
-        return email
+
+class ProfileForm(UniqueEmailMixin, forms.ModelForm):
+    """What users may change about themselves."""
+
+    current_password = forms.CharField(
+        required=False,
+        strip=False,
+        help_text='Needed only to change your email.',
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
+    )
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'email', 'phone', 'department', 'designation', 'profile_picture')
+        widgets = {'profile_picture': forms.FileInput(attrs={'accept': 'image/*'})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ('first_name', 'last_name', 'email'):
+            self.fields[name].required = True
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        changes_email = 'email' in cleaned_data and 'email' in self.changed_data
+        if changes_email and not self.instance.check_password(cleaned_data.get('current_password', '')):
+            self.add_error('current_password', 'Enter your current password to change your email.')
+        return cleaned_data

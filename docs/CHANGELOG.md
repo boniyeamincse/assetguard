@@ -11,6 +11,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Requirements split into `requirements/base.txt`, `development.txt` and `production.txt`.
 - Development and tests use PostgreSQL, started with `make db-up`, instead of SQLite. To keep using data from an old `db.sqlite3`, export it with `dumpdata` first.
 - `psycopg` 3 replaces `psycopg2`.
+- Users have one switch, Active, instead of Active and Status. **Before updating:** users whose status is Inactive will no longer be able to sign in, and emails must be unique. The update stops without changing anything if two users share an email or no active Super Admin would remain.
+- In the Django admin, roles, access, passwords and deletion of users are read-only; use the Users page.
 - Django upgraded from 5.1.6 to 5.2 LTS.
 - Docker: settings passed with `docker run -e` are respected, the web process no longer runs as root, uploads are stored in the `/data` volume, and logs go to `docker logs`.
 - All Docker files moved to `infra/docker/`. Build with `docker build -f infra/docker/Dockerfile .` from the repository root.
@@ -18,9 +20,12 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- Users can no longer take the email of another user, which broke sign-in for that person.
 - Vulnerability status history records the real previous status.
 
 ### Security
+- Repeated failed sign-ins are limited. Changing your own email needs your current password.
+- Deactivating a user ends their sessions, and the last active Super Admin is protected.
 - `SECRET_KEY` has no production default; the Docker image generates one per installation.
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 

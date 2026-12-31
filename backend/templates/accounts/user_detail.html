@@ -59,14 +59,6 @@
                         <label class="form-label"><strong>Role</strong></label>
                         <p><span class="badge bg-info fs-6">{{ user_obj.get_role_display }}</span></p>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label"><strong>Account Status</strong></label>
-                        <p>
-                            <span class="badge {% if user_obj.status == 'active' %}bg-success{% else %}bg-secondary{% endif %} fs-6">
-                                {{ user_obj.get_status_display }}
-                            </span>
-                        </p>
-                    </div>
                 </div>
 
                 <div class="row">

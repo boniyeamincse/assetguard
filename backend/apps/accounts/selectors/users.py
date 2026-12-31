@@ -8,7 +8,18 @@ def active_users():
     return User.objects.filter(is_active=True).order_by('first_name', 'username')
 
 
-def search_users(search='', role='', status='', active=''):
+def active_super_admins():
+    return User.objects.filter(Q(is_superuser=True) | Q(role=User.SUPER_ADMIN), is_active=True)
+
+
+def find_user(name):
+    """The user with this email, in any case, or this username."""
+    if not name:
+        return None
+    return User.objects.filter(email__iexact=name).first() or User.objects.filter(username=name).first()
+
+
+def search_users(search='', role='', active=''):
     """Users for the admin list, newest first. Empty filters are ignored."""
     queryset = User.objects.all().order_by('-created_at')
     if search:
@@ -20,8 +31,6 @@ def search_users(search='', role='', status='', active=''):
         )
     if role:
         queryset = queryset.filter(role=role)
-    if status:
-        queryset = queryset.filter(status=status)
     if active in ('active', 'inactive'):
         queryset = queryset.filter(is_active=active == 'active')
     return queryset
