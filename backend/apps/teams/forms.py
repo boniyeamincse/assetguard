@@ -1,9 +1,11 @@
 from django import forms
 
+from apps.accounts.models import Role
 from apps.accounts.selectors.roles import grantable, team_roles
 from apps.accounts.selectors.users import active_users
-from core.permissions import access_to
+from core.permissions import access_to, may_grant
 
+from . import services
 from .models import Team
 
 
@@ -59,3 +61,44 @@ class AddMembersForm(RoleInTeamForm):
     def __init__(self, *args, team, **kwargs):
         super().__init__(*args, team=team, **kwargs)
         self.fields['users'].queryset = active_users().exclude(memberships__team=team)
+
+
+class NewUserTeamsForm(forms.Form):
+    """Put a new user into teams at once. Shown on the page for a new user."""
+
+    page_template = 'teams/_new_user_section.html'
+
+    teams = forms.ModelMultipleChoiceField(
+        queryset=None, required=False, widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'})
+    )
+    role = forms.ModelChoiceField(
+        queryset=None,
+        required=False,
+        empty_label=None,
+        initial=Role.TEAM_MEMBER,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    def __init__(self, data=None, *, actor):
+        super().__init__(data, prefix='teams')
+        self.actor = actor
+        self.fields['teams'].queryset = Team.objects.allowed(actor, 'teams.manage').active().order_by('team_name')
+        self.fields['role'].queryset = team_roles()
+
+    def is_useful(self):
+        return self.fields['teams'].queryset.exists()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get('role')
+        teams = cleaned_data.get('teams') or ()
+        if teams and not role and 'role' not in self.errors:
+            self.add_error('role', 'Choose a role for these teams.')
+        for team in teams if role else ():
+            if not may_grant(self.actor, role, team):
+                self.add_error('role', f'You may not give this role in {team.team_name}.')
+        return cleaned_data
+
+    def save(self, actor, user):
+        for team in self.cleaned_data['teams']:
+            services.add_members(actor=actor, team_id=team.pk, users=[user], role=self.cleaned_data['role'])

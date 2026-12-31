@@ -94,7 +94,7 @@ All of these except the profile are in the **User Management** menu. Each person
 |---|---|
 | Find users | The list: search, or filter by role, status and department. The boxes at the top are filters too |
 | See who never signed in, or still has a temporary password | The boxes at the top of the list |
-| Add a user | Menu > Add User |
+| Add a user, and put them into teams at once | Menu > Add User |
 | Edit details or the role, see access and teams | The buttons in each row, or the user's page |
 | Reset a password | The user's page. A temporary password is shown once |
 | End all sessions, for example after a lost laptop | The user's page > Sign Out Everywhere. The password stays the same; reset it if others may know it |
@@ -140,7 +140,7 @@ These are in `backend/core/permissions/`. Never compare role names in code: role
 
 **To add a permission:** add it to `catalog.py`, enforce it, and give it to built-in roles with a data migration. **To limit a new kind of record:** use a queryset based on `ScopedQuerySet` with the methods `own` and `of_teams`.
 
-Change users and roles only through `accounts/services/`. The services check the permission, lock the last Super Admin and end sessions. `change_many` runs one of them for several users.
+To add something to the page for a new user from another module, register a form in `accounts/extensions.py`; `teams` does this. Change users and roles only through `accounts/services/`. The services check the permission, lock the last Super Admin and end sessions. `change_many` runs one of them for several users.
 
 ## Works with
 

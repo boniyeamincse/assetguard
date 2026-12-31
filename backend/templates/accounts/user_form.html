@@ -139,6 +139,8 @@
                     </div>
                     {% endif %}
 
+                    {% for section in sections %}{% include section.page_template %}{% endfor %}
+
                     <hr class="my-4">
 
                     <div class="d-flex gap-2">
@@ -165,7 +167,7 @@
                 <p class="text-muted">{{ role.description }}</p>
                 {% endfor %}
                 <hr>
-                <p class="text-muted mb-0">A team can give more access, but only to that team's records. Add people to a team on the team page.</p>
+                <p class="text-muted mb-0">A team can give more access, but only to that team's records. {% if form.instance.pk %}Add people to a team on the team page.{% endif %}</p>
             </div>
         </div>
     </div>

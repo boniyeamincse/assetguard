@@ -3,6 +3,7 @@ import csv
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -10,6 +11,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
+from apps.accounts.extensions import new_user_sections
 from apps.accounts.forms import BulkUserForm, UserCreationForm, UserUpdateForm
 from apps.accounts.selectors.roles import account_roles
 from apps.accounts.selectors.users import count_users, departments, search_users
@@ -101,11 +103,30 @@ class UserCreateView(RoleChoiceViewMixin, UserPermissionMixin, CreateView):
     template_name = 'accounts/user_form.html'
     success_url = reverse_lazy('accounts:user_list')
 
-    def form_valid(self, form):
+    def get_context_data(self, **kwargs):
+        kwargs.setdefault('sections', self.get_sections())
+        return super().get_context_data(**kwargs)
+
+    def get_sections(self, data=None):
+        sections = [section(data, actor=self.request.user) for section in new_user_sections]
+        return [section for section in sections if section.is_useful()]
+
+    def post(self, request, *args, **kwargs):
+        self.object = None
+        form, sections = self.get_form(), self.get_sections(request.POST)
+        valid = [part.is_valid() for part in (form, *sections)]  # all of them, to show every error at once
+        if not all(valid):
+            return self.render_to_response(self.get_context_data(form=form, sections=sections))
+        return self.save(form, sections)
+
+    @transaction.atomic
+    def save(self, form, sections):
         details = {
             name: form.cleaned_data[name] for name in form.cleaned_data if name not in ('password1', 'password2')
         }
         user = create_user(actor=self.request.user, password=form.cleaned_data['password1'], **details)
+        for section in sections:
+            section.save(self.request.user, user)
         messages.success(self.request, f'User {user.get_full_name()} created successfully!')
         return redirect('accounts:user_detail', pk=user.pk)
 
