@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ target }} - {{ product_name }}{% endblock %}
+
+{% block page_title %}Target Details{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="page-title mb-1 text-break">{{ target }}</h2>
+        <span class="text-muted me-2">{{ target.get_kind_display }}</span>{% include 'targets/_status.html' %}
+    </div>
+    <div class="d-flex gap-2">
+        {% if edits %}<a href="{% url 'targets:target_edit' target.pk %}" class="btn btn-warning"><i class="fas fa-edit me-1"></i> Edit</a>{% endif %}
+        <a href="{% url 'targets:target_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card glass-card mb-4"><div class="card-body">
+            <h5 class="card-title mb-3">Scope</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Why you may scan it</dt><dd class="col-sm-7 text-break">{{ target.permission_note }}</dd>
+                {% if target.kind == 'domain' %}
+                <dt class="col-sm-5">Subdomains</dt><dd class="col-sm-7">{{ target.include_subdomains|yesno:"Included,Not included" }}</dd>
+                <dt class="col-sm-5">Addresses behind the domain</dt><dd class="col-sm-7">{{ target.include_resolved_ips|yesno:"Included,Not included" }}</dd>
+                {% endif %}
+                <dt class="col-sm-5">Injection tests</dt><dd class="col-sm-7">{{ target.allow_injection_tests|yesno:"Allowed,Not allowed" }}</dd>
+                <dt class="col-sm-5">Speed limit</dt><dd class="col-sm-7">{{ target.max_requests_per_second }} requests per second</dd>
+                <dt class="col-sm-5">Scan times</dt><dd class="col-sm-7">{% if target.scan_window_start is not None %}{{ target.scan_window_start|time:"H:i" }} to {{ target.scan_window_end|time:"H:i" }}{% else %}Any time{% endif %}</dd>
+                <dt class="col-sm-5">Added by</dt><dd class="col-sm-7 mb-0">{% include 'targets/_person.html' with person=target.created_by only %}, {{ target.created_at|date:"j M Y" }}</dd>
+            </dl>
+        </div></div>
+
+        <div class="card glass-card"><div class="card-body">
+            <h5 class="card-title">Exclusions</h5>
+            <p class="text-muted small">Never contacted, even when they are inside the scope.</p>
+            {% if exclusions %}
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>Never contact</th><th>Reason</th>{% if edits %}<th></th>{% endif %}</tr></thead>
+                <tbody>
+                    {% for exclusion in exclusions %}
+                    <tr>
+                        <td class="text-break"><strong>{{ exclusion }}</strong><br><span class="text-muted small">{{ exclusion.get_kind_display }}</span></td>
+                        <td class="text-break">{{ exclusion.reason }}</td>
+                        {% if edits %}
+                        <td class="text-end"><form method="post" action="{% url 'targets:exclusion_remove' target.pk exclusion.pk %}" data-confirm="Remove {{ exclusion }}? The target will need approval again.">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Remove {{ exclusion }}"><i class="fas fa-trash-alt"></i></button></form></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% else %}<p>Nothing is excluded.</p>{% endif %}
+            {% if edits %}
+            <form method="post" action="{% url 'targets:exclusion_add' target.pk %}">
+                {% csrf_token %}
+                {% include 'targets/_errors.html' with form=exclusion_form %}
+                <div class="row">
+                    <div class="col-md-6">{% include 'targets/_field.html' with field=exclusion_form.address %}</div>
+                    <div class="col-md-6">{% include 'targets/_field.html' with field=exclusion_form.reason %}</div>
+                </div>
+                <button class="btn btn-primary"><i class="fas fa-ban me-1"></i> Exclude</button>
+            </form>
+            {% endif %}
+        </div></div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card glass-card"><div class="card-body">
+            <h5 class="card-title mb-3">Approval</h5>
+            {% if target.approval_status == 'approved' %}
+            <p>{{ target.status_label }}. Approved by {% include 'targets/_person.html' with person=target.approved_by only %} on {{ target.approved_at|date:"j M Y, H:i" }}{% if target.approval_expires_on %}, valid until {{ target.approval_expires_on|date:"j M Y" }}{% endif %}.</p>
+            {% elif target.approval_status == 'pending' %}
+            <p>Requested by {% include 'targets/_person.html' with person=target.requested_by only %}. It cannot be scanned until a Super Admin approves it.</p>
+            {% else %}
+            <p>{{ target.status_label }}. It cannot be scanned.</p>
+            {% endif %}
+            {% if target.decision_note %}<p class="text-break"><strong>Note:</strong> {{ target.decision_note }}</p>{% endif %}
+
+            {% if target.approval_status == 'pending' and decides %}
+                {% if approves %}
+                <form method="post" action="{% url 'targets:target_approve' target.pk %}" class="border-top pt-3">
+                    {% csrf_token %}<input type="hidden" name="seen" value="{{ target.version }}">
+                    {% include 'targets/_errors.html' with form=approval_form %}
+                    {% if own %}<div class="alert alert-warning">You asked for this approval yourself. Confirm in the note that your organisation owns this target, or has written permission to scan it.</div>{% endif %}
+                    {% include 'targets/_field.html' with field=approval_form.expires_on %}
+                    {% include 'targets/_field.html' with field=approval_form.note %}
+                    <button class="btn btn-success"><i class="fas fa-check me-1"></i> Approve</button>
+                </form>
+                {% else %}<p class="text-muted">You asked for this approval, so someone else must decide.</p>{% endif %}
+                <form method="post" action="{% url 'targets:target_reject' target.pk %}" class="border-top pt-3 mt-4">
+                    {% csrf_token %}
+                    {% include 'targets/_errors.html' with form=reject_form %}
+                    {% include 'targets/_field.html' with field=reject_form.note label='Reason for rejecting' %}
+                    <button class="btn btn-outline-danger"><i class="fas fa-times me-1"></i> Reject</button>
+                </form>
+            {% elif target.approval_status == 'approved' and decides %}
+                <form method="post" action="{% url 'targets:target_revoke' target.pk %}" class="border-top pt-3">
+                    {% csrf_token %}
+                    {% include 'targets/_errors.html' with form=revoke_form %}
+                    {% include 'targets/_field.html' with field=revoke_form.note label='Reason for withdrawing' %}
+                    <button class="btn btn-outline-danger"><i class="fas fa-ban me-1"></i> Withdraw approval</button>
+                </form>
+            {% endif %}
+            {% if edits and target.approval_status != 'pending' and not target.is_approved %}
+            <form method="post" action="{% url 'targets:target_request_approval' target.pk %}" class="border-top pt-3 mt-3">{% csrf_token %}<button class="btn btn-primary">Ask for approval again</button></form>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

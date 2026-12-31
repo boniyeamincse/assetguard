@@ -24,6 +24,7 @@ AssetGuard utilizes a relational database structure designed around its core ent
 - **User**: Custom user model extending Django's AbstractUser with one role. **Role** holds the permissions, and **Membership** gives a user a role in a team.
 - **Team**: Team management with member assignments and team types.
 - **Asset**: Tracks software/IT systems, components, and their criticality.
+- **Target** and **Exclusion**: Addresses that may be scanned, their approval, and what must never be contacted.
 - **Vulnerability**: Main bug/vulnerability tracking entity mapping to Assets.
 - **VulnerabilityComment**: Discussion threads attached to vulnerabilities.
 - **VulnerabilityEvidence** keeps the display name, private storage path, detected type and byte count. The default manager excludes rows with a deletion timestamp. Deleting an uploader or remover account clears the corresponding user link.
@@ -46,6 +47,7 @@ AssetGuard utilizes a relational database structure designed around its core ent
 - `/accounts/users/`
 - `/teams/`
 - `/assets/`
+- `/targets/`
 - `/vulnerabilities/`
 - `/reports/`
 - `/audit/logs/`

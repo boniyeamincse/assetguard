@@ -9,7 +9,8 @@ A vulnerability scanner can harm systems if misused, and its database lists an o
 - Only scan systems the organisation owns or has written permission to test.
 - A Security Team member adds a target and states why scanning is permitted. A Super Admin approves it. A Super Admin's own target needs their recorded confirmation that scanning is permitted.
 - Approval is checked when a scan is queued and again when it starts. Revoking it cancels running scans.
-- Changing a target's address, adding subdomains, or allowing injection tests requires new approval.
+- Changing a target's address, reason or what it includes, allowing injection tests, or removing an exclusion requires new approval. Adding an exclusion does not.
+- An approval counts only for the target as the approver saw it. If it changed in the meantime, they must read it again.
 
 ## Permissions
 
@@ -25,6 +26,8 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 | Add assets | Yes | Yes | No | No | No | No |
 | Edit assets | All | All | No | No | No | No |
 | Delete assets (later: retire) | Yes | No | No | No | No | No |
+| View, add and change scan targets | Yes | Yes | No | No | No | No |
+| Approve, reject or withdraw a scan target | Yes | No | No | No | No | No |
 | View vulnerabilities | All | All | Team's | Assigned | On own assets | All |
 | View evidence | All | All | Team's | Assigned | On own assets | No |
 | Upload evidence, delete own uploads | All | All | Team's | Assigned | No | No |
@@ -47,8 +50,6 @@ Only Super Admins can view the audit log. This permission cannot be assigned to 
 
 | Action | Super Admin | Security | Team leader | Engineer | Owner | Management |
 |---|---|---|---|---|---|---|
-| Add a target | Yes | Yes | No | No | No | No |
-| Approve or revoke a target | Yes | No | No | No | No | No |
 | Start or cancel a scan | Yes | Yes | No | No | No | No |
 | Create plans; give tasks to a team | Yes | Yes | No | No | No | No |
 | Assign tasks to members; set earlier dates | Yes | Yes | Team's | No | No | No |

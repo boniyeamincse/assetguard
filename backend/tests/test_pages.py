@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.assets.models import Asset
+from apps.targets.models import Target
 from apps.teams.models import Team
 from apps.vulnerabilities.models import Vulnerability
 
@@ -61,6 +62,9 @@ class PageTests(TestCase):
             ('vulnerabilities:vulnerability_detail', vulnerability),
             ('vulnerabilities:vulnerability_edit', vulnerability),
         ]
+        target = Target.objects.create(kind='domain', value='example.com', permission_note='Test')
+        detail += [('targets:target_detail', target), ('targets:target_edit', target)]
+        plain += ['targets:target_list', 'targets:target_create', 'targets:target_import']
         cls.urls = [reverse(name) for name in plain] + [reverse(name, args=[obj.pk]) for name, obj in detail]
 
     def test_pages_render(self):

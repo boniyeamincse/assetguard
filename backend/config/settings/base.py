@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.teams',
     'apps.assets',
+    'apps.targets',
     'apps.vulnerabilities',
     'apps.reports',
     'apps.audit',

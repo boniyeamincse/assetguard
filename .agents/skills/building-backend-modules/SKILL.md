@@ -9,7 +9,7 @@ Views handle HTTP, services change data, selectors read it. Read `docs/modules/R
 
 ## Pattern
 
-Permissions: `core/permissions/`, explained in `docs/modules/accounts.md` under "For developers". `record()` arrives in step 1.6; check that it exists before importing it.
+Permissions: `core/permissions/`, explained in `docs/modules/accounts.md` under "For developers". `record()` is in `apps/audit/services.py`; add the action to `apps/audit/actions.py`. For a complete example, read `apps/targets`.
 
 ```python
 # apps/targets/services/approval.py

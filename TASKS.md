@@ -3,14 +3,14 @@
 Where AssetGuard development is now. This is the only record of progress.
 
 <!-- progress:start -->
-**Next: 2.1 Targets and approval**
+**Next: 2.2 Scope module**
 
-11 of 48 steps done.
+12 of 48 steps done.
 
 | Phase | Done |
 |---|---|
 | 1. Secure foundation | 11 of 11 |
-| 2. Targets and discovery | 0 of 10 |
+| 2. Targets and discovery | 1 of 10 |
 | 3. Vulnerability scanning | 0 of 10 |
 | 4. Remediation | 0 of 7 |
 | 5. Continuous management | 0 of 5 |
@@ -50,7 +50,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 
 | Step | Title | Needs | Status |
 |---|---|---|---|
-| 2.1 | Targets and approval | 1.6, 1.10 | todo |
+| 2.1 | Targets and approval | 1.6, 1.10 | done |
 | 2.2 | Scope module | 2.1 | todo |
 | 2.3 | Job queue | 1.1 | todo |
 | 2.4 | Scan records and states | 2.1, 2.3 | todo |

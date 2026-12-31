@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Targets - {{ product_name }}{% endblock %}
+
+{% block page_title %}Import Targets{% endblock %}
+
+{% block content %}
+<div class="card glass-card"><div class="card-body">
+    {% if problems %}
+    <div class="alert alert-danger">
+        <strong>Nothing was imported.</strong> Correct {{ problems|length }} problem{{ problems|length|pluralize }} and try again:
+        <ul class="mb-0 mt-2 text-break">{% for problem in problems|slice:":50" %}<li>{{ problem }}</li>{% endfor %}</ul>
+        {% if problems|length > 50 %}<p class="mb-0 mt-2">Only the first 50 are shown.</p>{% endif %}
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'targets/_field.html' with field=form.file %}
+        <button type="submit" class="btn btn-primary"><i class="fas fa-file-import me-1"></i> Import</button>
+        <a href="{% url 'targets:target_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+    <hr class="my-4">
+    <h5>The file</h5>
+    <p>Up to {{ max_rows }} targets, with these columns. Only the first two are required. If one line is wrong, nothing is imported.</p>
+    <pre class="bg-light border rounded p-3"><code>{{ columns|join:"," }}
+10.0.0.0/24,Our office network,,,
+example.com,Our website,yes,no,20</code></pre>
+    <p class="mb-0 text-muted small">Write yes or no in the two "include" columns, and 1 to {{ max_speed }} in the last one. Every imported target needs approval.</p>
+</div></div>
+{% endblock %}

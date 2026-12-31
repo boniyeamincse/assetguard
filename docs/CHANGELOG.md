@@ -69,6 +69,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- Scan targets: the addresses, ranges and domains you may scan, with approval by a Super Admin, exclusions, speed limits, allowed times and CSV import. The Security Team role can add targets after `make migrate`. Scanning follows in a later version.
 - "Create Team" in the User Management menu.
 - Invite users by email, and "Forgot your password?" on the sign-in page. Both need a mail server; see the deployment guide.
 - An end date for accounts. After that day the user can no longer sign in.

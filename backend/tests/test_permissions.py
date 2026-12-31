@@ -13,6 +13,7 @@ from apps.accounts.models import Role
 from apps.assets.models import Asset
 from apps.assets.selectors.assets import visible_assets
 from apps.notifications.models import Notification
+from apps.targets.models import Exclusion, Target
 from apps.teams.models import Membership, Team
 from apps.vulnerabilities.models import Vulnerability, VulnerabilityEvidence
 from core.permissions import can
@@ -86,7 +87,7 @@ TEAMS = {
 }
 INSTALLATION = {
     'admin': {code for code, permission in PERMISSIONS.items() if not permission.scoped},
-    'security': {'assets.add', 'teams.create'},
+    'security': {'assets.add', 'targets.view', 'targets.add', 'teams.create'},
     'management': set(),
     'owner': {'teams.create'},
     'lead': {'teams.create'},
@@ -223,10 +224,12 @@ class UrlTests(PermissionTestCase):
             'teams': self.portal.pk,
             'assets': record.asset_id,
             'vulnerabilities': record.pk,
+            'targets': self.exclusion.target_id,
         }
         values = {
             'pk': ids.get(name.split(':')[0]),
             'asset_id': record.asset_id,
+            'exclusion_id': self.exclusion.pk,
             'user_id': self.people['rina'].pk,
             'kind': 'account',
         }
@@ -241,6 +244,8 @@ class UrlTests(PermissionTestCase):
         self.evidence = VulnerabilityEvidence.objects.create(
             vulnerability=other, file=SimpleUploadedFile('test.txt', b'test'), file_name='x', file_type='x', file_size=1
         )
+        target = Target.objects.create(kind='cidr', value='192.0.2.0/24', permission_note='Test network')
+        self.exclusion = Exclusion.objects.create(target=target, kind='ip', value='192.0.2.9', reason='Printer')
         for name, pattern in urls():
             if name in PERSONAL | PUBLIC:
                 continue

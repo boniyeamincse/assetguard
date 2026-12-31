@@ -27,21 +27,24 @@ erDiagram
 
 ## New tables
 
-### `targets_target`
+### `targets_target` (built)
 | Column | Notes |
 |---|---|
 | `kind` | `ip`, `cidr` or `domain` |
 | `value` | Normalised, unique together with `kind` |
 | `include_subdomains`, `include_resolved_ips` | Domain targets only; both off by default |
 | `approval_status` | `pending`, `approved`, `rejected` or `revoked` |
-| `approved_by`, `approved_at`, `approval_expires_at` | Who permitted scanning, and until when |
+| `requested_by` | Who added the target or last changed its scope; decides whether ACC-5a applies |
+| `approved_by`, `approved_at`, `approval_expires_on` | Who permitted scanning, and the last day it is valid |
 | `permission_note` | Why the organisation may scan this target |
+| `decision_note` | Written confirmation, or the reason for rejecting or withdrawing |
 | `allow_injection_tests` | Off by default |
-| `max_requests_per_second`, `scan_window` | Limits |
+| `max_requests_per_second` | 1 to 100, 10 by default |
+| `scan_window_start`, `scan_window_end` | Both empty for any time. The end may be on the next day |
 | `created_by`, `created_at`, `updated_at` | |
 
-### `targets_exclusion`
-`target`, `value` (IP, CIDR, hostname or URL path) and `reason`. Exclusions always win over the scope.
+### `targets_exclusion` (built)
+`target`, `kind` (`ip`, `cidr`, `domain` or `path`), `value` and `reason`. Unique on `target`, `value`. Exclusions always win over the scope.
 
 ### `assets_address`
 `asset`, `kind` (`ip` or `hostname`), `value`, `is_current`, `first_seen`, `last_seen`.

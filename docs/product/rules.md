@@ -26,6 +26,7 @@ Code uses these names. The ones checked today are in `backend/core/permissions/c
 |---|---|---|
 | Assets | `assets.view`, `assets.edit` | Yes |
 | Assets | `assets.add`, `assets.retire` (deletes, until retiring is built) | No |
+| Targets | `targets.view`, `targets.add` (also changes), `targets.approve` | No |
 | Vulnerabilities | `vulnerabilities.view`, `.view_evidence`, `.manage_evidence`, `.report`, `.triage`, `.change_severity`, `.assign`, `.work`, `.retest`, `.reopen`, `.comment` | Yes |
 | Vulnerabilities | `vulnerabilities.accept_risk` | No |
 | Reports | `reports.create` | Yes |
@@ -37,7 +38,6 @@ A role with any permission in an area can also view that area. A permission join
 
 | Area | Codes |
 |---|---|
-| Targets | `targets.add`, `targets.approve` |
 | Scans | `scans.run`, `scans.view` |
 | Remediation | `plans.manage`, `plans.view`, `tasks.assign`, `tasks.work`, `tasks.review` |
 | Requests | `requests.extension`, `requests.false_positive`, `requests.risk_acceptance`, `requests.decide`, `requests.decide_risk` |

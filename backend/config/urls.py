@@ -30,6 +30,7 @@ urlpatterns = [
     path('dashboard/', include('apps.dashboard.urls')),
     path('teams/', include('apps.teams.urls')),
     path('assets/', include('apps.assets.urls')),
+    path('targets/', include('apps.targets.urls')),
     path('vulnerabilities/', include('apps.vulnerabilities.urls')),
     path('notifications/', include('apps.notifications.urls')),
     path('settings/', include('apps.settings.urls')),

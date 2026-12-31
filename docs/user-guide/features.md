@@ -18,6 +18,14 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Filters by assigned team and asset criticality
 - Every number opens the list behind it; every chart can be shown as a table
 
+### Scan targets
+- Addresses, network ranges and domains that may be scanned, added one by one or from a CSV file
+- Approval by a Super Admin, with an optional last day, and a record of who allowed it and why
+- Exclusions: addresses, subdomains and web paths that are never contacted
+- A speed limit and allowed times for each target
+
+Scanning itself is not built yet.
+
 ### Teams
 - Team creation and management
 - Team members, each with a role in the team

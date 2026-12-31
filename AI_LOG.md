@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 2.1 | Claude Opus 5.6 | finished
+
+- Done: `apps/targets` with approval, exclusions, CSV import and pages.
+- Good to know: `targets.view` was added to the two planned permissions, because rules.md says any permission in an area includes viewing it.
+- Good to know: `apps/targets/addresses.py` has `network()` and `normalise()`; use them in step 2.2. `Target.objects.approved()` is the check for SCN-1.
+- Good to know: Python's IDNA codec is the 2003 version, so names with letters such as "ß" must be typed in `xn--` form.
+- Not done or not tested: withdrawing cannot cancel scans until step 2.4. Super Admins get no message about waiting targets.
+- Next: step 2.2, the scope module.
+
 ## 2026-12-31 | step 1.10 | Codex and Claude Opus 5.6 | finished
 
 - Done: Codex built the offline interface, overview and snapshot. Claude reviewed it, then added page titles, clearer comparison text, the notices in the Docker image, and the documents.
@@ -77,9 +86,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: asset counts need `visible_assets(user)`. They fail on an asset loaded another way, on purpose, so they cannot count hidden vulnerabilities.
 - Not done or not tested: evidence files themselves are still open by direct address in development (step 1.7). Pages were checked by screenshot at desktop width only.
 - Next: step 1.5. Its POST part is left only for notifications.
-
-## 2026-12-31 | step 1.3, team pages | Claude Opus 5.6 | finished
-
-- Done: Create Team in the menu; the team list keeps its filters between pages; team pages fit a phone.
-- Good to know: Team type has no default, so a script or test that creates a team must choose one.
-- Not done or not tested: a leader cannot be chosen while creating a team, only afterwards on the team page.

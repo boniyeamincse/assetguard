@@ -30,7 +30,7 @@ A module changes only its own tables. Other modules call its services and select
 | [settings](settings.md) | Typed organisation settings, SLA days | Yes | get, update |
 | [dashboard](dashboard.md) | Overview pages and daily snapshots | Basic | take snapshot |
 | [reports](reports.md) | PDF and CSV output | Yes | build report |
-| [targets](targets.md) | Targets, approval, exclusions | No | create, approve, revoke |
+| [targets](targets.md) | Targets, approval, exclusions | Yes | create, approve, revoke |
 | [scans](scans.md) | Profiles, scans, stages, findings, schedules | No | request, cancel, finish stage |
 | [remediation](remediation.md) | Plans, tasks, reviews, requests | No | assign, submit, review, decide |
 | `core` | Permission policy, yearly counters, shared helpers | Yes | `can()`, `allowed()` |

@@ -52,6 +52,33 @@
             </li>
             {% endif %}
 
+            <!-- Scan targets -->
+            {% can 'targets.view' as views_targets %}
+            {% if views_targets %}
+            <li class="nav-item">
+                <button class="nav-link dropdown-toggle{% if request.resolver_match.app_name == 'targets' %} open{% endif %}" data-toggle="target-menu">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 1v4M12 19v4M1 12h4M19 12h4"/>
+                    </svg>
+                    <span class="nav-text">Scan Targets</span>
+                    <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <ul id="target-menu" class="submenu{% if request.resolver_match.app_name == 'targets' %} open{% endif %}">
+                    {% with page=request.resolver_match.view_name %}
+                    <li><a href="{% url 'targets:target_list' %}" class="submenu-link {% if page == 'targets:target_detail' or page == 'targets:target_edit' or page == 'targets:target_list' and request.GET.status != 'pending' %}active{% endif %}">All Targets</a></li>
+                    {% can 'targets.add' as adds_targets %}
+                    {% if adds_targets %}
+                    <li><a href="{% url 'targets:target_create' %}" class="submenu-link {% if page == 'targets:target_create' %}active{% endif %}">Add Target</a></li>
+                    <li><a href="{% url 'targets:target_import' %}" class="submenu-link {% if page == 'targets:target_import' %}active{% endif %}">Import Targets</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'targets:target_list' %}?status=pending" class="submenu-link {% if page == 'targets:target_list' and request.GET.status == 'pending' %}active{% endif %}">Waiting for Approval</a></li>
+                    {% endwith %}
+                </ul>
+            </li>
+            {% endif %}
+
             <!-- Vulnerabilities -->
             {% can 'vulnerabilities.view' as views_vulnerabilities %}
             {% if views_vulnerabilities %}
