@@ -23,6 +23,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- The page header shows the signed-in person on the pages for editing and deleting a user, not that user.
 - Removing a team member needs a POST request, and member actions no longer fail when signed out.
 - Deleting a team shows a confirmation.
 - The dashboard no longer says that all actions are logged; the audit log is not finished yet.
@@ -40,6 +41,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- User Management menu: all users, add user, inactive users, roles and permissions, teams.
+- User list: totals, teams, more filters, CSV export, and one action for several users.
+- Sign a user out on all devices. The delete page explains what is lost and offers deactivation instead.
 - Roles can be created and edited, with permissions chosen from a list. The five existing roles are built in, and users keep theirs.
 - Team members have a role in each team, such as Team Leader or Team Member. Several people can be added at once.
 - People who may create teams, by default everyone except Management Viewers, lead the teams they create.

@@ -82,8 +82,38 @@ ACC-8 closes the usual ways to gain access. Someone who is not a Super Admin can
 |---|---|---|
 | Sign in, sign out | `/accounts/login/` | None |
 | My profile, change password | `/accounts/profile/` | Signed in |
-| Users: list, details with access and teams, add, edit, reset password, deactivate, delete | `/accounts/users/` | `users.manage` |
+| Users: list, details with access and teams, add, edit, delete, and the actions below | `/accounts/users/` | `users.manage` |
+| Download the users as CSV | `/accounts/users/export/` | `users.manage` |
 | Roles: list, add, edit, delete | `/accounts/roles/` | `roles.manage` |
+
+All of these except the profile are in the **User Management** menu. Each person sees only the links they may use.
+
+### Manage users
+
+| To do | Where |
+|---|---|
+| Find users | The list: search, or filter by role, status and department. The boxes at the top are filters too |
+| See who never signed in, or still has a temporary password | The boxes at the top of the list |
+| Add a user | Menu > Add User |
+| Edit details or the role, see access and teams | The buttons in each row, or the user's page |
+| Reset a password | The user's page. A temporary password is shown once |
+| End all sessions, for example after a lost laptop | The user's page > Sign Out Everywhere. The password stays the same; reset it if others may know it |
+| Change several users | Tick them on the list, choose activate, deactivate, sign out or change role, then Apply |
+| Download the list | Export CSV. It uses the current filters |
+
+An action for several users changes everyone it can and names the others with the reason. It never changes your own account.
+
+**Deactivate or delete?**
+
+| | Deactivate | Delete |
+|---|---|---|
+| Can sign in | No | No |
+| Can be undone | Yes, with Activate | No |
+| Name in the history | Stays | Lost |
+| Teams and notifications | Stay | Deleted |
+| Assigned work and owned assets | Stay with the person | Left with nobody |
+
+Deactivate people who leave. Delete only accounts made by mistake.
 
 ## Rules
 
@@ -110,7 +140,7 @@ These are in `backend/core/permissions/`. Never compare role names in code: role
 
 **To add a permission:** add it to `catalog.py`, enforce it, and give it to built-in roles with a data migration. **To limit a new kind of record:** use a queryset based on `ScopedQuerySet` with the methods `own` and `of_teams`.
 
-Change users and roles only through `accounts/services/`. The services check the permission, lock the last Super Admin and end sessions.
+Change users and roles only through `accounts/services/`. The services check the permission, lock the last Super Admin and end sessions. `change_many` runs one of them for several users.
 
 ## Works with
 

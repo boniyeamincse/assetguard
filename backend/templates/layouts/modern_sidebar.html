@@ -88,25 +88,31 @@
                 </ul>
             </li>
 
-            <!-- People -->
+            <!-- User management -->
             {% can 'users.manage' as manages_users %}
             {% can 'roles.manage' as manages_roles %}
             {% can 'teams.view' as views_teams %}
             {% if manages_users or manages_roles or views_teams %}
             <li class="nav-item">
-                <button class="nav-link dropdown-toggle" data-toggle="people-menu">
+                <button class="nav-link dropdown-toggle{% if request.resolver_match.app_name == 'teams' or 'accounts:user_' in request.resolver_match.view_name or 'accounts:role_' in request.resolver_match.view_name %} open{% endif %}" data-toggle="people-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 20v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 11a4 4 0 100-8 4 4 0 000 8zM22 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>
                     </svg>
-                    <span class="nav-text">People</span>
+                    <span class="nav-text">User Management</span>
                     <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
                     </svg>
                 </button>
-                <ul id="people-menu" class="submenu">
-                    {% if manages_users %}<li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if request.resolver_match.view_name == 'accounts:user_list' %}active{% endif %}">Users</a></li>{% endif %}
+                <ul id="people-menu" class="submenu{% if request.resolver_match.app_name == 'teams' or 'accounts:user_' in request.resolver_match.view_name or 'accounts:role_' in request.resolver_match.view_name %} open{% endif %}">
+                    {% with page=request.resolver_match.view_name %}
+                    {% if manages_users %}
+                    <li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if page == 'accounts:user_detail' or page == 'accounts:user_edit' or page == 'accounts:user_delete' or page == 'accounts:user_list' and request.GET.active != 'inactive' %}active{% endif %}">All Users</a></li>
+                    <li><a href="{% url 'accounts:user_create' %}" class="submenu-link {% if page == 'accounts:user_create' %}active{% endif %}">Add User</a></li>
+                    <li><a href="{% url 'accounts:user_list' %}?active=inactive" class="submenu-link {% if page == 'accounts:user_list' and request.GET.active == 'inactive' %}active{% endif %}">Inactive Users</a></li>
+                    {% endif %}
+                    {% if manages_roles %}<li><a href="{% url 'accounts:role_list' %}" class="submenu-link {% if page == 'accounts:role_list' or page == 'accounts:role_create' or page == 'accounts:role_edit' or page == 'accounts:role_delete' %}active{% endif %}">Roles &amp; Permissions</a></li>{% endif %}
                     {% if views_teams %}<li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Teams</a></li>{% endif %}
-                    {% if manages_roles %}<li><a href="{% url 'accounts:role_list' %}" class="submenu-link {% if request.resolver_match.view_name == 'accounts:role_list' %}active{% endif %}">Roles</a></li>{% endif %}
+                    {% endwith %}
                 </ul>
             </li>
             {% endif %}

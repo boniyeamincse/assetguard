@@ -107,6 +107,36 @@ class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
         }
 
 
+class BulkUserForm(forms.Form):
+    """One action for the users ticked on the list."""
+
+    ACTIONS = {
+        'activate': 'Activate',
+        'deactivate': 'Deactivate',
+        'sign_out': 'Sign out everywhere',
+        'change_role': 'Change role to',
+    }
+
+    users = forms.ModelMultipleChoiceField(
+        User.objects.all(), error_messages={'required': 'Tick at least one user first.'}
+    )
+    action = forms.ChoiceField(choices=ACTIONS.items(), error_messages={'required': 'Choose an action.'})
+    role = forms.ModelChoiceField(Role.objects.none(), required=False)
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['role'].queryset = grantable(account_roles(), actor)
+        self.fields['role'].empty_label = 'Choose a role'
+        for name in ('action', 'role'):
+            self.fields[name].widget.attrs.update({'class': 'form-select form-select-sm', 'form': 'bulk'})
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('action') == 'change_role' and not cleaned_data.get('role') and 'role' not in self.errors:
+            self.add_error('role', 'Choose the new role.')
+        return cleaned_data
+
+
 class ProfileForm(UniqueEmailMixin, forms.ModelForm):
     """What users may change about themselves."""
 

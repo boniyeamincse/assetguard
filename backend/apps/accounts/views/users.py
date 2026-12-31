@@ -1,16 +1,27 @@
+import csv
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
-from apps.accounts.forms import UserCreationForm, UserUpdateForm
+from apps.accounts.forms import BulkUserForm, UserCreationForm, UserUpdateForm
 from apps.accounts.selectors.roles import account_roles
-from apps.accounts.selectors.users import search_users
-from apps.accounts.services.users import create_user, delete_user, may_manage, reset_password, update_user
+from apps.accounts.selectors.users import count_users, departments, search_users
+from apps.accounts.services.users import (
+    change_many,
+    create_user,
+    delete_user,
+    may_manage,
+    reset_password,
+    sign_out_user,
+    update_user,
+)
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin
 
@@ -24,6 +35,8 @@ class UserPermissionMixin(PermissionMixin):
 class ManagedUserMixin(UserPermissionMixin):
     """For pages that change one user. Nobody opens them for someone with more access than they have (ACC-8)."""
 
+    context_object_name = 'user_obj'  # the default, "user", would replace the signed-in user in the page header
+
     def get_object(self, queryset=None):
         user = super().get_object(queryset)
         if not may_manage(self.request.user, user):
@@ -36,6 +49,11 @@ class RoleChoiceViewMixin:
         return {**super().get_form_kwargs(), 'actor': self.request.user}
 
 
+def filtered_users(params):
+    names = ('search', 'role', 'active', 'department')
+    return search_users(**{name: params.get(name, '') for name in names})
+
+
 class UserListView(UserPermissionMixin, ListView):
     model = User
     template_name = 'accounts/user_list.html'
@@ -43,16 +61,17 @@ class UserListView(UserPermissionMixin, ListView):
     paginate_by = DEFAULT_PAGE_SIZE
 
     def get_queryset(self):
-        params = self.request.GET
-        return search_users(
-            search=params.get('search', ''),
-            role=params.get('role', ''),
-            active=params.get('active', ''),
-        )
+        return filtered_users(self.request.GET)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        for person in context['users']:
+            person.manageable = may_manage(self.request.user, person)
         context['roles'] = account_roles()
+        context['departments'] = departments()
+        context['counts'] = count_users()
+        context['bulk_form'] = BulkUserForm(actor=self.request.user)
+        context['current_department'] = self.request.GET.get('department', '')
         context['current_search'] = self.request.GET.get('search', '')
         context['current_role'] = self.request.GET.get('role', '')
         filters = self.request.GET.copy()
@@ -130,6 +149,13 @@ class UserActionView(UserPermissionMixin, View):
         return self.run(request, get_object_or_404(User, pk=pk))
 
 
+class UserSignOutView(UserActionView):
+    def run(self, request, user):
+        sign_out_user(actor=request.user, user_id=user.pk)
+        messages.success(request, f'User {user.get_full_name()} is signed out everywhere.')
+        return redirect('accounts:user_detail', pk=user.pk)
+
+
 class UserActivateView(UserActionView):
     def run(self, request, user):
         update_user(actor=request.user, user_id=user.pk, changes={'is_active': True})
@@ -155,3 +181,70 @@ class UserResetPasswordView(UserActionView):
             return redirect('accounts:change_password')
         password = reset_password(actor=request.user, user_id=user.pk)
         return render(request, 'accounts/user_password_reset.html', {'user_obj': user, 'password': password})
+
+
+class UserBulkView(UserPermissionMixin, View):
+    """One action for the users ticked on the list. Returns to the list with the same filters."""
+
+    http_method_names = ['post']
+
+    def post(self, request):
+        form = BulkUserForm(request.POST, actor=request.user)
+        if form.is_valid():
+            self.run(form.cleaned_data)
+        else:
+            for errors in form.errors.values():
+                messages.error(request, errors[0])
+        filters = request.GET.urlencode()
+        return redirect(reverse('accounts:user_list') + (f'?{filters}' if filters else ''))
+
+    def run(self, data):
+        actor = self.request.user
+        changes = {
+            'activate': {'is_active': True},
+            'deactivate': {'is_active': False},
+            'change_role': {'role': data['role']},
+        }.get(data['action'])
+
+        def change(user_id):
+            if changes is None:
+                sign_out_user(actor=actor, user_id=user_id)
+            else:
+                update_user(actor=actor, user_id=user_id, changes=changes)
+
+        done, refused = change_many(actor=actor, users=data['users'], change=change)
+        if done:
+            messages.success(self.request, f'{BulkUserForm.ACTIONS[data["action"]].removesuffix(" to")}: {done} done.')
+        for username, reason in refused.items():
+            messages.error(self.request, f'{username} was not changed. {reason}')
+
+
+def _csv_text(value):
+    """Text that a spreadsheet does not run as a formula."""
+    text = str(value)
+    return f"'{text}" if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
+
+
+class UserExportView(UserPermissionMixin, View):
+    """The users of the list, with the same filters, as a CSV file."""
+
+    http_method_names = ['get']
+
+    def get(self, request):
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = 'attachment; filename="users.csv"'
+        writer = csv.writer(response)
+        writer.writerow(
+            ['Username', 'First name', 'Last name', 'Email', 'Role', 'Teams', 'Department', 'Designation', 'Phone']
+            + ['Active', 'Last sign-in', 'Created']
+        )
+        for user in filtered_users(request.GET):
+            teams = ', '.join(f'{item.team.team_name} ({item.role.name})' for item in user.memberships.all())
+            details = [user.username, user.first_name, user.last_name, user.email, user.role.name, teams]
+            details += [user.department, user.designation, user.phone]
+            last_login = user.last_login.isoformat(timespec='minutes') if user.last_login else 'Never'
+            writer.writerow(
+                [_csv_text(value) for value in details]
+                + ['Yes' if user.is_active else 'No', last_login, user.created_at.date().isoformat()]
+            )
+        return response

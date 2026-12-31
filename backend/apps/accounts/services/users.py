@@ -21,8 +21,10 @@ def may_manage(actor, user):
         return False
     if user.is_super_admin():
         return actor.is_super_admin()
-    memberships = user.memberships.select_related('role', 'team')
-    return may_grant(actor, user.role) and all(may_grant(actor, item.role, item.team) for item in memberships)
+    # .all() uses the memberships that search_users() has already loaded.
+    return may_grant(actor, user.role) and all(
+        may_grant(actor, item.role, item.team) for item in user.memberships.all()
+    )
 
 
 def _get_for_change(actor, user_id):
@@ -99,6 +101,33 @@ def reset_password(*, actor, user_id):
     _end_sessions(user)
     clear_all_failures(user.username)
     return password
+
+
+@transaction.atomic
+def sign_out_user(*, actor, user_id):
+    """End every session of the user. They can sign in again."""
+    _end_sessions(_get_for_change(actor, user_id))
+
+
+def change_many(*, actor, users, change):
+    """Call change(user_id) for each user. One refusal does not stop the others.
+
+    The actor's own account is left out, so that nobody shuts themselves out by ticking every user.
+    Returns the number of changed users and the reason for each refused one, by username.
+    """
+    require(actor, 'users.manage')
+    refused = {}
+    for user in users:
+        if user == actor:
+            refused[user.username] = 'Change your own account on its own page.'
+            continue
+        try:
+            change(user.pk)
+        except PermissionDenied:
+            refused[user.username] = 'This user has access that you do not have.'
+        except ValidationError as error:
+            refused[user.username] = error.message
+    return len(users) - len(refused), refused
 
 
 @transaction.atomic
