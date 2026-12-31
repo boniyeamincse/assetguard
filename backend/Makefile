@@ -25,12 +25,12 @@ test:  ## Run all tests
 	$(PYTHON) manage.py test
 
 lint:  ## Check code style
-	ruff check .
-	ruff format --check .
+	$(PYTHON) -m ruff check .
+	$(PYTHON) -m ruff format --check .
 
 format:  ## Fix code style
-	ruff check --fix .
-	ruff format .
+	$(PYTHON) -m ruff check --fix .
+	$(PYTHON) -m ruff format .
 
 docs-check:  ## Check documentation links and module pages
 	$(PYTHON) scripts/check_docs.py

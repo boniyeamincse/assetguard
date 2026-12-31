@@ -1,5 +1,4 @@
 import csv
-from datetime import datetime
 from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
@@ -95,7 +94,9 @@ def export_asset_report_pdf(request):
     asset_id = request.GET.get('asset_id')
 
     response = HttpResponse(content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="asset_report_{datetime.now().strftime("%Y%m%d")}.pdf"'
+    response['Content-Disposition'] = (
+        f'attachment; filename="asset_report_{timezone.localtime().strftime("%Y%m%d")}.pdf"'
+    )
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5 * inch, bottomMargin=0.5 * inch)
@@ -122,7 +123,7 @@ def export_asset_report_pdf(request):
 
     # Title
     elements.append(Paragraph('Asset Report', title_style))
-    elements.append(Paragraph(f'Generated on {datetime.now().strftime("%B %d, %Y")}', styles['Normal']))
+    elements.append(Paragraph(f'Generated on {timezone.localtime().strftime("%B %d, %Y")}', styles['Normal']))
     elements.append(Spacer(1, 0.3 * inch))
 
     # Assets Section
@@ -131,16 +132,16 @@ def export_asset_report_pdf(request):
     elements.append(Paragraph(f'Assets: {assets.count()}', heading_style))
 
     asset_data = [['Code', 'Name', 'Type', 'Criticality', 'Vulnerabilities']]
-    for asset in assets:
-        asset_data.append(
-            [
-                asset.asset_code,
-                asset.asset_name,
-                asset.get_asset_type_display(),
-                asset.get_criticality_display(),
-                str(asset.vulnerabilities.count()),
-            ]
-        )
+    asset_data.extend(
+        [
+            asset.asset_code,
+            asset.asset_name,
+            asset.get_asset_type_display(),
+            asset.get_criticality_display(),
+            str(asset.vulnerabilities.count()),
+        ]
+        for asset in assets
+    )
 
     asset_table = Table(asset_data, colWidths=[1.2 * inch, 2 * inch, 1.2 * inch, 1.2 * inch, 1.2 * inch])
     asset_table.setStyle(
@@ -161,25 +162,22 @@ def export_asset_report_pdf(request):
     elements.append(Spacer(1, 0.3 * inch))
 
     # Vulnerabilities Section
-    if asset_id:
-        vulns = Vulnerability.objects.filter(asset_id=asset_id)
-    else:
-        vulns = Vulnerability.objects.all()
+    vulns = Vulnerability.objects.filter(asset_id=asset_id) if asset_id else Vulnerability.objects.all()
 
     elements.append(PageBreak())
     elements.append(Paragraph(f'Vulnerabilities: {vulns.count()}', heading_style))
 
     vuln_data = [['Code', 'Title', 'Severity', 'Status', 'Assigned To']]
-    for vuln in vulns:
-        vuln_data.append(
-            [
-                vuln.vulnerability_code,
-                vuln.title[:30],
-                vuln.get_severity_display(),
-                vuln.get_status_display(),
-                vuln.assigned_to.get_full_name() if vuln.assigned_to else 'Unassigned',
-            ]
-        )
+    vuln_data.extend(
+        [
+            vuln.vulnerability_code,
+            vuln.title[:30],
+            vuln.get_severity_display(),
+            vuln.get_status_display(),
+            vuln.assigned_to.get_full_name() if vuln.assigned_to else 'Unassigned',
+        ]
+        for vuln in vulns
+    )
 
     vuln_table = Table(vuln_data, colWidths=[1 * inch, 2.5 * inch, 1 * inch, 1.2 * inch, 1.3 * inch])
     vuln_table.setStyle(
@@ -210,7 +208,7 @@ def export_asset_report_pdf(request):
 def export_vulnerability_report_pdf(request):
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = (
-        f'attachment; filename="vulnerability_report_{datetime.now().strftime("%Y%m%d")}.pdf"'
+        f'attachment; filename="vulnerability_report_{timezone.localtime().strftime("%Y%m%d")}.pdf"'
     )
 
     buffer = BytesIO()
@@ -238,24 +236,24 @@ def export_vulnerability_report_pdf(request):
 
     # Title
     elements.append(Paragraph('Vulnerability Report', title_style))
-    elements.append(Paragraph(f'Generated on {datetime.now().strftime("%B %d, %Y")}', styles['Normal']))
+    elements.append(Paragraph(f'Generated on {timezone.localtime().strftime("%B %d, %Y")}', styles['Normal']))
     elements.append(Spacer(1, 0.3 * inch))
 
     vulns = Vulnerability.objects.all()
     elements.append(Paragraph(f'Total Vulnerabilities: {vulns.count()}', heading_style))
 
     vuln_data = [['Code', 'Title', 'Asset', 'Severity', 'Status', 'Assigned']]
-    for vuln in vulns:
-        vuln_data.append(
-            [
-                vuln.vulnerability_code,
-                vuln.title[:25],
-                vuln.asset.asset_code,
-                vuln.get_severity_display(),
-                vuln.get_status_display(),
-                vuln.assigned_to.get_full_name()[:15] if vuln.assigned_to else 'No',
-            ]
-        )
+    vuln_data.extend(
+        [
+            vuln.vulnerability_code,
+            vuln.title[:25],
+            vuln.asset.asset_code,
+            vuln.get_severity_display(),
+            vuln.get_status_display(),
+            vuln.assigned_to.get_full_name()[:15] if vuln.assigned_to else 'No',
+        ]
+        for vuln in vulns
+    )
 
     vuln_table = Table(vuln_data, colWidths=[0.9 * inch, 2.2 * inch, 0.9 * inch, 0.9 * inch, 1 * inch, 1.1 * inch])
     vuln_table.setStyle(

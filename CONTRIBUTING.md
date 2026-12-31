@@ -49,7 +49,7 @@ If you'd like to submit code, please follow the steps below.
 
 - **What to work on**: Run `make next` in `backend/`, or see [TASKS.md](TASKS.md). AI agents start with [AGENTS.md](AGENTS.md).
 - **Licensing**: Submit only your own work or code with an accepted open-source license. Never copy from commercial scanners. See the [licensing policy](docs/legal/licensing-policy.md).
-- **Python**: We follow PEP 8, checked with [Ruff](https://docs.astral.sh/ruff/). CI runs these on every pull request, so run them first, from `backend/`:
+- **Python**: We follow PEP 8. [Ruff](https://docs.astral.sh/ruff/) also checks for likely bugs, security problems and overly complex code; its rules are in `backend/pyproject.toml`. CI runs these on every pull request, so run them first, from `backend/`:
   ```bash
   ruff check .
   ruff format --check .

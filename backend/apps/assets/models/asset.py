@@ -94,18 +94,14 @@ class Asset(models.Model):
         low = self.vulnerabilities.filter(severity='low', status__in=OPEN_STATUSES).count()
         informational = self.vulnerabilities.filter(severity='informational', status__in=OPEN_STATUSES).count()
 
-        score = (critical * 10) + (high * 7) + (medium * 4) + (low * 2) + (informational * 1)
-        return score
+        return (critical * 10) + (high * 7) + (medium * 4) + (low * 2) + (informational * 1)
 
     def get_risk_rating(self):
         score = self.calculate_risk_score()
-        if score == 0:
+        if score <= 10:
             return 'Low Risk'
-        elif score <= 10:
-            return 'Low Risk'
-        elif score <= 30:
+        if score <= 30:
             return 'Medium Risk'
-        elif score <= 60:
+        if score <= 60:
             return 'High Risk'
-        else:
-            return 'Critical Risk'
+        return 'Critical Risk'

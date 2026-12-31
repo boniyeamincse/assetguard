@@ -35,9 +35,8 @@ def mark_all_notifications_read(request):
     """Mark all notifications as read"""
     Notification.objects.filter(recipient=request.user, is_read=False, is_deleted=False).update(is_read=True)
 
-    if request.method == 'POST':
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return JsonResponse({'status': 'success'})
+    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'status': 'success'})
 
     return redirect('notifications:notification_list')
 

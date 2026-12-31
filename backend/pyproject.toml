@@ -5,8 +5,21 @@ line-length = 120
 extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = [
+    "E", "F", "I",  # style, mistakes, import order
+    "B", "S", "DJ", "DTZ",  # likely bugs, security, Django, time zones
+    "UP", "SIM", "C4", "PIE", "RET", "PERF",  # simple, modern code
+    "C90",  # functions that are too complex
+    "LOG", "G", "T20",  # logging instead of print
+    "RUF100",  # unused noqa comments
+]
 ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]  # passwords of test users
+"**/tests.py" = ["S105", "S106"]
+"config/settings/test.py" = ["S105"]
+"scripts/**" = ["T201"]
 
 [tool.ruff.format]
 quote-style = "single"

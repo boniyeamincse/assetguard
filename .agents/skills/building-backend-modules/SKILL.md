@@ -54,6 +54,17 @@ def target_approve(request, pk):
 - **Template:** a POST form with `{% csrf_token %}` for each action. Never use `|safe` on user or scan data.
 - **App:** `name = 'apps.<module>'`, added to `INSTALLED_APPS`, and URLs to `config/urls.py`.
 
+## Code standard
+
+`make lint` enforces style, security, Django, complexity and time-zone rules. It cannot check these:
+
+- Fix the module's entries in `docs/development/known-defects.md` before adding to it. Each fix gets a test that failed first.
+- Extend the existing code; do not write a second version beside it.
+- Names say what a thing is or does. Comment only why, never what.
+- Put a rule in one place, and choices in `TextChoices`, not repeated strings.
+- Raise a specific error. Never catch `Exception` to hide a problem.
+- Use a `# noqa` only for one named rule, with the reason beside it.
+
 ## Tests to write
 
 Success; each refused state; every role, including signed out; another team's record; GET changes nothing; the same request twice; and the query count for lists.
