@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import psutil
 from django import get_version as django_version
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -29,7 +30,7 @@ def platform_settings(request):
         return redirect('dashboard:dashboard')
 
     if request.method == 'POST':
-        app_name = request.POST.get('app_name', 'AssetGuard')
+        app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
         app_version = request.POST.get('app_version', '2.0')
         organization = request.POST.get('organization', '')
         support_email = request.POST.get('support_email', '')
@@ -57,7 +58,7 @@ def platform_settings(request):
     settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
 
     context = {
-        'platform_name': settings_dict.get('app_name', 'AssetGuard'),
+        'platform_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
         'platform_version': settings_dict.get('app_version', '2.0'),
         'organization': settings_dict.get('organization', ''),
         'support_email': settings_dict.get('support_email', ''),
@@ -76,7 +77,7 @@ def general_settings(request):
         return redirect('dashboard:dashboard')
 
     if request.method == 'POST':
-        app_name = request.POST.get('app_name', 'AssetGuard')
+        app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
         app_version = request.POST.get('app_version', '2.0')
         organization = request.POST.get('organization', '')
         support_email = request.POST.get('support_email', '')
@@ -104,7 +105,7 @@ def general_settings(request):
     settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
 
     context = {
-        'app_name': settings_dict.get('app_name', 'AssetGuard'),
+        'app_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
         'app_version': settings_dict.get('app_version', '2.0'),
         'organization': settings_dict.get('organization', ''),
         'support_email': settings_dict.get('support_email', ''),
@@ -145,7 +146,7 @@ def server_monitor(request):
         'last_hour_logins': last_hour_logins,
         'python_version': __import__('sys').version.split()[0],
         'server_uptime': timezone.now(),
-        'app_name': settings_dict.get('app_name', 'AssetGuard'),
+        'app_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
         'app_version': settings_dict.get('app_version', '2.0'),
         'organization': settings_dict.get('organization', ''),
     }

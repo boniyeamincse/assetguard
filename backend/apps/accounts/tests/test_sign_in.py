@@ -107,5 +107,10 @@ class SignInPageTests(TestCase):
                 response = self.client.get(url, follow=True)
                 self.assertEqual(response.request['PATH_INFO'], reverse('dashboard:dashboard'))
 
+    def test_name_is_shown_before_and_after_sign_in(self):
+        self.assertContains(self.client.get(reverse('accounts:login')), '<h1>Ariba AssetGuard</h1>')
+        self.client.force_login(User.objects.create_user('rina'))
+        self.assertContains(self.client.get(reverse('dashboard:dashboard')), 'Dashboard - Ariba AssetGuard')
+
     def test_page_loads_nothing_from_the_internet(self):
         self.assertNotContains(self.client.get(reverse('accounts:login')), '//')

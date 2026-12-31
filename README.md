@@ -1,4 +1,4 @@
-# AssetGuard
+# Ariba AssetGuard
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12+-green.svg)
 ![Django 5.2 LTS](https://img.shields.io/badge/Django-5.2_LTS-092E20.svg)

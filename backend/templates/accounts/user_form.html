@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} User - AssetGuard{% endblock %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} User - {{ product_name }}{% endblock %}
 
 {% block page_title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} User{% endblock %}
 

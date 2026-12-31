@@ -5,7 +5,7 @@
     <div class="sidebar-header">
         <div class="sidebar-brand">
             <img class="brand-icon" src="{% static 'images/logo.svg' %}" alt="">
-            <span class="brand-text">AssetGuard</span>
+            <span class="brand-text">{{ product_name }}</span>
         </div>
         <button id="sidebar-close" class="sidebar-close-btn" aria-label="Close sidebar">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +118,7 @@
 
     <!-- Sidebar Footer -->
     <div class="sidebar-footer">
-        <div class="footer-text">AssetGuard v2.0</div>
+        <div class="footer-text">{{ product_name }} v2.0</div>
     </div>
 </div>
 

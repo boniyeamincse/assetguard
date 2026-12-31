@@ -5,6 +5,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- The product is now shown as Ariba AssetGuard. Docker image, database and folder names stay the same.
 - Repository split into `backend/` (application and tests), `infra/` (Docker) and `docs/`. An existing `.env` belongs in `backend/`.
 - Django apps moved under `backend/apps/`, shared code under `backend/core/`. App labels and database tables are unchanged.
 - Settings split into `config.settings.development`, `production` and `test`. The `DEBUG` variable is no longer read.

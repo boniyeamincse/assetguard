@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - AssetGuard{% endblock %}
+{% block title %}Dashboard - {{ product_name }}{% endblock %}
 
 {% block page_title %}Dashboard{% endblock %}
 
@@ -213,7 +213,7 @@
                 <div class="col-sm-6">
                     <div class="p-3 bg-light rounded-3 border">
                         <div class="text-muted small text-uppercase fw-bold mb-1">Application Version</div>
-                        <div class="fw-bold text-dark fs-5">AssetGuard v2.0 <span class="badge bg-success ms-2" style="font-size: 0.6rem; vertical-align: middle;">STABLE</span></div>
+                        <div class="fw-bold text-dark fs-5">{{ product_name }} v2.0 <span class="badge bg-success ms-2" style="font-size: 0.6rem; vertical-align: middle;">STABLE</span></div>
                     </div>
                 </div>
                 <div class="col-sm-6">

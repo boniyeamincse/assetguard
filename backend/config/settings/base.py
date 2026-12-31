@@ -11,6 +11,9 @@ from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+# The name shown on every page.
+PRODUCT_NAME = 'Ariba AssetGuard'
+
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 
 # Origins (scheme included) trusted for POST requests when behind an HTTPS proxy.
@@ -62,6 +65,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.product',
                 'apps.notifications.context_processors.unread_notifications',
             ],
         },
