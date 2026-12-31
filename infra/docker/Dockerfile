@@ -21,7 +21,7 @@ WORKDIR /app
 COPY backend/requirements/ requirements/
 RUN pip install -r requirements/production.txt
 
-COPY LICENSE ./
+COPY LICENSE THIRD_PARTY_NOTICES.md ./
 COPY backend/ ./
 COPY infra/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 

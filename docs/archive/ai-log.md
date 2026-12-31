@@ -1,5 +1,13 @@
 # Archived AI log
 
+## 2026-12-31 | steps 1.3 and 1.6, owner's five additions | Claude Opus 5.6 | finished
+
+- Done: activity log for accounts and teams, teams while creating a user, end dates, unused accounts, invitations and forgotten passwords by email.
+- Good to know: step 1.6 stays `todo` in TASKS.md because 1.4 comes first. Assets, vulnerabilities, settings and retention still need `record()`.
+- Good to know: the audit table refuses UPDATE and DELETE. A retention job needs a migration that changes the trigger.
+- Good to know: `EMAIL_ENABLED` hides everything about email until a server is set. `patch` on a base test class does not reach its subclasses.
+- Not done or not tested: a real mail server; the Docker image was not rebuilt.
+
 ## 2026-12-31 | step 1.3, more user management | Claude Opus 5.6 | finished
 
 - Done: User Management menu, totals, filters, CSV export, bulk actions, sign out everywhere, clearer delete page.

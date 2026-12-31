@@ -36,24 +36,6 @@ def due_for_auto_close(now):
     return Vulnerability.objects.filter(status='waiting_for_auto_close', auto_close_at__lte=now, is_auto_closed=False)
 
 
-def dashboard_counts(user):
-    """Counts shown on the dashboard, keyed by template variable name."""
-    visible = visible_vulnerabilities(user)
-    open_items = visible.filter(status__in=OPEN_STATUSES)
-    counts = {
-        f'{severity}_open': open_items.filter(severity=severity).count()
-        for severity in ('critical', 'high', 'medium', 'low')
-    }
-    counts.update(
-        total_vulnerabilities=visible.count(),
-        overdue=overdue(user).count(),
-        retest_pending=visible.filter(status='ready_for_retest').count(),
-        closed=visible.filter(status='closed').count(),
-        risk_accepted=visible.filter(status='risk_accepted').count(),
-    )
-    return counts
-
-
 def available_actions(item, user):
     """Show only actions available from this status for this person."""
     actions = set()

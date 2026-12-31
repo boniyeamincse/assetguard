@@ -21,7 +21,7 @@
 {% include 'components/partial_counts.html' %}
 <div class="glass-card">
     <div class="card-header bg-transparent border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0 fw-bold" style="color: #0f172a;"><i class="fas fa-cubes text-primary me-2"></i> All Registered Assets</h5>
+        <h5 class="ag-ink mb-0 fw-bold"><i class="fas fa-cubes text-primary me-2"></i> All Registered Assets</h5>
         <!-- Optional search or filter bar could go here -->
     </div>
     <div class="card-body p-0">
@@ -29,18 +29,18 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light">
                     <tr>
-                        <th class="text-uppercase text-secondary px-4 py-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">Identifier</th>
-                        <th class="text-uppercase text-secondary py-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">Asset Type</th>
-                        <th class="text-uppercase text-secondary py-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">Criticality</th>
-                        <th class="text-uppercase text-secondary text-center py-3" style="font-size: 0.75rem; letter-spacing: 0.5px;" colspan="4">Vulnerability Metrics</th>
-                        <th class="text-uppercase text-secondary text-end px-4 py-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">Actions</th>
+                        <th class="ag-spaced-xs text-uppercase text-secondary px-4 py-3">Identifier</th>
+                        <th class="ag-spaced-xs text-uppercase text-secondary py-3">Asset Type</th>
+                        <th class="ag-spaced-xs text-uppercase text-secondary py-3">Criticality</th>
+                        <th class="ag-spaced-xs text-uppercase text-secondary text-center py-3" colspan="4">Vulnerability Metrics</th>
+                        <th class="ag-spaced-xs text-uppercase text-secondary text-end px-4 py-3">Actions</th>
                     </tr>
-                    <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                    <tr class="ag-table-head">
                         <th colspan="3"></th>
-                        <th class="text-center text-muted" style="font-size: 0.7rem; font-weight: 600;">TOTAL</th>
-                        <th class="text-center text-danger" style="font-size: 0.7rem; font-weight: 600;">OPEN</th>
-                        <th class="text-center text-warning" style="font-size: 0.7rem; font-weight: 600;">IN PROG</th>
-                        <th class="text-center text-success" style="font-size: 0.7rem; font-weight: 600;">CLOSED</th>
+                        <th class="ag-label-xxs text-center text-muted">TOTAL</th>
+                        <th class="ag-label-xxs text-center text-danger">OPEN</th>
+                        <th class="ag-label-xxs text-center text-warning">IN PROG</th>
+                        <th class="ag-label-xxs text-center text-success">CLOSED</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -49,11 +49,11 @@
                     <tr>
                         <td class="px-4">
                             <div class="d-flex align-items-center">
-                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 border" style="width: 40px; height: 40px;">
+                                <div class="ag-avatar-square bg-light rounded-circle d-flex align-items-center justify-content-center me-3 border">
                                     <i class="fas fa-server text-secondary"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-bold" style="color: #0f172a;">{{ asset.asset_name }}</div>
+                                    <div class="ag-ink fw-bold">{{ asset.asset_name }}</div>
                                     <div class="small text-muted font-monospace">{{ asset.asset_code }}</div>
                                 </div>
                             </div>
@@ -62,10 +62,10 @@
                         <td><span class="badge badge-{{ asset.criticality }} rounded-pill">{{ asset.get_criticality_display }}</span></td>
                         
                         <!-- Vulnerability Metrics -->
-                        <td class="text-center fw-bold" style="background-color: rgba(241, 245, 249, 0.5);">{{ asset.get_vulnerability_count }}</td>
-                        <td class="text-center text-danger fw-bold" style="background-color: rgba(254, 226, 226, 0.3);">{{ asset.get_open_vulnerability_count }}</td>
-                        <td class="text-center text-warning fw-bold" style="background-color: rgba(254, 243, 199, 0.3);">{{ asset.get_in_progress_vulnerability_count }}</td>
-                        <td class="text-center text-success fw-bold" style="background-color: rgba(220, 252, 231, 0.3);">{{ asset.get_closed_vulnerability_count }}</td>
+                        <td class="ag-muted-row text-center fw-bold">{{ asset.get_vulnerability_count }}</td>
+                        <td class="ag-red-row text-center text-danger fw-bold">{{ asset.get_open_vulnerability_count }}</td>
+                        <td class="ag-amber-row text-center text-warning fw-bold">{{ asset.get_in_progress_vulnerability_count }}</td>
+                        <td class="ag-green-row text-center text-success fw-bold">{{ asset.get_closed_vulnerability_count }}</td>
                         
                         <td class="text-end px-4">
                             <div class="btn-group shadow-sm">

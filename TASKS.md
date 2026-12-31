@@ -3,13 +3,13 @@
 Where AssetGuard development is now. This is the only record of progress.
 
 <!-- progress:start -->
-**Next: 1.10 Offline interface and first overview**
+**Next: 2.1 Targets and approval**
 
-10 of 48 steps done.
+11 of 48 steps done.
 
 | Phase | Done |
 |---|---|
-| 1. Secure foundation | 10 of 11 |
+| 1. Secure foundation | 11 of 11 |
 | 2. Targets and discovery | 0 of 10 |
 | 3. Vulnerability scanning | 0 of 10 |
 | 4. Remediation | 0 of 7 |
@@ -42,7 +42,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 | 1.7 | Evidence files | 1.4, 1.6 | done |
 | 1.8 | Known defects and query limits | 1.5 | done |
 | 1.9 | Working settings and SLA days | 1.6 | done |
-| 1.10 | Offline interface and first overview | 1.8, 1.9 | todo |
+| 1.10 | Offline interface and first overview | 1.8, 1.9 | done |
 
 ## Phase 2: Targets and discovery
 

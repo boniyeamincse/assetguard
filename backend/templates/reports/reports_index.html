@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Reports - {{ product_name }}{% endblock %}
 
@@ -10,13 +11,13 @@
 <div class="row">
     <!-- Asset Report Card -->
     <div class="col-md-6 col-lg-4 mb-3">
-        <a href="{% url 'reports:asset_report' %}" style="text-decoration: none;">
-            <div class="card glass-card report-card" style="cursor: pointer; height: 100%;">
+        <a class="ag-plain-link" href="{% url 'reports:asset_report' %}">
+            <div class="ag-clickable-card card glass-card report-card">
                 <div class="card-body text-center">
-                    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                    <div class="ag-tile-blue">
                         <i class="fas fa-server"></i>
                     </div>
-                    <h5 style="color: #0f172a; margin: 0 0 8px 0;">Asset Report</h5>
+                    <h5 class="ag-summary-title">Asset Report</h5>
                     <p class="text-muted small mb-0">View all assets and vulnerability status</p>
                 </div>
             </div>
@@ -25,13 +26,13 @@
 
     <!-- Vulnerability Report Card -->
     <div class="col-md-6 col-lg-4 mb-3">
-        <a href="{% url 'reports:vulnerability_report' %}" style="text-decoration: none;">
-            <div class="card glass-card report-card" style="cursor: pointer; height: 100%;">
+        <a class="ag-plain-link" href="{% url 'reports:vulnerability_report' %}">
+            <div class="ag-clickable-card card glass-card report-card">
                 <div class="card-body text-center">
-                    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                    <div class="ag-tile-red">
                         <i class="fas fa-bug"></i>
                     </div>
-                    <h5 style="color: #0f172a; margin: 0 0 8px 0;">Vulnerability Report</h5>
+                    <h5 class="ag-summary-title">Vulnerability Report</h5>
                     <p class="text-muted small mb-0">Detailed vulnerability analysis</p>
                 </div>
             </div>
@@ -40,13 +41,13 @@
 
     <!-- Overdue Report Card -->
     <div class="col-md-6 col-lg-4 mb-3">
-        <a href="{% url 'reports:overdue_report' %}" style="text-decoration: none;">
-            <div class="card glass-card report-card" style="cursor: pointer; height: 100%;">
+        <a class="ag-plain-link" href="{% url 'reports:overdue_report' %}">
+            <div class="ag-clickable-card card glass-card report-card">
                 <div class="card-body text-center">
-                    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: linear-gradient(135deg, #f97316 0%, #fb923c 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                    <div class="ag-tile-orange">
                         <i class="fas fa-exclamation-triangle"></i>
                     </div>
-                    <h5 style="color: #0f172a; margin: 0 0 8px 0;">Overdue Report</h5>
+                    <h5 class="ag-summary-title">Overdue Report</h5>
                     <p class="text-muted small mb-0">Overdue vulnerabilities</p>
                 </div>
             </div>
@@ -55,13 +56,13 @@
 
     <!-- Team Report Card -->
     <div class="col-md-6 col-lg-4 mb-3">
-        <a href="{% url 'reports:team_report' %}" style="text-decoration: none;">
-            <div class="card glass-card report-card" style="cursor: pointer; height: 100%;">
+        <a class="ag-plain-link" href="{% url 'reports:team_report' %}">
+            <div class="ag-clickable-card card glass-card report-card">
                 <div class="card-body text-center">
-                    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: linear-gradient(135deg, #10b981 0%, #34d399 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                    <div class="ag-tile-green">
                         <i class="fas fa-users"></i>
                     </div>
-                    <h5 style="color: #0f172a; margin: 0 0 8px 0;">Team Report</h5>
+                    <h5 class="ag-summary-title">Team Report</h5>
                     <p class="text-muted small mb-0">Team workload & assignments</p>
                 </div>
             </div>
@@ -70,13 +71,13 @@
 
     <!-- Export Reports Card -->
     <div class="col-md-6 col-lg-4 mb-3">
-        <a href="{% url 'reports:export_reports' %}" style="text-decoration: none;">
-            <div class="card glass-card report-card" style="cursor: pointer; height: 100%;">
+        <a class="ag-plain-link" href="{% url 'reports:export_reports' %}">
+            <div class="ag-clickable-card card glass-card report-card">
                 <div class="card-body text-center">
-                    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                    <div class="ag-tile-purple">
                         <i class="fas fa-download"></i>
                     </div>
-                    <h5 style="color: #0f172a; margin: 0 0 8px 0;">Export</h5>
+                    <h5 class="ag-summary-title">Export</h5>
                     <p class="text-muted small mb-0">PDF & CSV export options</p>
                 </div>
             </div>
@@ -84,14 +85,5 @@
     </div>
 </div>
 
-<style>
-    .report-card {
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .report-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
-    }
-</style>
+<link rel="stylesheet" href="{% static 'css/reports-index.css' %}">
 {% endblock %}

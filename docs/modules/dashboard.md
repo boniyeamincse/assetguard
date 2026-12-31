@@ -18,7 +18,7 @@ The Security Team opens Overview and sees 3 critical problems, 2 of them overdue
 
 ## Information it keeps
 
-- **Daily snapshot:** totals for each day, used for trends
+- **Daily snapshot:** totals for each day, for the organization and each assigned team, by severity. Saved by `take_daily_snapshot`; used for trends
 
 ## Pages
 
@@ -41,4 +41,4 @@ The Security Team opens Overview and sees 3 critical problems, 2 of them overdue
 
 ## Progress
 
-The dashboard limits counts and recent records to what the viewer can see. See defect 11 in [known defects](../development/known-defects.md). Step 1.10 in [phase 1](../development/plan/phase-1.md), then step 5.1 in [phases 5 and 6](../development/plan/phase-5-6.md). Full design: [dashboards and charts](../product/dashboard.md).
+The dashboard limits counts and recent records to what the viewer can see. Overview and the daily snapshot were built in step 1.10. Trends follow in step 5.1 in [phases 5 and 6](../development/plan/phase-5-6.md). Full design: [dashboards and charts](../product/dashboard.md).

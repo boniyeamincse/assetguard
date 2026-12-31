@@ -5,7 +5,7 @@
 {% block page_title %}My Profile{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+<div class="ag-split-header">
     <h2 class="page-title mb-0">My Profile</h2>
     <a href="{% url 'dashboard:dashboard' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
 </div>
@@ -23,17 +23,17 @@
                     <!-- Profile Picture Upload -->
                     <div class="mb-4">
                         <label class="form-label"><strong>Profile Picture</strong></label>
-                        <div style="display: flex; gap: 20px; align-items: flex-start;">
+                        <div class="ag-profile-row">
                             <div>
-                                <div style="width: 120px; height: 120px; border-radius: 12px; background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold; overflow: hidden;">
+                                <div class="ag-avatar-profile">
                                     {% if user.profile_picture %}
-                                    <img src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <img class="ag-cover-photo" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}">
                                     {% else %}
                                     {{ user.first_name|first|default:user.username|first|upper }}
                                     {% endif %}
                                 </div>
                             </div>
-                            <div style="flex: 1;">
+                            <div class="ag-grow">
                                 {{ form.profile_picture }}
                                 {% for error in form.profile_picture.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                                 <small class="text-muted d-block mt-2">
@@ -41,7 +41,7 @@
                                 </small>
                                 {% if user.profile_picture %}
                                 <small class="text-muted d-block mt-1">
-                                    <i class="fas fa-check me-1" style="color: #22c55e;"></i> Current picture uploaded
+                                    <i class="ag-success-ink fas fa-check me-1"></i> Current picture uploaded
                                 </small>
                                 {% endif %}
                             </div>
@@ -140,9 +140,9 @@
         <div class="card glass-card mb-4">
             <div class="card-body text-center">
                 <!-- Profile Picture -->
-                <div style="width: 100px; height: 100px; margin: 0 auto 16px; border-radius: 16px; background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 44px; font-weight: bold; overflow: hidden; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                <div class="ag-avatar-large">
                     {% if user.profile_picture %}
-                    <img src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img class="ag-cover-photo" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}">
                     {% else %}
                     {{ user.first_name|first|default:user.username|first|upper }}
                     {% endif %}
@@ -150,32 +150,32 @@
 
                 <!-- User Info -->
                 <div class="mb-3">
-                    <div style="font-weight: 700; font-size: 18px; color: #0f172a;">{{ user.get_full_name|default:user.username }}</div>
-                    <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">{{ user.username }}</div>
+                    <div class="ag-dark-heading">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="ag-stat-caption">{{ user.username }}</div>
                 </div>
 
                 <!-- Role Badge -->
                 <div class="mb-3">
-                    <span class="badge bg-primary" style="padding: 8px 16px; font-size: 12px;">{{ user.role.name }}</span>
+                    <span class="ag-compact-button badge bg-primary">{{ user.role.name }}</span>
                 </div>
 
                 <!-- User Details -->
-                <div style="text-align: left; background: rgba(59, 130, 246, 0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.1);">
-                    <div class="mb-2" style="display: flex; justify-content: space-between; font-size: 12px;">
+                <div class="ag-info-panel">
+                    <div class="ag-split-caption mb-2">
                         <span class="text-muted">Email:</span>
-                        <span style="font-weight: 500;">{{ user.email }}</span>
+                        <span class="ag-medium-weight">{{ user.email }}</span>
                     </div>
-                    <div class="mb-2" style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <div class="ag-split-caption mb-2">
                         <span class="text-muted">Department:</span>
-                        <span style="font-weight: 500;">{{ user.department|default:"—" }}</span>
+                        <span class="ag-medium-weight">{{ user.department|default:"—" }}</span>
                     </div>
-                    <div class="mb-2" style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <div class="ag-split-caption mb-2">
                         <span class="text-muted">Status:</span>
-                        <span><span class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}" style="font-size: 10px;">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span></span>
+                        <span><span class="ag-text-tiny badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span></span>
                     </div>
-                    <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <div class="ag-split-caption">
                         <span class="text-muted">Member Since:</span>
-                        <span style="font-weight: 500;">{{ user.date_joined|date:'M d, Y' }}</span>
+                        <span class="ag-medium-weight">{{ user.date_joined|date:'M d, Y' }}</span>
                     </div>
                 </div>
             </div>
@@ -197,7 +197,7 @@
             </div>
         </div>
 
-        <div class="card" style="margin-top: 20px;">
+        <div class="ag-section-gap card">
             <div class="card-header">
                 <h5 class="card-title"><i class="fas fa-lock me-2"></i> Password</h5>
             </div>

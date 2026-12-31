@@ -45,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'core.middleware.csp.content_security_policy',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'core.middleware.origin.OriginMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

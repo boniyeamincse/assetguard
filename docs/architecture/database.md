@@ -101,6 +101,9 @@ Task steps, discussion, and an append-only history of every change.
 ### `remediation_request`
 `kind` (`extension`, `risk_acceptance` or `false_positive`), `task`, `vulnerability`, `reason`, `requested_until`, `requested_by`, `status`, `decided_by`, `decided_at`, `decision_note`. A database check prevents `decided_by` from being `requested_by`.
 
+### `dashboard_dailysnapshot` (built)
+`date`, `team` (empty for the whole organization), `severity`, `open_count`, `overdue_count`, `new_count`, `verified_count`, `accepted_count`. Unique on `date`, `team`, `severity`. Rows of a deleted team are kept.
+
 ## Changes to existing tables
 
 ### `accounts_role` (built)

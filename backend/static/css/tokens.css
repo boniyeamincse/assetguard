@@ -1,0 +1,16 @@
+:root {
+    --critical: #6b1414;
+    --high: #a61b1b;
+    --medium: #d3432f;
+    --low: #f08c7d;
+    --informational: #64748b;
+    --series: #257de0;
+    --found: #f47230;
+    --fixed: #00b894;
+    --previous: #94a3b8;
+}
+.badge-critical { background: var(--critical); color: white; }
+.badge-high { background: var(--high); color: white; }
+.badge-medium { background: var(--medium); color: white; }
+.badge-low { background: var(--low); color: #191919; }
+.badge-informational { background: var(--informational); color: white; }

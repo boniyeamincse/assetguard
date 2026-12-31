@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Server Monitor - {{ product_name }}{% endblock %}
 
@@ -6,7 +7,7 @@
 
 {% block content %}
     <!-- Settings Content -->
-    <div style="width: 100%;">
+    <div class="ag-full-width">
         <!-- System Resources -->
         <div class="card glass-card mb-4">
             <div class="card-header bg-transparent border-bottom">
@@ -24,8 +25,8 @@
                                 <span class="resource-title">CPU Usage</span>
                             </div>
                             <div class="resource-value">{{ cpu_percent }}%</div>
-                            <div class="progress" style="height: 6px;">
-                                <div class="progress-bar {% if cpu_percent > 80 %}bg-danger{% elif cpu_percent > 50 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ cpu_percent }}%"></div>
+                            <div class="ag-thin-track progress">
+                                {% include 'components/charts/progress.html' with label="cpu usage" value=cpu_percent %}
                             </div>
                         </div>
                     </div>
@@ -40,8 +41,8 @@
                                 <span class="resource-title">Memory Usage</span>
                             </div>
                             <div class="resource-value">{{ memory_percent }}%</div>
-                            <div class="progress" style="height: 6px;">
-                                <div class="progress-bar {% if memory_percent > 80 %}bg-danger{% elif memory_percent > 50 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ memory_percent }}%"></div>
+                            <div class="ag-thin-track progress">
+                                {% include 'components/charts/progress.html' with label="memory usage" value=memory_percent %}
                             </div>
                             <small class="text-muted">{{ memory_available_gb|floatformat:2 }} GB / {{ memory_total_gb|floatformat:2 }} GB</small>
                         </div>
@@ -57,8 +58,8 @@
                                 <span class="resource-title">Disk Usage</span>
                             </div>
                             <div class="resource-value">{{ disk_percent }}%</div>
-                            <div class="progress" style="height: 6px;">
-                                <div class="progress-bar {% if disk_percent > 80 %}bg-danger{% elif disk_percent > 50 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ disk_percent }}%"></div>
+                            <div class="ag-thin-track progress">
+                                {% include 'components/charts/progress.html' with label="disk usage" value=disk_percent %}
                             </div>
                             <small class="text-muted">{{ disk_free_gb|floatformat:2 }} GB Free / {{ disk_total_gb|floatformat:2 }} GB</small>
                         </div>
@@ -138,64 +139,5 @@
         </div>
     </div>
 
-<style>
-    .resource-card {
-        background: rgba(59, 130, 246, 0.05);
-        border: 1px solid rgba(59, 130, 246, 0.1);
-        border-radius: 8px;
-        padding: 16px;
-    }
-
-    .resource-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 12px;
-    }
-
-    .resource-icon {
-        width: 32px;
-        height: 32px;
-        background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 14px;
-    }
-
-    .resource-title {
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .resource-value {
-        font-size: 24px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        color: #0f172a;
-    }
-
-    .stat-box {
-        background: rgba(59, 130, 246, 0.05);
-        border: 1px solid rgba(59, 130, 246, 0.1);
-        border-radius: 8px;
-        padding: 16px;
-        text-align: center;
-    }
-
-    .stat-number {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 8px;
-    }
-
-    .stat-label {
-        font-size: 12px;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'css/server-monitor.css' %}">
 {% endblock %}

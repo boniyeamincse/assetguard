@@ -13,7 +13,7 @@
     <div class="d-flex flex-wrap gap-2">
         {% if manageable %}
         {% if user_obj.is_active %}
-        <form method="post" action="{% url 'accounts:user_deactivate' user_obj.pk %}" onsubmit="return confirm('Deactivate this user? They will be signed out.')">
+        <form method="post" action="{% url 'accounts:user_deactivate' user_obj.pk %}" data-confirm="Deactivate this user? They will be signed out.">
             {% csrf_token %}
             <button type="submit" class="btn btn-warning"><i class="fas fa-ban me-1"></i> Deactivate</button>
         </form>
@@ -98,7 +98,7 @@
             </div>
         </div>
 
-        <div class="card glass-card" style="margin-top: 20px;">
+        <div class="ag-section-gap card glass-card">
             <div class="card-header bg-transparent border-bottom">
                 <h5 class="card-title"><i class="fas fa-user-shield me-2"></i> Access</h5>
             </div>
@@ -106,7 +106,7 @@
                 <p class="mb-1"><strong>{{ user_obj.role.name }}</strong> <span class="badge bg-light text-dark border">{{ user_obj.role.get_scope_display }}</span></p>
                 <p class="text-muted small">{{ user_obj.role.description }}</p>
                 {% if user_obj.role.permissions %}
-                <ul class="small mb-0" style="columns: 2;">
+                <ul class="ag-two-columns small mb-0">
                     {% for label in user_obj.role.permission_labels %}<li>{{ label }}</li>{% endfor %}
                 </ul>
                 {% endif %}
@@ -159,7 +159,7 @@
         </div>
 
         {% if manageable %}
-        <div class="card glass-card" style="margin-top: 20px;">
+        <div class="ag-section-gap card glass-card">
             <div class="card-header bg-transparent border-bottom">
                 <h5 class="card-title"><i class="fas fa-tools me-2"></i> Actions</h5>
             </div>
@@ -168,7 +168,7 @@
                     <i class="fas fa-edit me-1"></i> Edit User
                 </a>
                 {% if user_obj != user %}
-                <form method="post" action="{% url 'accounts:user_reset_password' user_obj.pk %}" onsubmit="return confirm('Replace this user\'s password? They will be signed out.')">
+                <form method="post" action="{% url 'accounts:user_reset_password' user_obj.pk %}" data-confirm="Replace this user's password? They will be signed out.">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-secondary w-100 mb-2"><i class="fas fa-key me-1"></i> Reset Password</button>
                 </form>
@@ -178,7 +178,7 @@
                     <button type="submit" class="btn btn-secondary w-100 mb-2"><i class="fas fa-envelope me-1"></i> {% if user_obj.is_invited %}Send Invitation Again{% else %}Email a Password Link{% endif %}</button>
                 </form>
                 {% endif %}
-                <form method="post" action="{% url 'accounts:user_sign_out' user_obj.pk %}" onsubmit="return confirm('Sign this user out on all devices?')">
+                <form method="post" action="{% url 'accounts:user_sign_out' user_obj.pk %}" data-confirm="Sign this user out on all devices?">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-secondary w-100 mb-2"><i class="fas fa-sign-out-alt me-1"></i> Sign Out Everywhere</button>
                 </form>

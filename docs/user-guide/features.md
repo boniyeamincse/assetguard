@@ -12,11 +12,11 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Password change functionality
 
 ### Dashboard
-- Key statistics and metrics
-- Vulnerability severity breakdown
-- Asset risk scoring
-- Recent activity
-- Top risky assets
+- Open critical and high problems, and overdue ones with the oldest
+- Open problems by severity and by age
+- The 10 assets with the highest risk score
+- Filters by assigned team and asset criticality
+- Every number opens the list behind it; every chart can be shown as a table
 
 ### Teams
 - Team creation and management

@@ -4,9 +4,11 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.assets.models import Asset
+from apps.assets.selectors.risk import risk_sum
 from apps.vulnerabilities.forms import AssetVulnerabilityForm, VulnerabilityForm
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
+from apps.vulnerabilities.selectors.overview import AGES, drill_down
 from apps.vulnerabilities.selectors.vulnerabilities import available_actions, list_vulnerabilities
 from apps.vulnerabilities.services.records import save_vulnerability
 from core.pagination import DEFAULT_PAGE_SIZE
@@ -21,10 +23,14 @@ class VulnerabilityListView(PermissionMixin, ListView):
     paginate_by = DEFAULT_PAGE_SIZE
 
     def get_queryset(self):
-        return list_vulnerabilities(self.request.GET.get('filter', 'all'), self.request.user)
+        items = list_vulnerabilities(self.request.GET.get('filter', 'all'), self.request.user)
+        return drill_down(items, self.request.user, self.request.GET)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['age_label'] = {k: label for k, label, *_ in AGES}.get(self.request.GET.get('age'))
+        if self.request.GET.get('asset') and self.request.GET.get('filter') == 'open':
+            context['risk_score'] = self.object_list.aggregate(score=risk_sum())['score']
         context['editable'] = allowed_ids(context['vulnerabilities'], self.request.user, 'vulnerabilities.triage')
         return context
 

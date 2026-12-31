@@ -6,7 +6,7 @@ Status: planned.
 
 - Original design, built from the existing AssetGuard theme. Do not copy the layout, text, icons or screenshots of another product.
 - Server-rendered Django templates, with htmx for live progress. No separate frontend application.
-- All CSS, JavaScript, fonts and icons are served from `static/vendor/`. Today they load from public CDNs, so pages lose their styling without internet access; phase 1 fixes this.
+- All CSS, JavaScript, fonts and icons are served from `static/vendor/`. A Content-Security-Policy blocks everything else, including inline scripts and styles.
 
 ## Navigation
 

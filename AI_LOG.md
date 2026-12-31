@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.10 | Codex and Claude Opus 5.6 | finished
+
+- Done: Codex built the offline interface, overview and snapshot. Claude reviewed it, then added page titles, clearer comparison text, the notices in the Docker image, and the documents.
+- Good to know: inline scripts, `style=""` and `on...=` are blocked and a test refuses them. Put code in `static/`. Django's own debug error pages lose their styling for the same reason.
+- Good to know: `line.html`, `meter.html` and `progress.html` are ready but unused until steps 2.10 and 5.1.
+- Good to know: only one AI should work in this folder at a time. Two did today.
+- Not done or not tested: the Docker image was not rebuilt; only Chromium was used.
+- Next: step 2.1. Until step 2.3, someone must schedule `take_daily_snapshot`.
+
 ## 2026-12-31 | step 1.9 | Codex | finished
 
 - Done: migrated isolated PostgreSQL to vulnerabilities.0007 and passed 242 tests. Checked the form at 390 and 1366 pixels in Chromium and saved a support email and a high severity deadline.
@@ -74,11 +83,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Done: Create Team in the menu; the team list keeps its filters between pages; team pages fit a phone.
 - Good to know: Team type has no default, so a script or test that creates a team must choose one.
 - Not done or not tested: a leader cannot be chosen while creating a team, only afterwards on the team page.
-
-## 2026-12-31 | steps 1.3 and 1.6, owner's five additions | Claude Opus 5.6 | finished
-
-- Done: activity log for accounts and teams, teams while creating a user, end dates, unused accounts, invitations and forgotten passwords by email.
-- Good to know: step 1.6 stays `todo` in TASKS.md because 1.4 comes first. Assets, vulnerabilities, settings and retention still need `record()`.
-- Good to know: the audit table refuses UPDATE and DELETE. A retention job needs a migration that changes the trigger.
-- Good to know: `EMAIL_ENABLED` hides everything about email until a server is set. `patch` on a base test class does not reach its subclasses.
-- Not done or not tested: a real mail server; the Docker image was not rebuilt.

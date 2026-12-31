@@ -5,6 +5,9 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- The dashboard is now an overview: open critical and high problems, overdue ones, open problems by severity and age, and the 10 assets with the highest risk. Every number opens the matching list. The profile card and recent activity were removed.
+- Severity has new colours, from dark to light red, that are easier to tell apart.
+- Run `take_daily_snapshot` once a day to compare with earlier totals. See the deployment guide.
 - Run `make migrate` in `backend/` before updating. New and reopened vulnerabilities receive calendar deadlines by severity. Raising severity can shorten a deadline. Reopening keeps the old deadline in status history. Existing deadlines are unchanged by migration.
 - General Settings combines application details, support contact, time zone, SLA days, evidence limits and audit retention. Old settings links open this form. Inactive notification and security controls have been removed. Existing stored values remain.
 - Retest Pending now shows only records ready for retest. Open includes triaged findings and fixes awaiting verification. This can increase counts and asset risk scores.
@@ -36,6 +39,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- "Highest-risk assets" ranks by risk score. It showed the newest assets.
+- The personal menu stays closed when outside styles cannot be loaded.
 - The team list keeps its type and status filters on the next page.
 - The page header names the current page. It always said "Dashboard".
 - Pages fit on a phone, and the menu button shows its icon.
@@ -53,6 +58,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Vulnerability status history records the real previous status.
 
 ### Security
+- Pages load only the application's own files, and work without internet access. A Content-Security-Policy refuses anything else, including inline scripts.
 - Every page, action and download checks permissions. Before, any signed-in user could view and change all assets and vulnerabilities, and export them.
 - Closing, reopening, starting work and deleting evidence need a POST request.
 - Someone who manages users, roles or a team cannot give or take over more access than they have.

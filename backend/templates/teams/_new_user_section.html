@@ -4,7 +4,7 @@
 {% for error in section.teams.errors %}<div class="alert alert-danger small">{{ error }}</div>{% endfor %}
 <div class="row">
     <div class="col-md-6 mb-3">
-        <div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+        <div class="ag-short-list border rounded p-2">
             {% for box in section.teams %}
             <div class="form-check">{{ box.tag }} <label class="form-check-label" for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>
             {% endfor %}

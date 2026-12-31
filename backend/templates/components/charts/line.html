@@ -1,0 +1,19 @@
+{% load l10n %}
+<section class="chart-card" aria-label="{{ title }}">
+    <header><h2>{{ title }}</h2><button class="chart-switch" type="button" aria-pressed="false" hidden>View as table</button></header>
+    <div class="bar-list">
+        <svg viewBox="0 0 600 180" role="img" aria-label="{{ title }}">
+            {% for segment in segments %}
+            <polyline fill="none" stroke="var(--series)" stroke-width="2" points="{% for point in segment %}{{ point.x|unlocalize }},{{ point.y|unlocalize }} {% endfor %}"/>
+            {% for point in segment %}
+            <a href="{{ point.url }}" aria-label="{{ point.label }} · {{ point.value }}"><circle cx="{{ point.x|unlocalize }}" cy="{{ point.y|unlocalize }}" r="4" fill="var(--series)"><title>{{ point.label }} · {{ point.value }}</title></circle></a>
+            {% endfor %}
+            {% endfor %}
+        </svg>
+    </div>
+    <table hidden class="chart-table table"><caption>{{ title }}</caption>
+        <tbody>{% for segment in segments %}{% for point in segment %}
+        <tr><th scope="row">{{ point.label }}</th><td><a href="{{ point.url }}">{{ point.value }}</a></td></tr>
+        {% endfor %}{% endfor %}</tbody>
+    </table>
+</section>

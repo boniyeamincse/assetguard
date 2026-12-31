@@ -1,0 +1,5 @@
+.badge-info { background-color: #3b82f6; }
+
+.card.border-left-primary {
+    border-left: 4px solid #3b82f6 !important;
+}

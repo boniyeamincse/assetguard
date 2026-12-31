@@ -1,0 +1,10 @@
+<article class="chart-card metric">
+    <div class="metric-top">
+        <h2>{{ stat.label }}</h2>
+        <i class="fas {% if stat.note %}fa-layer-group{% else %}fa-clock{% endif %}" aria-hidden="true"></i>
+    </div>
+    <a class="metric-value" href="{{ stat.url }}" aria-label="{{ stat.value }} {{ stat.label }}">{{ stat.value }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    {% if stat.note %}<p>{{ stat.note }}</p>
+    {% elif oldest %}<p>Oldest due {{ oldest.due_date|date:"j M Y" }} · <a href="{% url 'vulnerabilities:vulnerability_detail' oldest.pk %}">{{ oldest.title|truncatechars:55 }}</a></p>
+    {% else %}<p>No open items past their deadline</p>{% endif %}
+</article>

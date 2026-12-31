@@ -79,5 +79,29 @@ class PageTests(TestCase):
         self.client.force_login(self.admin)
         self.assertNotContains(self.client.get(reverse('dashboard:dashboard')), 'securely logged')
 
+    def test_every_page_names_itself_in_the_top_bar(self):
+        self.client.force_login(self.admin)
+        for url in [*self.urls, '/no-such-page/']:
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                if page['Content-Type'].startswith('text/html'):
+                    self.assertNotContains(
+                        page, '<h5 class="navbar-title">Ariba AssetGuard</h5>', status_code=page.status_code
+                    )
+
     def test_login_page(self):
         self.assertEqual(self.client.get(reverse('accounts:login')).status_code, 200)
+
+    def test_pages_use_only_local_files_and_no_inline_code(self):
+        self.client.force_login(self.admin)
+        for url in [*self.urls, reverse('accounts:login')]:
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                self.assertIn("script-src 'self'", page.headers.get('Content-Security-Policy', ''))
+                if not page['Content-Type'].startswith('text/html'):
+                    continue
+                html = page.content.decode()
+                self.assertNotRegex(
+                    html,
+                    r"""(?:src|href|action)=["'](?:https?:|//|javascript:)|<script(?![^>]* src=)|\son\w+=|<style|\sstyle=['"]""",
+                )

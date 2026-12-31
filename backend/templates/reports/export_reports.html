@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Export Reports - {{ product_name }}{% endblock %}
 
 {% block page_title %}Export Reports{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="ag-split-title">
     <h2 class="page-title mb-0">Export Reports</h2>
     <a href="{% url 'reports:reports_index' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Reports</a>
 </div>
@@ -23,7 +24,7 @@
                 <!-- Asset Selection -->
                 <div class="mb-3">
                     <label for="asset_select" class="form-label"><strong>Select Asset (Optional)</strong></label>
-                    <select id="asset_select" class="form-control form-control-sm" onchange="updateAssetPdfLink()">
+                    <select id="asset_select" class="form-control form-control-sm">
                         <option value="">All Assets</option>
                         {% for asset in assets %}
                         <option value="{{ asset.pk }}">{{ asset.asset_name }} ({{ asset.asset_code }})</option>
@@ -51,9 +52,9 @@
 
                 <!-- Summary -->
                 <div class="mb-3">
-                    <div style="background: rgba(239, 68, 68, 0.05); padding: 12px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.1);">
+                    <div class="ag-alert-panel">
                         <small class="text-muted d-block">Total Vulnerabilities</small>
-                        <strong style="color: #ef4444; font-size: 18px;">{{ total_vulnerabilities }}</strong>
+                        <strong class="ag-alert-icon">{{ total_vulnerabilities }}</strong>
                     </div>
                 </div>
 
@@ -75,7 +76,7 @@
                 <p class="text-muted mb-3">Export vulnerability data in CSV format for use in spreadsheets.</p>
 
                 <!-- Features -->
-                <ul style="font-size: 12px; margin: 12px 0;">
+                <ul class="ag-small-note">
                     <li>All vulnerability data</li>
                     <li>Compatible with Excel/Sheets</li>
                     <li>Easy to share</li>
@@ -97,7 +98,7 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <strong style="display: block; margin-bottom: 4px;">PDF Reports Include:</strong>
+                    <strong class="ag-block-label">PDF Reports Include:</strong>
                     <small class="text-muted d-block">
                         ✓ Title page with generation date<br>
                         ✓ Summary statistics<br>
@@ -106,7 +107,7 @@
                     </small>
                 </div>
                 <div>
-                    <strong style="display: block; margin-bottom: 4px;">Generated:</strong>
+                    <strong class="ag-block-label">Generated:</strong>
                     <small class="text-muted">{{ now|date:"M d, Y - H:i" }}</small>
                 </div>
             </div>
@@ -114,15 +115,5 @@
     </div>
 </div>
 
-<script>
-function updateAssetPdfLink() {
-    const assetId = document.getElementById('asset_select').value;
-    const link = document.getElementById('asset_pdf_link');
-    if (assetId) {
-        link.href = "{% url 'reports:export_asset_pdf' %}" + "?asset_id=" + assetId;
-    } else {
-        link.href = "{% url 'reports:export_asset_pdf' %}";
-    }
-}
-</script>
+<script defer src="{% static 'js/export-reports.js' %}"></script>
 {% endblock %}

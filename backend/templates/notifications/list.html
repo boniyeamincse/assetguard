@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Notifications - {{ product_name }}{% endblock %}
 
 {% block page_title %}Notifications{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+<div class="ag-split-header">
     <h2 class="page-title mb-0">Notifications</h2>
     {% if unread_count %}
-    <form method="post" action="{% url 'notifications:mark_all_read' %}" style="display: inline;">
+    <form class="ag-inline" method="post" action="{% url 'notifications:mark_all_read' %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-sm btn-info"><i class="fas fa-check-double me-1"></i> Mark All as Read</button>
     </form>
@@ -21,13 +22,13 @@
 </div>
 {% endif %}
 
-<div style="max-width: 800px;">
+<div class="ag-medium-card">
     {% for notification in notifications %}
-    <div class="card {% if not notification.is_read %}border-left-primary{% endif %}" style="margin-bottom: 15px; {% if not notification.is_read %}background-color: #f0f7ff;{% endif %}">
+    <div class="ag-notification-item card {% if not notification.is_read %}border-left-primary{% endif %}">
         <div class="card-body">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-                <div style="flex: 1;">
-                    <h5 class="card-title" style="margin-bottom: 5px;">
+            <div class="ag-split-start">
+                <div class="ag-grow">
+                    <h5 class="ag-short-gap card-title">
                         {% if not notification.is_read %}<span class="badge bg-primary me-2">New</span>{% endif %}
                         {{ notification.title }}
                     </h5>
@@ -39,24 +40,24 @@
                         {% endif %}
                     </small>
                 </div>
-                <div style="margin-left: 15px;">
+                <div class="ag-gap-left">
                     <span class="badge badge-{{ notification.priority|lower }}">{{ notification.get_priority_display }}</span>
                 </div>
             </div>
 
-            <div style="margin-top: 15px; display: flex; gap: 10px;">
+            <div class="ag-action-footer">
                 {% if notification.action_url %}
                 <a href="{{ notification.action_url }}" class="btn btn-sm btn-primary"><i class="fas fa-arrow-right me-1"></i> View</a>
                 {% endif %}
 
                 {% if not notification.is_read %}
-                <form method="post" action="{% url 'notifications:mark_read' notification.pk %}" style="display: inline;">
+                <form class="ag-inline" method="post" action="{% url 'notifications:mark_read' notification.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-light"><i class="fas fa-check me-1"></i> Mark as Read</button>
                 </form>
                 {% endif %}
 
-                <form method="post" action="{% url 'notifications:delete' notification.pk %}" style="display: inline;">
+                <form class="ag-inline" method="post" action="{% url 'notifications:delete' notification.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash me-1"></i> Delete</button>
                 </form>
@@ -66,22 +67,12 @@
     {% empty %}
     <div class="card">
         <div class="card-body text-center py-5">
-            <i class="fas fa-bell-slash fa-3x text-muted mb-3" style="display: block; margin-bottom: 15px;"></i>
+            <i class="ag-block-gap fas fa-bell-slash fa-3x text-muted mb-3"></i>
             <p class="text-muted">No notifications yet. You're all caught up!</p>
         </div>
     </div>
     {% endfor %}
 </div>
 
-<style>
-    .badge-critical { background-color: #ef4444; }
-    .badge-high { background-color: #f97316; }
-    .badge-medium { background-color: #eab308; color: #000; }
-    .badge-low { background-color: #22c55e; }
-    .badge-info { background-color: #3b82f6; }
-
-    .card.border-left-primary {
-        border-left: 4px solid #3b82f6 !important;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
 {% endblock %}

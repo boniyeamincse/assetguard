@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 
 {% block title %}Not allowed - {{ product_name }}{% endblock %}
+{% block page_title %}Not allowed{% endblock %}
 
 {% block content %}
-<div class="card glass-card mx-auto text-center p-5" style="max-width: 560px;">
+<div class="ag-compact-card card glass-card mx-auto text-center p-5">
     <h2 class="page-title">You may not do this</h2>
     <p class="text-muted">Your role does not include this action. If you need it, ask an administrator or your team leader.</p>
     <p class="mb-0"><a href="{% url 'dashboard:dashboard' %}" class="btn btn-primary">Go to the dashboard</a></p>

@@ -62,7 +62,7 @@
             {% if current_search or current_role or current_active or current_department %}
             <a href="{% url 'accounts:user_list' %}">Clear filters</a>
             {% endif %}
-            <form id="bulk" method="post" action="{% url 'accounts:user_bulk' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" hidden onsubmit="return confirm('Do this for all ticked users?')">
+            <form id="bulk" method="post" action="{% url 'accounts:user_bulk' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" hidden data-confirm="Do this for all ticked users?">
                 {% csrf_token %}
                 <span class="small text-muted text-nowrap align-self-center"><span id="ticked" aria-live="polite">0</span> selected</span>
                 <label><span class="visually-hidden">Bulk action</span>{{ bulk_form.action }}</label>
@@ -151,30 +151,5 @@
     </nav>
 {% endif %}
 </div>
-<script>
-    (function () {
-        const all = document.getElementById('tick-all');
-        const boxes = [...document.querySelectorAll('input[name="users"]')];
-        const action = document.querySelector('select[name="action"][form="bulk"]');
-        const role = document.querySelector('select[name="role"][form="bulk"]');
-        const update = () => {
-            const ticked = boxes.filter((box) => box.checked).length;
-            const changesRole = action.value === 'change_role';
-            document.getElementById('bulk').hidden = !ticked;
-            role.parentElement.hidden = !changesRole;
-            all.disabled = !boxes.length;
-            all.checked = ticked > 0 && ticked === boxes.length;
-            all.indeterminate = ticked > 0 && ticked < boxes.length;
-            document.getElementById('ticked').textContent = ticked;
-            document.getElementById('apply').disabled = !ticked || !action.value || (changesRole && !role.value);
-        };
-        all.addEventListener('change', () => {
-            boxes.forEach((box) => { box.checked = all.checked; });
-            update();
-        });
-        [...boxes, action, role].forEach((field) => field.addEventListener('change', update));
-        update();
-        window.addEventListener('pageshow', update); // the browser restores ticks after "back"
-    })();
-</script>
+<script defer src="{% static 'js/user-list.js' %}"></script>
 {% endblock %}

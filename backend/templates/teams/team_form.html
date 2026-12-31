@@ -80,7 +80,7 @@
                     <div class="mb-4">
                         <label class="form-label fw-bold">{{ form.members.label }}</label>
                         <p class="small text-muted">They join as Team Member. You can give someone another team role on the next page.</p>
-                        <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 12px;">
+                        <div class="ag-choice-list">
                             {% for error in form.members.errors %}<div class="alert alert-danger small mb-3">{{ error }}</div>{% endfor %}
                             {% for widget in form.members %}<div class="form-check mb-2">{{ widget }}</div>{% endfor %}
                         </div>
@@ -124,7 +124,7 @@
         </div>
 
         {% if form.instance.pk %}
-        <div class="card glass-card" style="margin-top: 20px;">
+        <div class="ag-section-gap card glass-card">
             <div class="card-header bg-transparent border-bottom">
                 <h5 class="card-title"><i class="fas fa-clock me-2"></i> Info</h5>
             </div>

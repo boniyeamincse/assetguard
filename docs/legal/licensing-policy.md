@@ -49,9 +49,10 @@ Operating-system packages in the Docker images, some of them GPL, remain separat
 | `psycopg`, `psycopg-binary` 3.3.11 | LGPL-3.0-only | Reviewed 2026-12-31: used as an unmodified, separately installed library that users can replace. Keep its license file in images |
 | `pillow` 12.2.0 | MIT-CMU | Reviewed 2026-12-31: a permissive license like MIT. Keep its license file in images |
 | Caddy | Apache-2.0 | Add notice when bundled |
-| Bootstrap | MIT | Add notice when bundled |
-| Font Awesome Free | MIT, OFL and CC BY 4.0 by part | Add notice and attribution when bundled |
-| Inter font | OFL | Add notice when bundled |
+| Bootstrap 5.3.0, with Popper 2.11.8 | MIT | Bundled; notice added |
+| Font Awesome Free 6.4.0 | MIT, OFL and CC BY 4.0 by part | Bundled; notice and attribution added |
+| Inter font 5.2.5 | OFL | Bundled; notice added |
+| htmx 2.0.8 | 0BSD | Bundled; notice added |
 
 Scanner tools and their licenses are listed in the [scanner engine](../architecture/scanner-engine.md#bundled-tools) document. The other licenses above must be confirmed from the exact version bundled.
 

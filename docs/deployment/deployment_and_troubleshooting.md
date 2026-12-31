@@ -37,6 +37,16 @@ The audit log and password-link request limits use the last forwarded address on
 
 The optional `python manage.py prune_audit` job permanently removes expired entries. By default PostgreSQL keeps at least one calendar year. A longer `audit_retention_days` entry in the system settings table extends this period.
 
+## Daily totals
+
+Run `python manage.py take_daily_snapshot` once a day, just before midnight in the time zone of General Settings. It saves the totals the dashboard compares with and later trend charts need. Missed days cannot be rebuilt. Running it again on the same day changes nothing. Step 2.3 will run it automatically.
+
+```cron
+55 23 * * * cd /path/to/assetguard/backend && venv/bin/python manage.py take_daily_snapshot
+```
+
+With Docker: `docker exec assetguard python manage.py take_daily_snapshot`.
+
 ## Deployment
 
 ### Docker (recommended)

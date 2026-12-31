@@ -6,6 +6,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.assets.forms import AssetForm
 from apps.assets.models import Asset
 from apps.assets.selectors.assets import visible_assets, with_vulnerabilities
+from apps.assets.selectors.risk import asset_risk
 from apps.assets.services.assets import delete_asset, save_asset
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids
@@ -34,7 +35,12 @@ class AssetDetailView(RecordPermissionMixin, DetailView):
     context_object_name = 'asset'
 
     def get_queryset(self):
-        return with_vulnerabilities(super().get_queryset(), self.request.user)
+        team = self.request.GET.get('team', '')
+        self.team = team if team.isascii() and team.isdecimal() and len(team) <= 18 else None
+        return with_vulnerabilities(super().get_queryset(), self.request.user, self.team)
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), **asset_risk(self.object, self.team)}
 
 
 class AssetFormMixin:

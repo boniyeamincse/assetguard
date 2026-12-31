@@ -1,25 +1,9 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}General Settings · {{ product_name }}{% endblock %}
 {% block page_title %}General Settings{% endblock %}
 {% block extra_css %}
-<style>
-.settings-panel { max-width: 960px; margin: auto; padding-bottom: 2rem; }
-.settings-panel fieldset { min-width: 0; margin: 0 0 18px; padding: 22px; border: 1px solid #dce4ee; border-radius: 14px; background: white; }
-.settings-panel legend { float: none; width: auto; margin: 0; padding: 0 6px; font-size: 17px; font-weight: 650; }
-.settings-panel p { color: #52647b; line-height: 1.55; font-size: 14px; margin: 0 0 18px; }
-.settings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
-.settings-grid label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-.settings-grid :is(input,select) { width: 100%; box-sizing: border-box; border: 1px solid #bdcadd; border-radius: 8px; padding: 9px 12px; color: #1c314e; font-size: 15px; background-color: white; min-height: 42px; }
-.settings-grid :is(input,select):focus { outline: 2px solid #2563eb; outline-offset: 1px; }
-.settings-grid [role=alert] { color: #ae2424; font-size: 14px; margin-top: 5px; }
-.settings-panel button { padding: 11px 22px; color: white; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
-@media (min-width: 960px) { .settings-days { grid-template-columns: repeat(4,minmax(0,1fr)); } }
-@media (max-width: 620px) {
-    .settings-grid:not(.settings-days) { grid-template-columns: minmax(0,1fr); }
-    .settings-panel fieldset { padding: 16px; }
-    .settings-panel button { width: 100%; }
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/general-settings.css' %}">
 {% endblock %}
 {% block content %}
 <div class="settings-panel">
