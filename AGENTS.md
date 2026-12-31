@@ -33,6 +33,7 @@ Code that exists beats a document about the present; a document beats code about
 
 ```bash
 make install   # dependencies, inside a virtual environment
+make db-up     # start PostgreSQL; tests need it
 make next      # current step, its details, last log entry
 make progress  # update the summary in TASKS.md
 make test      # all tests

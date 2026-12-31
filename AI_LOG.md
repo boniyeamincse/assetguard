@@ -12,6 +12,15 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.1 | Claude Opus 5.6 | unfinished
+
+- Done: development and tests use PostgreSQL 15 and `psycopg` 3; license check added; stricter Ruff rules in a separate commit.
+- Good to know: run `make db-up` before tests. Two test runs at the same time collide on `test_assetguard`; use `manage.py test --parallel` instead.
+- Good to know: `make license-check` reads every installed package, so use an environment with only this project's requirements.
+- Good to know: the owner wants standard code and existing code extended, not rewritten.
+- Not done or not tested: the new CI workflow has not run on GitHub.
+- Next: when the owner approves a push, check that CI passes and set 1.1 to `done`. Then step 1.2.
+
 ## 2026-12-31 | before step 1.1 | Claude Opus 5.6 | finished
 
 - Done: project restructured, platform designed, 47 steps planned, defects recorded. No planned feature is built yet.

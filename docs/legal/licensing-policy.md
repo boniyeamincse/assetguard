@@ -46,7 +46,8 @@ Operating-system packages in the Docker images, some of them GPL, remain separat
 | Component | License | Action |
 |---|---|---|
 | Django | BSD-3-Clause | None |
-| `psycopg2-binary` | LGPL with exceptions | Replaced by `psycopg` 3, which is also LGPL; record the review |
+| `psycopg`, `psycopg-binary` 3.3.11 | LGPL-3.0-only | Reviewed 2026-12-31: used as an unmodified, separately installed library that users can replace. Keep its license file in images |
+| `pillow` 12.2.0 | MIT-CMU | Reviewed 2026-12-31: a permissive license like MIT. Keep its license file in images |
 | Caddy | Apache-2.0 | Add notice when bundled |
 | Bootstrap | MIT | Add notice when bundled |
 | Font Awesome Free | MIT, OFL and CC BY 4.0 by part | Add notice and attribution when bundled |
@@ -70,7 +71,7 @@ Data has terms too. Record the source and terms of CVE, CWE, KEV and EPSS data b
 - The release contains `LICENSE`, `THIRD_PARTY_NOTICES.md` and a CycloneDX software bill of materials for each image.
 - Contributors sign off commits under the [Developer Certificate of Origin](https://developercertificate.org/), confirming they have the right to submit the work.
 
-These checks are planned for phase 1 and are not in place yet.
+The license check runs in CI (`backend/scripts/check_licenses.py`) and covers Python packages. The other two are not in place yet.
 
 ## If someone reports a problem
 

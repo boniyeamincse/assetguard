@@ -1,0 +1,24 @@
+# PostgreSQL for development and tests. Start it with `make db-up` in backend/.
+# The password is not secret: the port is reachable from this machine only.
+name: assetguard-dev
+
+services:
+  db:
+    image: postgres:15
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: assetguard
+      POSTGRES_PASSWORD: assetguard
+      POSTGRES_DB: assetguard
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # -h: the temporary server used during first start does not listen on TCP.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "assetguard"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db:

@@ -30,7 +30,7 @@ RUN useradd --system --no-create-home --shell /usr/sbin/nologin assetguard && \
     mkdir -p /data/media /var/lib/postgresql/data /var/run/postgresql /var/log/supervisor && \
     chown -R assetguard:assetguard /data && \
     chown -R postgres:postgres /var/lib/postgresql /var/run/postgresql && \
-    SECRET_KEY=build-only DATABASE_URL=sqlite:////tmp/unused.db python manage.py collectstatic --noinput && \
+    SECRET_KEY=build-only DATABASE_URL=postgres://unused python manage.py collectstatic --noinput && \
     chmod +x /usr/local/bin/entrypoint.sh
 
 COPY infra/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf

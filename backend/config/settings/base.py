@@ -74,8 +74,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# The default is the development database started by `make db-up`.
 DATABASES = {
-    'default': config('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}', cast=dj_database_url.parse)
+    'default': config(
+        'DATABASE_URL',
+        default='postgres://assetguard:assetguard@127.0.0.1:5433/assetguard',
+        cast=dj_database_url.parse,
+    )
 }
 
 

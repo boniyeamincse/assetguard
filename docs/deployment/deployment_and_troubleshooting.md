@@ -9,7 +9,7 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 | `DJANGO_SETTINGS_MODULE` | see below | Environment variable only, not read from `.env`. |
 | `SECRET_KEY` | none | Required in production. The Docker image generates and stores one if unset. |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. The Docker image defaults to `*`; set your real host in production. |
-| `DATABASE_URL` | `./db.sqlite3` in development | Required in production. For example `sqlite:///db.sqlite3` or `postgres://user:pass@host:5432/name`. |
+| `DATABASE_URL` | the `make db-up` database in development | Required in production: `postgres://user:pass@host:5432/name`. Use PostgreSQL 15 or later. |
 | `MEDIA_ROOT` | `./media` | Upload directory. `/data/media` in the Docker image. |
 | `TIME_ZONE` | `Asia/Dhaka` | Display time zone. |
 | `LOG_LEVEL` | `INFO` | Application log level. |

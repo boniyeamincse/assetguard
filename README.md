@@ -100,9 +100,10 @@ pip install -r requirements/development.txt
 ```
 
 ### 4. Setup Environment Variables
-Copy the example file. It uses SQLite, so no database setup is needed:
+Copy the example file, then start PostgreSQL. This needs Docker; to use your own PostgreSQL server, set `DATABASE_URL` in `.env` instead.
 ```bash
 cp .env.example .env
+make db-up
 ```
 
 ### 5. Run migrations

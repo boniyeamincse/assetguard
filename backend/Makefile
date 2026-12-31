@@ -1,6 +1,7 @@
-.PHONY: help next progress install migrate run test lint format docs-check check docker-build docker-up docker-down
+.PHONY: help next progress db-up db-down install migrate run test lint format docs-check license-check check docker-build docker-up docker-down
 
 PYTHON ?= python
+DEV_DB = docker compose -f ../infra/docker/dev-db.yml
 COMPOSE = docker compose -f ../infra/docker/docker-compose.yml
 
 help:  ## Show this help
@@ -15,13 +16,19 @@ progress:  ## Update the summary in TASKS.md
 install:  ## Install development dependencies
 	$(PYTHON) -m pip install -r requirements/development.txt
 
+db-up:  ## Start the development database
+	$(DEV_DB) up -d --wait
+
+db-down:  ## Stop the development database and keep its data
+	$(DEV_DB) down
+
 migrate:  ## Apply database migrations
 	$(PYTHON) manage.py migrate
 
 run:  ## Start the development server on port 8001
 	$(PYTHON) manage.py runserver 8001
 
-test:  ## Run all tests
+test:  ## Run all tests (needs db-up)
 	$(PYTHON) manage.py test
 
 lint:  ## Check code style
@@ -35,7 +42,10 @@ format:  ## Fix code style
 docs-check:  ## Check documentation links and module pages
 	$(PYTHON) scripts/check_docs.py
 
-check: lint test docs-check  ## Run everything CI runs
+license-check:  ## Check the licenses of installed packages
+	$(PYTHON) scripts/check_licenses.py
+
+check: lint test docs-check license-check  ## Run everything CI runs
 	$(PYTHON) manage.py check
 	$(PYTHON) manage.py makemigrations --check --dry-run
 

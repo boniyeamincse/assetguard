@@ -3,7 +3,7 @@
 Where AssetGuard development is now. This is the only record of progress.
 
 <!-- progress:start -->
-**Next: 1.1 PostgreSQL for development and tests**
+**Building: 1.1 PostgreSQL for development and tests**
 
 0 of 47 steps done.
 
@@ -32,7 +32,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 
 | Step | Title | Needs | Status |
 |---|---|---|---|
-| 1.1 | PostgreSQL for development and tests | - | todo |
+| 1.1 | PostgreSQL for development and tests | - | doing |
 | 1.2 | Account safety | 1.1 | todo |
 | 1.3 | Team leaders | 1.1 | todo |
 | 1.4 | Permission policy | 1.2, 1.3 | todo |

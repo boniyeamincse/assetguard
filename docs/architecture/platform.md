@@ -96,7 +96,7 @@ stateDiagram-v2
 | `scans` | Scan stages and retests |
 | `maintenance` | Schedules, reminders, escalation, auto-close, retention and rule updates |
 
-Two consequences for the current code: PostgreSQL replaces SQLite for development and tests, and `psycopg` 3 replaces `psycopg2`. The daily jobs script becomes periodic jobs.
+This is why development and tests use PostgreSQL and `psycopg` 3. The daily jobs script becomes periodic jobs.
 
 ## Migration from the single container
 

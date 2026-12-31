@@ -28,12 +28,16 @@ If you'd like to submit code, please follow the steps below.
    cp .env.example .env
    ```
    (Generate a secure `SECRET_KEY` and fill it in `.env`)
-5. **Run migrations and create a superuser**:
+5. **Start PostgreSQL** (needs Docker). Tests use it too:
+   ```bash
+   make db-up
+   ```
+6. **Run migrations and create a superuser**:
    ```bash
    python manage.py migrate
    python manage.py createsuperuser
    ```
-6. **Start the development server**:
+7. **Start the development server**:
    ```bash
    python manage.py runserver
    ```
@@ -49,12 +53,9 @@ If you'd like to submit code, please follow the steps below.
 
 - **What to work on**: Run `make next` in `backend/`, or see [TASKS.md](TASKS.md). AI agents start with [AGENTS.md](AGENTS.md).
 - **Licensing**: Submit only your own work or code with an accepted open-source license. Never copy from commercial scanners. See the [licensing policy](docs/legal/licensing-policy.md).
-- **Python**: We follow PEP 8. [Ruff](https://docs.astral.sh/ruff/) also checks for likely bugs, security problems and overly complex code; its rules are in `backend/pyproject.toml`. CI runs these on every pull request, so run them first, from `backend/`:
+- **Python**: We follow PEP 8. [Ruff](https://docs.astral.sh/ruff/) also checks for likely bugs, security problems and overly complex code; its rules are in `backend/pyproject.toml`. CI runs these checks on every pull request, so run them first, from `backend/`:
   ```bash
-  ruff check .
-  ruff format --check .
-  python manage.py makemigrations --check --dry-run
-  python manage.py test
+  make check
   ```
 - **Frontend**: The project uses vanilla CSS with a glassmorphic Cyber-Enterprise design system (refer to `base.html` for CSS variables). Please reuse existing `.glass-card` classes where possible.
 

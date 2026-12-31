@@ -5,10 +5,12 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
-- Repository split into `backend/` (application and tests), `infra/` (Docker) and `docs/`. An existing `.env` or `db.sqlite3` belongs in `backend/`.
+- Repository split into `backend/` (application and tests), `infra/` (Docker) and `docs/`. An existing `.env` belongs in `backend/`.
 - Django apps moved under `backend/apps/`, shared code under `backend/core/`. App labels and database tables are unchanged.
 - Settings split into `config.settings.development`, `production` and `test`. The `DEBUG` variable is no longer read.
 - Requirements split into `requirements/base.txt`, `development.txt` and `production.txt`.
+- Development and tests use PostgreSQL, started with `make db-up`, instead of SQLite. To keep using data from an old `db.sqlite3`, export it with `dumpdata` first.
+- `psycopg` 3 replaces `psycopg2`.
 - Django upgraded from 5.1.6 to 5.2 LTS.
 - Docker: settings passed with `docker run -e` are respected, the web process no longer runs as root, uploads are stored in the `/data` volume, and logs go to `docker logs`.
 - All Docker files moved to `infra/docker/`. Build with `docker build -f infra/docker/Dockerfile .` from the repository root.
