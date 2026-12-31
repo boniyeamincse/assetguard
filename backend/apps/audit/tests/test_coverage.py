@@ -126,7 +126,7 @@ class AuditCoverageTests(TestCase):
         self.assertNotIn(SECRET, str(list(AuditLog.objects.values())))
 
     def test_retention_obeys_configured_age(self):
-        SystemSetting.objects.create(key='audit_retention_days', value='500', setting_type='integer')
+        self.client.post(reverse('settings:general_settings'), {'audit_retention_days': '500'})
         for days in (20, 400, 600):
             with patch('django.utils.timezone.now', return_value=timezone.now() - timedelta(days=days)):
                 record(self.actor, 'user.updated', label=str(days))
@@ -157,12 +157,12 @@ class AuditCoverageTests(TestCase):
         self.assertNotIn(SECRET, str(list(AuditLog.objects.values())))
 
     def test_failed_audit_insert_aborts_setting_change(self):
-        url = reverse('settings:security_settings')
+        url = reverse('settings:general_settings')
         with (
             patch('apps.audit.services.AuditLog.objects.create', side_effect=IntegrityError),
             self.assertRaises(IntegrityError),
         ):
-            self.client.post(url, {'session_timeout': '1234'})
+            self.client.post(url, {'sla_low_days': '45'})
         self.assertFalse(SystemSetting.objects.exists())
 
     def test_retest_and_comment_text_stay_out_of_the_log(self):

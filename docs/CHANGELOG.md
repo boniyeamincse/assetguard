@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Run `make migrate` in `backend/` before updating. New and reopened vulnerabilities receive calendar deadlines by severity. Raising severity can shorten a deadline. Reopening keeps the old deadline in status history. Existing deadlines are unchanged by migration.
+- General Settings combines application details, support contact, time zone, SLA days, evidence limits and audit retention. Old settings links open this form. Inactive notification and security controls have been removed. Existing stored values remain.
 - Retest Pending now shows only records ready for retest. Open includes triaged findings and fixes awaiting verification. This can increase counts and asset risk scores.
 - Team reports fetch member counts in one query. Both PDF exports share a layout. CSV exports mark potential formulas as text.
 - Run `make migrate` in `backend/` before creating assets or vulnerabilities. Locked yearly counters prevent duplicate codes during parallel creation.

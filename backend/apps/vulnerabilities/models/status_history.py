@@ -8,6 +8,7 @@ User = get_user_model()
 
 class VulnerabilityStatusHistory(models.Model):
     vulnerability = models.ForeignKey(Vulnerability, on_delete=models.CASCADE, related_name='status_history')
+    previous_due_date = models.DateTimeField(null=True, editable=False)
     old_status = models.CharField(max_length=50, blank=True)
     new_status = models.CharField(max_length=50)
     changed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)

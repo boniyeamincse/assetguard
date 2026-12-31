@@ -12,6 +12,13 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.9 | Codex | finished
+
+- Done: migrated isolated PostgreSQL to vulnerabilities.0007 and passed 242 tests. Checked the form at 390 and 1366 pixels in Chromium and saved a support email and a high severity deadline.
+- Good to know: settings middleware adds one query on authenticated requests. With external stylesheets blocked the shared profile menu covers content. See defect 20 when testing step 1.10. The deadline tests include a daylight saving transition.
+- Not tested: production data or other browsers.
+- Next: step 1.10, offline interface and first overview.
+
 ## 2026-12-31 | step 1.8 | Codex | finished
 
 - Done: reproduced all five defects on isolated PostgreSQL. Team reports dropped from 18 and 108 queries to 8 for both sizes. Twenty concurrent creations produced distinct codes in each app. Checked text and pagination in both PDF exports.
@@ -75,12 +82,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: the audit table refuses UPDATE and DELETE. A retention job needs a migration that changes the trigger.
 - Good to know: `EMAIL_ENABLED` hides everything about email until a server is set. `patch` on a base test class does not reach its subclasses.
 - Not done or not tested: a real mail server; the Docker image was not rebuilt.
-
-## 2026-12-31 | step 1.3, more user management | Claude Opus 5.6 | finished
-
-- Done: User Management menu, totals, filters, CSV export, bulk actions, sign out everywhere, clearer delete page.
-- Good to know: the owner wants work to stay inside the module they name. Ask before changing another one.
-- Good to know: pages about a user need `context_object_name = 'user_obj'`. Django's default, `user`, replaces the signed-in user in the header.
-- Good to know: a test run that was stopped leaves its database behind. Run `manage.py test --noinput`.
-- Good to know: a page cannot replace a block of an included template, so `page_title` is in `base.html`.
-- Not done or not tested: importing users from a file.

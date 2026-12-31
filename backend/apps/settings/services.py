@@ -1,31 +1,56 @@
+from dataclasses import asdict, dataclass
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.audit.services import record
 from core.permissions import require
 
+from .forms import SettingsForm
 from .models import SystemSetting
 
-# Only non-secret options currently exposed on the settings pages.
-OPTIONS = {
-    'app_name': ('string', 'Application name'),
-    'app_version': ('string', 'Application version'),
-    'organization': ('string', 'Organization name'),
-    'support_email': ('string', 'Support email'),
-    'enable_email_notifications': ('boolean', ''),
-    'enable_system_notifications': ('boolean', ''),
-    'critical_bug_threshold_days': ('integer', ''),
-    'session_timeout_seconds': ('integer', ''),
-    'force_https': ('boolean', ''),
-    'allow_user_registration': ('boolean', ''),
-}
+
+@dataclass(frozen=True)
+class SiteSettings:
+    app_name: str = settings.PRODUCT_NAME
+    app_version: str = '2.0'
+    organization: str = ''
+    support_email: str = ''
+    time_zone: str = settings.TIME_ZONE
+    sla_critical_days: int = 2
+    sla_high_days: int = 7
+    sla_medium_days: int = 15
+    sla_low_days: int = 30
+    evidence_mb: int = 5
+    audit_retention_days: int = 365
+
+
+def get_settings():
+    fields = SettingsForm.base_fields
+    values = {}
+    for key, value in SystemSetting.objects.filter(key__in=fields).values_list('key', 'value'):
+        try:
+            values[key] = fields[key].clean(value)
+        except ValidationError:
+            # A malformed legacy option must not prevent access to the repair form.
+            continue
+    return SiteSettings(**values)
 
 
 @transaction.atomic
 def save_settings(actor, **changes):
     require(actor, 'settings.manage')
-    for key, value in sorted(changes.items()):
-        kind, description = OPTIONS[key]
-        value = str(value)
+    fields = SettingsForm.base_fields
+    if changes.keys() - fields.keys():
+        raise ValidationError('Unknown setting.')
+    defaults = asdict(SiteSettings())
+    for key, raw in sorted(changes.items()):
+        value = str(fields[key].clean(raw))
+        if value == str(defaults[key]) and not SystemSetting.objects.filter(key=key).exists():
+            continue
+        kind = 'integer' if isinstance(defaults[key], int) else 'string'
+        description = fields[key].label or key.replace('_', ' ').capitalize()
         setting, created = SystemSetting.objects.select_for_update().get_or_create(
             key=key, defaults={'setting_type': kind, 'description': description, 'value': value}
         )
@@ -34,5 +59,6 @@ def save_settings(actor, **changes):
         old = None if created else {'value': setting.value}
         if not created:
             setting.value = value
-            setting.save(update_fields=['value', 'updated_at'])
+            setting.setting_type = kind
+            setting.save(update_fields=['value', 'setting_type', 'updated_at'])
         record(actor, 'setting.updated', setting, label=key, old=old, new={'value': value})

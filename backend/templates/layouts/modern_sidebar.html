@@ -5,7 +5,7 @@
     <div class="sidebar-header">
         <div class="sidebar-brand">
             <img class="brand-icon" src="{% static 'images/logo.svg' %}" alt="">
-            <span class="brand-text">{{ product_name }}</span>
+            <span class="brand-text">{{ request.site.app_name }}</span>
         </div>
         <button id="sidebar-close" class="sidebar-close-btn" aria-label="Close sidebar">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +137,7 @@
             {% can 'settings.manage' as manages_settings %}
             {% if manages_settings %}
             <li class="nav-item">
-                <button class="nav-link dropdown-toggle" data-toggle="settings-menu">
+                <button class="nav-link dropdown-toggle{% if request.resolver_match.app_name == 'settings' %} open{% endif %}" data-toggle="settings-menu">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -147,12 +147,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <ul id="settings-menu" class="submenu">
-                    {% if manages_settings %}<li><a href="{% url 'settings:platform_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'platform_settings' %}active{% endif %}">Platform</a></li>{% endif %}
+                <ul id="settings-menu" class="submenu{% if request.resolver_match.app_name == 'settings' %} open{% endif %}">
                     {% if manages_settings %}<li><a href="{% url 'settings:general_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'general_settings' %}active{% endif %}">General Settings</a></li>{% endif %}
                     {% if manages_settings %}<li><a href="{% url 'settings:server_monitor' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'server_monitor' %}active{% endif %}">Server Monitor</a></li>{% endif %}
-                    {% if manages_settings %}<li><a href="{% url 'settings:notification_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'notification_settings' %}active{% endif %}">Notifications</a></li>{% endif %}
-                    {% if manages_settings %}<li><a href="{% url 'settings:security_settings' %}" class="submenu-link {% if request.resolver_match.app_name == 'settings' and request.resolver_match.url_name == 'security_settings' %}active{% endif %}">Security</a></li>{% endif %}
                 </ul>
             </li>
             {% endif %}
@@ -161,7 +158,8 @@
 
     <!-- Sidebar Footer -->
     <div class="sidebar-footer">
-        <div class="footer-text">{{ product_name }} v2.0</div>
+        <div class="footer-text">{{ request.site.organization|default:request.site.app_name }} v{{ request.site.app_version }}</div>
+        {% if request.site.support_email %}<a class="small" href="mailto:{{ request.site.support_email }}">Contact support</a>{% endif %}
     </div>
 </div>
 

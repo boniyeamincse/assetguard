@@ -36,7 +36,8 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Bug type classification
 - Severity and priority assignment
 - Status workflow management
-- Evidence uploads of up to 5 MB each. Choose JPG, PNG, GIF, PDF, UTF-8 TXT or CSV, DOCX or XLSX. Convert older DOC files to DOCX before uploading.
+- Deadlines use calendar days from creation or reopening. Higher severity can shorten a deadline. Lower severity never extends it.
+- Evidence uploads of up to 5 MB each by default. Check the upload form for your organisation’s limit. Choose JPG, PNG, GIF, PDF, UTF-8 TXT or CSV, DOCX or XLSX. Convert older DOC files to DOCX before uploading.
 - Use the vulnerability page to download or remove evidence. Removing a file hides it from the list and disables the download link. The file and audit history are retained.
 - Comment and discussion threads
 - Retest workflow and results
@@ -49,9 +50,13 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - CSV export functionality
 - Print-ready reports
 
+### Settings
+- Open Settings → General Settings to change the sidebar identity, support email, time zone, SLA days, evidence limit and audit retention.
+- By default, critical findings have 2 days, high 7, medium 15 and low 30. Informational findings have no deadline. Settings changes leave existing deadlines intact.
+
 ### Audit
-- Audit log page for people with that permission
-- Recording of application actions is not implemented yet
+- Only Super Admins can view the activity log.
+- Settings changes are recorded. The cleanup command respects the configured retention period and keeps at least one calendar year.
 
 ## Security Features
 

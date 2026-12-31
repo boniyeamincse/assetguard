@@ -12,6 +12,8 @@ from zlib import error as ZlibError
 from django.core.exceptions import ValidationError
 from PIL import Image
 
+from apps.settings.services import get_settings
+
 MAX_BYTES = 5 * 1024 * 1024
 IMAGE_FORMATS = {'.jpg': 'JPEG', '.png': 'PNG', '.gif': 'GIF'}
 OFFICE_PARTS = {
@@ -115,9 +117,11 @@ def validate_upload(file):
     if extension not in MIME_TYPES:
         raise ValidationError('Choose a supported evidence file type.')
     file.seek(0)
-    data = file.read(MAX_BYTES + 1)
-    if not data or len(data) > MAX_BYTES:
-        raise ValidationError('Choose a nonempty file no larger than 5 MB.')
+    mb = get_settings().evidence_mb
+    limit = mb * 1024 * 1024
+    data = file.read(limit + 1)
+    if not data or len(data) > limit:
+        raise ValidationError(f'Choose a nonempty file no larger than {mb} MB.')
     try:
         if extension in IMAGE_FORMATS:
             _image(data, extension)

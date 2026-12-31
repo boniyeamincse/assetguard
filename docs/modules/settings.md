@@ -23,8 +23,7 @@ The default deadline for high severity is 7 days. The organisation changes it to
 
 | Page | Purpose |
 |---|---|
-| General | Organisation and time zone |
-| Deadlines, notifications, scan profiles | How work is handled |
+| General | Application name and version, organisation, support contact, time zone, SLA days, evidence and audit retention |
 | System health | `/settings/server-monitor/` |
 
 ## Rules
@@ -36,9 +35,11 @@ The default deadline for high severity is 7 days. The organisation changes it to
 ## Works with
 
 - **[vulnerabilities](vulnerabilities.md):** deadline days
-- **[notifications](notifications.md):** reminders
+- **[vulnerabilities](vulnerabilities.md):** evidence upload limit
 - **[audit](audit.md):** records every change
 
 ## Progress
 
-The activity log records changed settings. Several options still have no effect. See defect 16 in [known defects](../development/known-defects.md). Step 1.9 in [phase 1](../development/plan/phase-1.md).
+General Settings handles the old Platform, Security and Notification URLs. Existing unused keys stay in the database. Django admin directs edits to the same validated form. Changes are audited. Only users with `settings.manage` can save changes.
+
+The sidebar shows the application name, version, organisation and optional support link. Signed-in pages use the configured time zone, initially the deployment time zone. SLA days default to 2, 7, 15 and 30 from critical to low. Informational findings have no initial deadline. Evidence defaults to 5 MB per upload and can be reduced to 1 MB. Audit retention defaults to 365 days with a minimum of one calendar year enforced by PostgreSQL.

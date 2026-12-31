@@ -21,6 +21,8 @@ from apps.vulnerabilities.selectors.vulnerabilities import due_for_auto_close
 from apps.vulnerabilities.services.records import assignment, record_assignment
 from core.permissions import require
 
+from .deadlines import deadline
+
 AUTO_CLOSE_AFTER = timedelta(days=10)
 
 
@@ -108,6 +110,7 @@ def _apply_dates(item, target, actor, reason, until):
         item.is_auto_closed = False
         item.resolution_note = ''
         if target == 'reopened':
+            item.due_date = deadline(item.severity, now)
             transaction.on_commit(partial(notify_bug_reopened, item, actor))
 
 
@@ -129,6 +132,7 @@ def transition(pk, target, actor, *, reason='', until=None, result=None, user=No
     updated = {'status': target}
     if item.risk_accepted_until or until:
         previous['risk_accepted_until'] = item.risk_accepted_until
+    previous_due_date = item.due_date if target == 'reopened' else None
     _apply_dates(item, target, actor, reason, until)
     if 'risk_accepted_until' in previous:
         updated['risk_accepted_until'] = item.risk_accepted_until
@@ -136,6 +140,7 @@ def transition(pk, target, actor, *, reason='', until=None, result=None, user=No
     item.save()
     VulnerabilityStatusHistory.objects.create(
         vulnerability=item,
+        previous_due_date=previous_due_date,
         old_status=old,
         new_status=target,
         changed_by=actor,

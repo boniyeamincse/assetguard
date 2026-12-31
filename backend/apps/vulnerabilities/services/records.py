@@ -5,6 +5,8 @@ from apps.notifications.services import notify_critical_bug_created
 from apps.vulnerabilities.models import Vulnerability, VulnerabilityComment
 from core.permissions import require
 
+from .deadlines import apply_severity_change
+
 ASSIGNMENT = ('assigned_to_id', 'assigned_team_id')
 DETAILS = ('asset_id', 'priority', 'due_date', 'bug_type', 'cvss_score')
 
@@ -36,8 +38,10 @@ def save_vulnerability(actor, form):
 
     before = Vulnerability.objects.select_for_update().get(pk=item.pk)
     require(actor, 'vulnerabilities.triage', before)
+    item.due_date = before.due_date
     if before.severity != item.severity:
         require(actor, 'vulnerabilities.change_severity', before)
+        apply_severity_change(before, item)
         record(
             actor,
             'vulnerability.severity_changed',
@@ -55,7 +59,7 @@ def save_vulnerability(actor, form):
         record(
             actor, 'vulnerability.updated', item, label=item.vulnerability_code, old=old, new=new or {'fields': fields}
         )
-    item.save(update_fields=list(form.fields) + ['updated_at'])
+    item.save(update_fields=list(form.fields) + ['due_date', 'updated_at'])
     return item
 
 

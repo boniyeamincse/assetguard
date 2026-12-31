@@ -1,5 +1,14 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.3, more user management | Claude Opus 5.6 | finished
+
+- Done: User Management menu, totals, filters, CSV export, bulk actions, sign out everywhere, clearer delete page.
+- Good to know: the owner wants work to stay inside the module they name. Ask before changing another one.
+- Good to know: pages about a user need `context_object_name = 'user_obj'`. Django's default, `user`, replaces the signed-in user in the header.
+- Good to know: a test run that was stopped leaves its database behind. Run `manage.py test --noinput`.
+- Good to know: a page cannot replace a block of an included template, so `page_title` is in `base.html`.
+- Not done or not tested: importing users from a file.
+
 ## 2026-12-31 | step 1.3 | Claude Opus 5.6 | finished
 
 - Done: editable roles, permission catalog and policy, a role for each team member, pages for all of it.

@@ -51,6 +51,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.settings.middleware.site_settings',
     'django.contrib.messages.middleware.MessageMiddleware',
     'apps.accounts.middleware.PasswordChangeRequiredMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',

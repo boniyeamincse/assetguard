@@ -142,6 +142,9 @@ Add `requires_review`, on by default, in phase 4.
 | Lengthen `affected_url` to 2,000 characters | Real URLs exceed the current 200 |
 | Change `asset` from cascade to protect | Deleting an asset must not erase its vulnerabilities; assets are retired instead |
 
+### `vulnerabilities_vulnerabilitystatushistory`
+Step 1.9 adds nullable `previous_due_date` on reopening. The latest reopening time starts the current SLA period. Before the first reopening the period starts at vulnerability creation.
+
 ### `vulnerabilities_retestresult`
 Add `scan` and the result `inconclusive`.
 

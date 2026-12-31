@@ -1,9 +1,8 @@
 import sys
+from dataclasses import asdict
 from datetime import timedelta
 
 import psutil
-from django import get_version as django_version
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.shortcuts import redirect, render
@@ -11,7 +10,7 @@ from django.utils import timezone
 
 from core.permissions.views import permission_required
 
-from .models import SystemSetting
+from .forms import SettingsForm
 from .services import save_settings
 
 User = get_user_model()
@@ -24,77 +23,25 @@ def settings_index(request):
 
 
 @permission_required('settings.manage')
-def platform_settings(request):
-    """Platform overview and environment settings"""
-    if request.method == 'POST':
-        app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
-        app_version = request.POST.get('app_version', '2.0')
-        organization = request.POST.get('organization', '')
-        support_email = request.POST.get('support_email', '')
-
-        save_settings(
-            request.user,
-            app_name=app_name,
-            app_version=app_version,
-            organization=organization,
-            support_email=support_email,
-        )
-
-        messages.success(request, 'Platform settings updated successfully!')
-        return redirect('settings:platform_settings')
-
-    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
-
-    context = {
-        'platform_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
-        'platform_version': settings_dict.get('app_version', '2.0'),
-        'organization': settings_dict.get('organization', ''),
-        'support_email': settings_dict.get('support_email', ''),
-        'current_user': request.user,
-        'django_version': django_version(),
-        'python_version': sys.version.split()[0],
-    }
-
-    return render(request, 'settings/platform_settings.html', context)
-
-
-@permission_required('settings.manage')
 def general_settings(request):
-    """General system settings"""
+    initial = asdict(request.site)
     if request.method == 'POST':
-        app_name = request.POST.get('app_name', settings.PRODUCT_NAME)
-        app_version = request.POST.get('app_version', '2.0')
-        organization = request.POST.get('organization', '')
-        support_email = request.POST.get('support_email', '')
-
-        save_settings(
-            request.user,
-            app_name=app_name,
-            app_version=app_version,
-            organization=organization,
-            support_email=support_email,
-        )
-
-        messages.success(request, 'Settings updated successfully!')
-        return redirect('settings:general_settings')
-
-    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
-
-    context = {
-        'app_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
-        'app_version': settings_dict.get('app_version', '2.0'),
-        'organization': settings_dict.get('organization', ''),
-        'support_email': settings_dict.get('support_email', ''),
-        'current_user': request.user,
-    }
-
-    return render(request, 'settings/general_settings.html', context)
+        changes = {key: request.POST[key] for key in initial if key in request.POST}
+        form = SettingsForm({**initial, **changes})
+        if form.is_valid() and changes:
+            save_settings(request.user, **{key: form.cleaned_data[key] for key in changes})
+            messages.success(request, 'Settings saved.')
+            return redirect('settings:general_settings')
+        if not changes:
+            form.add_error(None, 'No supported settings were submitted.')
+    else:
+        form = SettingsForm(initial=initial)
+    return render(request, 'settings/general_settings.html', {'form': form}, status=422 if form.errors else 200)
 
 
 @permission_required('settings.manage')
 def server_monitor(request):
     """Server monitoring page"""
-    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
 
     # Get system information
     cpu_percent = psutil.cpu_percent(interval=1)
@@ -117,69 +64,11 @@ def server_monitor(request):
         'total_users': total_users,
         'active_users': active_users,
         'last_hour_logins': last_hour_logins,
-        'python_version': __import__('sys').version.split()[0],
+        'python_version': sys.version.split()[0],
         'server_uptime': timezone.now(),
-        'app_name': settings_dict.get('app_name', settings.PRODUCT_NAME),
-        'app_version': settings_dict.get('app_version', '2.0'),
-        'organization': settings_dict.get('organization', ''),
+        'app_name': request.site.app_name,
+        'app_version': request.site.app_version,
+        'organization': request.site.organization,
     }
 
     return render(request, 'settings/server_monitor.html', context)
-
-
-@permission_required('settings.manage')
-def notification_settings(request):
-    """Notification settings"""
-    if request.method == 'POST':
-        enable_email = request.POST.get('enable_email') == 'on'
-        enable_system = request.POST.get('enable_system') == 'on'
-        critical_threshold = request.POST.get('critical_threshold', '7')
-
-        save_settings(
-            request.user,
-            enable_email_notifications=enable_email,
-            enable_system_notifications=enable_system,
-            critical_bug_threshold_days=critical_threshold,
-        )
-
-        messages.success(request, 'Notification settings updated!')
-        return redirect('settings:notification_settings')
-
-    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
-
-    context = {
-        'enable_email': settings_dict.get('enable_email_notifications', 'True') == 'True',
-        'enable_system': settings_dict.get('enable_system_notifications', 'True') == 'True',
-        'critical_threshold': settings_dict.get('critical_bug_threshold_days', '7'),
-    }
-
-    return render(request, 'settings/notification_settings.html', context)
-
-
-@permission_required('settings.manage')
-def security_settings(request):
-    """Security and access control settings"""
-    if request.method == 'POST':
-        session_timeout = request.POST.get('session_timeout', '3600')
-        force_https = request.POST.get('force_https') == 'on'
-        allow_registration = request.POST.get('allow_registration') == 'on'
-
-        save_settings(
-            request.user,
-            session_timeout_seconds=session_timeout,
-            force_https=force_https,
-            allow_user_registration=allow_registration,
-        )
-
-        messages.success(request, 'Security settings updated!')
-        return redirect('settings:security_settings')
-
-    settings_dict = {s.key: s.value for s in SystemSetting.objects.all()}
-
-    context = {
-        'session_timeout': settings_dict.get('session_timeout_seconds', '3600'),
-        'force_https': settings_dict.get('force_https', 'False') == 'True',
-        'allow_registration': settings_dict.get('allow_user_registration', 'False') == 'True',
-    }
-
-    return render(request, 'settings/security_settings.html', context)

@@ -26,7 +26,6 @@ class VulnerabilityForm(forms.ModelForm):
             'steps_to_reproduce',
             'impact',
             'recommendation',
-            'due_date',
             'assigned_to',
             'assigned_team',
         ]

@@ -3,6 +3,7 @@ from django.contrib import admin
 from core.permissions import can
 
 from .models import RetestResult, Vulnerability, VulnerabilityComment, VulnerabilityEvidence, VulnerabilityStatusHistory
+from .services.deadlines import apply_severity_change
 
 
 @admin.register(Vulnerability)
@@ -11,7 +12,7 @@ class VulnerabilityAdmin(admin.ModelAdmin):
 
     list_filter = ('severity', 'priority', 'status', 'bug_type', 'created_at')
     search_fields = ('vulnerability_code', 'title', 'description')
-    readonly_fields = ('status', 'fixed_at', 'closed_at', 'vulnerability_code', 'created_at', 'updated_at')
+    readonly_fields = ('due_date', 'status', 'fixed_at', 'closed_at', 'vulnerability_code', 'created_at', 'updated_at')
     fieldsets = (
         ('Identification', {'fields': ('vulnerability_code', 'title', 'asset', 'description')}),
         ('Classification', {'fields': ('bug_type', 'severity', 'priority')}),
@@ -32,6 +33,12 @@ class VulnerabilityAdmin(admin.ModelAdmin):
         ('Status & Dates', {'fields': ('status', 'due_date', 'fixed_at', 'closed_at')}),
         ('Timestamps', {'fields': ('created_at', 'updated_at')}),
     )
+
+    def save_model(self, request, obj, form, change):
+        if change and 'severity' in form.changed_data:
+            before = self.get_queryset(request).get(pk=obj.pk)
+            apply_severity_change(before, obj)
+        super().save_model(request, obj, form, change)
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)

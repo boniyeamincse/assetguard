@@ -27,7 +27,7 @@ A module changes only its own tables. Other modules call its services and select
 | [vulnerabilities](vulnerabilities.md) | Vulnerabilities, status, evidence, comments | Yes | transition, change severity, record finding |
 | [audit](audit.md) | Audit entries | Yes | `record()` |
 | [notifications](notifications.md) | In-app messages, optional email | Yes | `notify()` |
-| [settings](settings.md) | Typed organisation settings, SLA days | Partly | get, update |
+| [settings](settings.md) | Typed organisation settings, SLA days | Yes | get, update |
 | [dashboard](dashboard.md) | Overview pages and daily snapshots | Basic | take snapshot |
 | [reports](reports.md) | PDF and CSV output | Yes | build report |
 | [targets](targets.md) | Targets, approval, exclusions | No | create, approve, revoke |
