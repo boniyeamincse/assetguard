@@ -44,6 +44,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - New Docker installations get a random administrator password instead of `admin123`. Existing installations keep their password: change it if it is still `admin123`.
 
 ### Added
+- An end date for accounts. After that day the user can no longer sign in.
+- A list of accounts that nobody has used for 90 days.
 - Choose the teams of a new user, and the role in them, while creating the user.
 - Activity Log: who signed in, and who changed which user, role or team. Entries cannot be changed or deleted, even in the database.
 - User Management menu: all users, add user, inactive users, roles and permissions, teams.

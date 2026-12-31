@@ -101,7 +101,15 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-12 mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.expires_on.id_for_label }}" class="form-label">{{ form.expires_on.label }} <span class="text-muted">(optional)</span></label>
+                            {{ form.expires_on }}
+                            {% if form.expires_on.errors %}
+                            <div class="alert alert-danger small mt-1">{{ form.expires_on.errors.0 }}</div>
+                            {% endif %}
+                            <small class="text-muted">The last day this person can sign in, for example for an intern.</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
                             <label for="{{ form.designation.id_for_label }}" class="form-label">{{ form.designation.label }}</label>
                             {{ form.designation }}
                             {% if form.designation.errors %}

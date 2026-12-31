@@ -84,11 +84,14 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Active</strong></label>
                         <p>
-                            {% if user_obj.is_active %}
+                            {% if user_obj.is_active and user_obj.has_expired %}
+                            <span class="badge bg-warning text-dark fs-6"><i class="fas fa-clock me-1"></i> Expired</span>
+                            {% elif user_obj.is_active %}
                             <span class="badge bg-success fs-6"><i class="fas fa-check me-1"></i> Yes</span>
                             {% else %}
                             <span class="badge bg-danger fs-6"><i class="fas fa-times me-1"></i> No</span>
                             {% endif %}
+                            {% if user_obj.expires_on %}<span class="small text-muted ms-1">{% if user_obj.has_expired %}ended{% else %}until{% endif %} {{ user_obj.expires_on|date:"M d, Y" }}</span>{% endif %}
                         </p>
                     </div>
                 </div>

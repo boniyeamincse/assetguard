@@ -78,7 +78,7 @@ def add_members(*, actor, team_id, users, role):
     """Add people with one role. Present members keep the role they have. Returns who was added."""
     team = _get_team(actor, team_id, 'teams.manage')
     _require_team_role(actor, role, team)
-    if not all(user.is_active for user in users):
+    if not all(user.is_active and not user.has_expired for user in users):
         raise ValidationError('Only active users can join a team.')
     present = set(team.memberships.values_list('user_id', flat=True))
     added = [user for user in users if user.pk not in present]

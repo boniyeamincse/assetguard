@@ -107,9 +107,10 @@
                 <ul id="people-menu" class="submenu{% if request.resolver_match.app_name == 'teams' or request.resolver_match.app_name == 'audit' or 'accounts:user_' in request.resolver_match.view_name or 'accounts:role_' in request.resolver_match.view_name %} open{% endif %}">
                     {% with page=request.resolver_match.view_name %}
                     {% if manages_users %}
-                    <li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if page == 'accounts:user_detail' or page == 'accounts:user_edit' or page == 'accounts:user_delete' or page == 'accounts:user_list' and request.GET.active != 'inactive' %}active{% endif %}">All Users</a></li>
+                    <li><a href="{% url 'accounts:user_list' %}" class="submenu-link {% if page == 'accounts:user_detail' or page == 'accounts:user_edit' or page == 'accounts:user_delete' or page == 'accounts:user_list' and request.GET.active != 'inactive' and request.GET.active != 'unused' %}active{% endif %}">All Users</a></li>
                     <li><a href="{% url 'accounts:user_create' %}" class="submenu-link {% if page == 'accounts:user_create' %}active{% endif %}">Add User</a></li>
                     <li><a href="{% url 'accounts:user_list' %}?active=inactive" class="submenu-link {% if page == 'accounts:user_list' and request.GET.active == 'inactive' %}active{% endif %}">Inactive Users</a></li>
+                    <li><a href="{% url 'accounts:user_list' %}?active=unused" class="submenu-link {% if page == 'accounts:user_list' and request.GET.active == 'unused' %}active{% endif %}">Unused Accounts</a></li>
                     {% endif %}
                     {% if manages_roles %}<li><a href="{% url 'accounts:role_list' %}" class="submenu-link {% if page == 'accounts:role_list' or page == 'accounts:role_create' or page == 'accounts:role_edit' or page == 'accounts:role_delete' %}active{% endif %}">Roles &amp; Permissions</a></li>{% endif %}
                     {% if views_teams %}<li><a href="{% url 'teams:team_list' %}" class="submenu-link {% if request.resolver_match.app_name == 'teams' %}active{% endif %}">Teams</a></li>{% endif %}

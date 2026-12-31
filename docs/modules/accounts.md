@@ -94,6 +94,8 @@ All of these except the profile are in the **User Management** menu. Each person
 |---|---|
 | Find users | The list: search, or filter by role, status and department. The boxes at the top are filters too |
 | See who never signed in, or still has a temporary password | The boxes at the top of the list |
+| Find accounts nobody has used for 90 days | Menu > Unused Accounts. Deactivate those that are no longer needed |
+| Let access end on a date, for example for an intern | "Access ends on" when adding or editing the user. They can sign in on that day, and are signed out after it |
 | Add a user, and put them into teams at once | Menu > Add User |
 | Edit details or the role, see access and teams | The buttons in each row, or the user's page |
 | Reset a password | The user's page. A temporary password is shown once |
@@ -121,6 +123,7 @@ Deactivate people who leave. Delete only accounts made by mistake.
 - An email belongs to one user only
 - A password set by an administrator is temporary: the user must change it after signing in
 - Changing your own email needs your current password
+- A Super Admin account cannot have an end date, so that the last administrator does not disappear
 - After 5 failed sign-ins to one account from one address, wait 15 minutes. One account or one address alone is limited after 50
 
 ## For developers

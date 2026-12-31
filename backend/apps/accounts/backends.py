@@ -7,7 +7,10 @@ from apps.accounts.services.sign_in import is_limited
 
 
 class EmailBackend(ModelBackend):
-    """Sign in with an email or a username."""
+    """Sign in with an email or a username, until the account's end date.
+
+    Django also asks this backend for the user of every request, so an expired account is signed out at once.
+    """
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         if not username or password is None:
@@ -23,3 +26,6 @@ class EmailBackend(ModelBackend):
         if user.check_password(password) and self.user_can_authenticate(user):
             return user
         return None
+
+    def user_can_authenticate(self, user):
+        return super().user_can_authenticate(user) and not user.has_expired

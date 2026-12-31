@@ -45,6 +45,13 @@ def _require_another_super_admin(super_admins, user):
         raise ValidationError('At least one active Super Admin must remain.')
 
 
+def _check_end_date(user, changed):
+    if changed and user.has_expired:
+        raise ValidationError('The end date is in the past. To stop access now, deactivate the account.')
+    if user.expires_on and user.is_super_admin():
+        raise ValidationError('A Super Admin account cannot have an end date.')
+
+
 def _end_sessions(user):
     sessions = Session.objects.filter(expire_date__gt=timezone.now())
     ended = [session.pk for session in sessions.iterator() if session.get_decoded().get(SESSION_KEY) == str(user.pk)]
@@ -64,6 +71,7 @@ def create_user(*, actor, password, **details):
     require(actor, 'users.manage')
     user = User(**details, must_change_password=True)
     _require_account_role(actor, user.role)
+    _check_end_date(user, changed=True)
     user.set_password(password)
     user.save()
     record(actor, 'user.created', user, label=user.username, new=details)
@@ -97,6 +105,7 @@ def update_user(*, actor, user_id, changes):
         setattr(user, field, value)
     if loses_role:
         user.is_superuser = False  # otherwise the role would have no effect
+    _check_end_date(user, changed='expires_on' in new)
     user.save()
     _record_changes(actor, user, old, new)
     if deactivated:

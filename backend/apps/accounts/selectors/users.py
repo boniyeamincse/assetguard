@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from apps.accounts.models import Role
 from core.permissions.catalog import SUPER_ADMIN
@@ -7,8 +10,16 @@ from core.permissions.catalog import SUPER_ADMIN
 User = get_user_model()
 
 
+UNUSED_DAYS = 90
+
+
+def _usable():
+    """Accounts that can sign in today."""
+    return Q(is_active=True) & (Q(expires_on=None) | Q(expires_on__gte=timezone.localdate()))
+
+
 def active_users():
-    return User.objects.filter(is_active=True).order_by('first_name', 'username')
+    return User.objects.filter(_usable()).order_by('first_name', 'username')
 
 
 def active_super_admins():
@@ -18,7 +29,7 @@ def active_super_admins():
 def active_users_with(code):
     """Active users whose account role gives this permission for all records."""
     roles = Role.objects.filter(scope=Role.Scope.ALL, permissions__contains=[code])
-    return User.objects.filter(Q(role__in=roles) | Q(pk__in=active_super_admins()), is_active=True)
+    return User.objects.filter(Q(role__in=roles) | Q(pk__in=active_super_admins())).filter(_usable())
 
 
 def find_user(name):
@@ -30,16 +41,30 @@ def find_user(name):
 
 # The states offered as filters on the user list.
 STATES = {
-    'active': Q(is_active=True),
-    'inactive': Q(is_active=False),
-    'temporary': Q(is_active=True, must_change_password=True),
-    'never': Q(is_active=True, last_login=None),
+    'active': 'Active',
+    'inactive': 'Inactive',
+    'expired': 'Expired',
+    'temporary': 'Temporary password',
+    'never': 'Never signed in',
+    'unused': f'Unused for {UNUSED_DAYS} days',
 }
+
+
+def _in_state():
+    usable, long_ago = _usable(), timezone.now() - timedelta(days=UNUSED_DAYS)
+    return {
+        'active': usable,
+        'inactive': Q(is_active=False),
+        'expired': Q(is_active=True, expires_on__lt=timezone.localdate()),
+        'temporary': usable & Q(must_change_password=True),
+        'never': usable & Q(last_login=None),
+        'unused': usable & (Q(last_login__lt=long_ago) | Q(last_login=None, created_at__lt=long_ago)),
+    }
 
 
 def count_users():
     """The number of all users, and of the users in each state."""
-    return User.objects.aggregate(total=Count('pk'), **{name: Count('pk', filter=q) for name, q in STATES.items()})
+    return User.objects.aggregate(total=Count('pk'), **{name: Count('pk', filter=q) for name, q in _in_state().items()})
 
 
 def departments():
@@ -63,7 +88,7 @@ def search_users(search='', role='', active='', department=''):
     if role:
         queryset = queryset.filter(role_id=role)
     if active in STATES:
-        queryset = queryset.filter(STATES[active])
+        queryset = queryset.filter(_in_state()[active])
     if department:
         queryset = queryset.filter(department=department)
     return queryset

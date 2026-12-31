@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.forms import UserCreationForm as DjangoUserCreationForm
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.accounts.selectors.roles import account_roles, grantable
@@ -43,7 +44,22 @@ class RoleChoiceMixin:
         self.fields['role'].empty_label = None
 
 
-class UserCreationForm(RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm):
+class EndDateMixin:
+    def clean(self):
+        cleaned_data = super().clean()
+        end, role = cleaned_data.get('expires_on'), cleaned_data.get('role')
+        if end and 'expires_on' in self.changed_data and end < timezone.localdate():
+            self.add_error('expires_on', 'Choose today or a later day. To stop access now, deactivate the account.')
+        elif end and role and role.is_super_admin:
+            self.add_error('expires_on', 'A Super Admin account cannot have an end date.')
+        return cleaned_data
+
+
+def _end_date_input():
+    return forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'})
+
+
+class UserCreationForm(EndDateMixin, RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm):
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
     first_name = forms.CharField(
         required=True, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First Name'})
@@ -72,10 +88,11 @@ class UserCreationForm(RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm
             'phone',
             'department',
             'designation',
+            'expires_on',
             'password1',
             'password2',
         )
-        widgets = {'role': forms.Select(attrs={'class': 'form-select'})}
+        widgets = {'role': forms.Select(attrs={'class': 'form-select'}), 'expires_on': _end_date_input()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -84,7 +101,7 @@ class UserCreationForm(RoleChoiceMixin, UniqueEmailMixin, DjangoUserCreationForm
         self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirm Password'})
 
 
-class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
+class UserUpdateForm(EndDateMixin, RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = (
@@ -95,6 +112,7 @@ class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
             'phone',
             'department',
             'designation',
+            'expires_on',
             'is_active',
         )
         widgets = {
@@ -105,6 +123,7 @@ class UserUpdateForm(RoleChoiceMixin, UniqueEmailMixin, forms.ModelForm):
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'department': forms.TextInput(attrs={'class': 'form-control'}),
             'designation': forms.TextInput(attrs={'class': 'form-control'}),
+            'expires_on': _end_date_input(),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 

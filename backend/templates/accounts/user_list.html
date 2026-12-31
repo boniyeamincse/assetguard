@@ -26,6 +26,7 @@
     {% include 'accounts/_user_count.html' with label='Inactive' count=counts.inactive state='inactive' icon='fa-user-slash' only %}
     {% include 'accounts/_user_count.html' with label='Temporary password' count=counts.temporary state='temporary' icon='fa-key' only %}
     {% include 'accounts/_user_count.html' with label='Never signed in' count=counts.never state='never' icon='fa-hourglass-half' only %}
+    {% include 'accounts/_user_count.html' with label='Unused for 90 days' count=counts.unused state='unused' icon='fa-bed' only %}
 </div>
 
 <div class="card glass-card mb-4">
@@ -46,10 +47,9 @@
             <div class="col-md-2">
                 <select name="active" class="form-select" aria-label="Status">
                     <option value="">All Status</option>
-                    <option value="active" {% if current_active == 'active' %}selected{% endif %}>Active</option>
-                    <option value="inactive" {% if current_active == 'inactive' %}selected{% endif %}>Inactive</option>
-                    <option value="temporary" {% if current_active == 'temporary' %}selected{% endif %}>Temporary password</option>
-                    <option value="never" {% if current_active == 'never' %}selected{% endif %}>Never signed in</option>
+                    {% for state, label in states %}
+                    <option value="{{ state }}" {% if current_active == state %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
                 </select>
             </div>
             <div class="col-md-2">
@@ -112,12 +112,15 @@
                         </td>
                         <td>{{ person.department|default:"—" }}</td>
                         <td>
-                            {% if person.is_active %}
+                            {% if person.is_active and person.has_expired %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> Expired</span>
+                            {% elif person.is_active %}
                             <span class="badge bg-success"><i class="fas fa-check"></i> Active</span>
                             {% if person.must_change_password %}<div class="small text-muted">Temporary password</div>{% endif %}
                             {% else %}
                             <span class="badge bg-secondary"><i class="fas fa-ban"></i> Inactive</span>
                             {% endif %}
+                            {% if person.expires_on %}<div class="small text-muted">{% if person.has_expired %}Ended{% else %}Until{% endif %} {{ person.expires_on|date:"M d, Y" }}</div>{% endif %}
                         </td>
                         <td class="small text-muted">{{ person.last_login|date:"M d, Y"|default:"Never" }}</td>
                         <td class="text-end px-4 text-nowrap">

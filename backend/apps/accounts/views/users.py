@@ -14,7 +14,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.accounts.extensions import new_user_sections
 from apps.accounts.forms import BulkUserForm, UserCreationForm, UserUpdateForm
 from apps.accounts.selectors.roles import account_roles
-from apps.accounts.selectors.users import count_users, departments, search_users
+from apps.accounts.selectors.users import STATES, count_users, departments, search_users
 from apps.accounts.services.users import (
     change_many,
     create_user,
@@ -73,6 +73,7 @@ class UserListView(UserPermissionMixin, ListView):
         context['roles'] = account_roles()
         context['departments'] = departments()
         context['counts'] = count_users()
+        context['states'] = STATES.items()
         context['bulk_form'] = BulkUserForm(actor=self.request.user)
         context['current_department'] = self.request.GET.get('department', '')
         context['current_search'] = self.request.GET.get('search', '')
@@ -259,7 +260,7 @@ class UserExportView(UserPermissionMixin, View):
         writer = csv.writer(response)
         writer.writerow(
             ['Username', 'First name', 'Last name', 'Email', 'Role', 'Teams', 'Department', 'Designation', 'Phone']
-            + ['Active', 'Last sign-in', 'Created']
+            + ['Active', 'Access ends on', 'Last sign-in', 'Created']
         )
         for user in filtered_users(request.GET):
             teams = ', '.join(f'{item.team.team_name} ({item.role.name})' for item in user.memberships.all())
@@ -268,6 +269,11 @@ class UserExportView(UserPermissionMixin, View):
             last_login = user.last_login.isoformat(timespec='minutes') if user.last_login else 'Never'
             writer.writerow(
                 [_csv_text(value) for value in details]
-                + ['Yes' if user.is_active else 'No', last_login, user.created_at.date().isoformat()]
+                + [
+                    'Yes' if user.is_active and not user.has_expired else 'No',
+                    user.expires_on or '',
+                    last_login,
+                    user.created_at.date().isoformat(),
+                ]
             )
         return response
