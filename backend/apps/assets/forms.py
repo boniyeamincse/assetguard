@@ -35,3 +35,27 @@ class AssetForm(forms.ModelForm):
         limit_choices(self, 'project_owner', active_users())
         for name in ('software_team', 'security_team'):
             limit_choices(self, name, Team.objects.allowed(actor, 'teams.view'))
+
+
+class AssetChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, asset):
+        address = asset.domain or asset.server_ip
+        return f'{asset.asset_code} - {asset.asset_name}' + (f' ({address})' if address else '')
+
+
+class MergeForm(forms.Form):
+    target = AssetChoiceField(
+        queryset=Asset.objects.none(),
+        label='Asset to keep',
+        empty_label='Choose an asset',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    confirm = forms.BooleanField(
+        label='Both are the same machine or website. I understand that merging cannot be undone.',
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+
+    def __init__(self, *args, actor, source, **kwargs):
+        super().__init__(*args, **kwargs)
+        kept = Asset.objects.allowed(actor, 'assets.edit') & Asset.objects.allowed(actor, 'assets.view')
+        self.fields['target'].queryset = kept.exclude(pk=source.pk).exclude(status='retired').order_by('asset_code')

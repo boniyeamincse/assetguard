@@ -246,6 +246,48 @@ class MergeTests(TestCase):
             self.merge(User.objects.create_user('own', 'own@example.com', 'x', role=role))
 
 
+class MergePageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser('admin', 'admin@example.com', 'x')
+        cls.source, cls.target, cls.retired = (
+            Asset.objects.create(asset_name=name, asset_type='api', status=status)
+            for name, status in (('source', 'active'), ('target', 'active'), ('old', 'retired'))
+        )
+        cls.item = problem(cls.source)
+        cls.url = reverse('assets:asset_merge', args=[cls.source.pk])
+
+    def test_merges_and_opens_the_kept_asset(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(self.url, {'target': self.target.pk, 'confirm': 'on'})
+        self.assertRedirects(response, reverse('assets:asset_detail', args=[self.target.pk]))
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.asset, self.target)
+        self.assertEqual(self.client.get(self.url).status_code, 404)  # it cannot be merged twice
+
+    def test_wrong_choices_change_nothing(self):
+        self.client.force_login(self.admin)
+        for data in (
+            {'target': self.target.pk},
+            {'target': self.source.pk, 'confirm': 'on'},
+            {'target': self.retired.pk, 'confirm': 'on'},
+            {'confirm': 'on'},
+        ):
+            with self.subTest(data=data):
+                self.assertEqual(self.client.post(self.url, data).status_code, 200)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.asset, self.source)
+
+    def test_only_people_who_may_retire_can_open_it(self):
+        security = User.objects.create_user('security', 'security@example.com', 'x', role_id='security_team')
+        detail = reverse('assets:asset_detail', args=[self.source.pk])
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(detail), self.url)
+        self.client.force_login(security)
+        self.assertNotContains(self.client.get(detail), self.url)
+        self.assertEqual(self.client.post(self.url, {'target': self.target.pk, 'confirm': 'on'}).status_code, 403)
+
+
 class RetireTests(TestCase):
     @classmethod
     def setUpTestData(cls):

@@ -60,7 +60,7 @@ Design: [scanner engine](../../architecture/scanner-engine.md), [platform](../..
 
 ## 2.10 Discovery, target and scan pages
 
-**Build:** the target, scan, new scan and discovery pages in the [interface document](../../product/ui.md); progress through htmx, which stops when the scan ends; a page to merge two assets (`merge_assets()` exists); OV-10, OV-11, OV-12 and SC-1.
+**Build:** the target, scan, new scan and discovery pages in the [interface document](../../product/ui.md); progress through htmx, which stops when the scan ends; OV-10, OV-11, OV-12 and SC-1.
 
 **Tests:** permissions; every scan state, including partial with its reason; empty lists.
 

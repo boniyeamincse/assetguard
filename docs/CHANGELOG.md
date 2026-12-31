@@ -6,6 +6,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 
 ### Changed
 - An asset that has vulnerabilities can no longer be deleted. Retire it instead: its vulnerabilities and history are kept.
+- Two records of one machine or website can be merged from the asset page by people who may retire assets.
 - The asset page lists addresses and services. Updating copies the present domain and server IP there when they are valid addresses.
 - The dashboard is now an overview: open critical and high problems, overdue ones, open problems by severity and age, and the 10 assets with the highest risk. Every number opens the matching list. The profile card and recent activity were removed.
 - Severity has new colours, from dark to light red, that are easier to tell apart.

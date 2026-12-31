@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Merge Asset - {{ product_name }}{% endblock %}
+
+{% block page_title %}Merge Asset{% endblock %}
+
+{% block content %}
+<div class="page-title">Merge {{ object.asset_code }} - {{ object.asset_name }}</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <p>Use this when two records are the same machine or website.</p>
+                <ul>
+                    <li>Vulnerabilities with their history, addresses and services move to the asset you choose.</li>
+                    <li>{{ object.asset_code }} is retired and shows where its records went.</li>
+                    <li>The name, owner and teams of the asset you choose do not change. Its owner and teams will see the moved vulnerabilities.</li>
+                </ul>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.target.id_for_label }}">{{ form.target.label }}</label>
+                        {{ form.target }}
+                        {{ form.target.errors }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.confirm }}
+                        <label class="form-check-label" for="{{ form.confirm.id_for_label }}">{{ form.confirm.label }}</label>
+                        {{ form.confirm.errors }}
+                    </div>
+                    <button type="submit" class="btn btn-warning"><i class="fas fa-code-merge"></i> Merge</button>
+                    <a href="{% url 'assets:asset_detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

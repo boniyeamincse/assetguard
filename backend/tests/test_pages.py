@@ -57,6 +57,7 @@ class PageTests(TestCase):
             ('teams:team_delete', team),
             ('assets:asset_detail', asset),
             ('assets:asset_edit', asset),
+            ('assets:asset_merge', asset),
             ('assets:asset_delete', asset),
             ('assets:asset_bug_create', asset),
             ('vulnerabilities:vulnerability_detail', vulnerability),

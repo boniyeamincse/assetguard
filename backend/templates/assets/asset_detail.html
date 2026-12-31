@@ -10,12 +10,16 @@
 {% block content %}
 <main class="asset-page">
 {% can 'assets.edit' asset as edits %}
+{% can 'assets.retire' asset as retires %}
 {% can 'vulnerabilities.report' asset as reports_bugs %}
 <div class="ag-split-header">
     <h2 class="page-title">{{ asset.asset_code }} - {{ asset.asset_name }}</h2>
     <div>
         {% if edits %}
         <a href="{% url 'assets:asset_edit' asset.pk %}" class="btn btn-warning"><i class="fas fa-edit"></i> Edit</a>
+        {% endif %}
+        {% if retires and not asset.merged_into_id %}
+        <a href="{% url 'assets:asset_merge' asset.pk %}" class="btn btn-outline-secondary"><i class="fas fa-code-merge"></i> Merge</a>
         {% endif %}
         <a href="{% url 'assets:asset_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
     </div>

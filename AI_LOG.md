@@ -19,7 +19,8 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: use one transaction for each host in `record_observation()`. Holding several assets can make two scans wait for each other.
 - Good to know: `apps.assets` triggers `apps.vulnerabilities` through the signal `assets_merged`.
 - Good to know: the general part of `apps/targets/addresses.py` moved to `core/utilities/addresses.py`.
-- Not done: no page for merging (2.10). Nothing marks a service closed yet; the save stage of 2.7 must do it for ports it checked.
+- Done after the step, at the owner's request: the merge page, which was planned for 2.10.
+- Not done: nothing marks a service closed yet; the save stage of 2.7 must do it for ports it checked.
 - Next: step 2.7. It downloads Naabu; ask the owner first.
 
 ## 2027-01-01 | step 2.5 | Claude Opus 5.6 | finished

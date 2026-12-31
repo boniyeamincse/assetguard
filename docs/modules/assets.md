@@ -28,6 +28,7 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 |---|---|
 | Asset list | `/assets/` |
 | Asset detail | Risk score, vulnerabilities by severity, services, history |
+| Merge asset | Join two records of one machine or website, opened from the asset page |
 
 ## Rules
 
@@ -46,4 +47,4 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 
 ## Progress
 
-The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses, services, retiring and merging are built. Scans start filling them in step 2.7. Merging has no page yet; it comes in step 2.10 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).
+The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Parallel asset creation uses a locked yearly counter. Addresses, services, retiring and merging are built. Scans start filling them in step 2.7. The Merge button is on the asset page. Tables: [database design](../architecture/database.md).
