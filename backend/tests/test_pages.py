@@ -75,5 +75,9 @@ class PageTests(TestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 302)
 
+    def test_dashboard_does_not_claim_that_actions_are_logged(self):
+        self.client.force_login(self.admin)
+        self.assertNotContains(self.client.get(reverse('dashboard:dashboard')), 'securely logged')
+
     def test_login_page(self):
         self.assertEqual(self.client.get(reverse('accounts:login')).status_code, 200)

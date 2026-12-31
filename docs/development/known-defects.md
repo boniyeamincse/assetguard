@@ -13,7 +13,6 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 | 9 | vulnerabilities | A critical vulnerability added from an asset page notifies nobody (tested) | 1.8 |
 | 10 | vulnerabilities | The "open" filter leaves out `triaged` | 1.8 |
 | 11 | dashboard | "Top Risky Assets" shows the five newest assets, not the riskiest | 1.10 |
-| 12 | dashboard | States that all actions are logged, which is not true | 1.10 |
 | 13 | all lists | No query uses `select_related` or `prefetch_related`; the asset list ran 49 queries for 11 assets (tested) | 1.8 |
 | 14 | teams | Add and remove member fail with a server error when signed out (tested) | 1.4 |
 | 15 | teams | "Deleted successfully" is never shown, because Django 4 and later do not call the overridden `delete()` on POST | 1.8 |

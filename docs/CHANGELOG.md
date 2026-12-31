@@ -21,6 +21,7 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 - Documentation reorganised by topic and corrected where it described features that do not exist yet.
 
 ### Fixed
+- The dashboard no longer says that all actions are logged; the audit log is not finished yet.
 - Users can no longer take the email of another user, which broke sign-in for that person.
 - The start page opens the dashboard for signed-in users instead of the sign-in page.
 - The change password page shows why a password was refused, and the user list keeps its filters on the next page.
