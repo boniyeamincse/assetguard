@@ -12,9 +12,13 @@ from apps.targets.models import Target
 from apps.targets.selectors import scope_snapshot
 
 from .requests import cancel
-from .states import move
+from .states import back_to_queue, move
 
 WAIT = timedelta(minutes=1)
+
+
+class Lost(Exception):
+    """Another scanner has this scan now, or it has ended. Stop without changing anything."""
 
 
 class NotYet(Exception):
@@ -106,7 +110,7 @@ def _reserve(scan_id, addresses, *, or_wait):
         return True
     if not or_wait:
         return False
-    scan.resolved_addresses = []
+    scan.resolved_addresses, scan.started_at = [], None
     scan.stages.update(status=StageStatus.PENDING, done=0, total=0, started_at=None, finished_at=None, error_summary='')
     move(scan, ScanStatus.QUEUED)
     return False
@@ -122,28 +126,56 @@ def report_progress(stage, done, total):
     Stage.objects.filter(pk=stage.pk).update(done=done, total=total)
 
 
-def is_cancel_requested(scan_id):
-    return Scan.objects.filter(pk=scan_id, cancel_requested_at__isnull=False).exists()
+def beat(scan):
+    """Say that the scanner still works on this scan, every few seconds. Returns False if it was cancelled.
+
+    Raises Lost, or NotYet when the scan times of the target end. Use ``site_time`` around it.
+    """
+    mine = Scan.objects.filter(pk=scan.pk, status=ScanStatus.RUNNING, run_number=scan.run_number)
+    if not mine.update(heartbeat_at=timezone.now()):
+        raise Lost
+    now = Scan.objects.select_related('target').get(pk=scan.pk)
+    if now.cancel_requested_at:
+        return False
+    if opens := _opens_at(now.target, timezone.localtime()):
+        raise NotYet(opens)
+    return True
+
+
+@transaction.atomic
+def pause_scan(scan):
+    """Put a scan that must wait back in the queue. It continues where it stopped."""
+    found = Scan.objects.select_for_update().get(pk=scan.pk)
+    if found.status == ScanStatus.RUNNING and found.run_number == scan.run_number:
+        back_to_queue(found)
+
+
+def save_checkpoint(scan, data):
+    Scan.objects.filter(pk=scan.pk, run_number=scan.run_number).update(checkpoint=data)
 
 
 def start_stage(stage):
-    changed = Stage.objects.filter(pk=stage.pk, status=StageStatus.PENDING, scan__status=ScanStatus.RUNNING)
-    return bool(changed.update(status=StageStatus.RUNNING, started_at=timezone.now()))
+    mine = Stage.objects.filter(pk=stage.pk, scan__status=ScanStatus.RUNNING, scan__run_number=stage.scan.run_number)
+    return bool(mine.filter(status=StageStatus.PENDING).update(status=StageStatus.RUNNING, started_at=timezone.now()))
 
 
 def finish_stage(stage, status, error=''):
     """Record how a stage ended. ``error`` is shown to users, so it must not contain secrets."""
     if status not in (StageStatus.COMPLETED, StageStatus.FAILED, StageStatus.SKIPPED):
         raise ValueError(f'{status} is not the end of a stage')
-    open_stage = Stage.objects.filter(pk=stage.pk, status__in=(StageStatus.PENDING, StageStatus.RUNNING))
+    mine = Stage.objects.filter(pk=stage.pk, scan__run_number=stage.scan.run_number)
+    open_stage = mine.filter(status__in=(StageStatus.PENDING, StageStatus.RUNNING))
     open_stage.update(status=status, error_summary=error[:300], finished_at=timezone.now())
 
 
 @transaction.atomic
-def finish_scan(scan_id):
-    """End a running scan with the status its stages deserve (SCN-4). Does nothing if it has ended."""
-    scan = Scan.objects.select_for_update().get(pk=scan_id)
-    if scan.status != ScanStatus.RUNNING:
+def finish_scan(scan):
+    """End a running scan with the status its stages deserve (SCN-4).
+
+    Does nothing if it has ended, or if another scanner continues it.
+    """
+    run_number, scan = scan.run_number, Scan.objects.select_for_update().get(pk=scan.pk)
+    if scan.status != ScanStatus.RUNNING or scan.run_number != run_number:
         return scan
     stages = scan.stages.all()
     completed = {stage.name for stage in stages if stage.status == StageStatus.COMPLETED}

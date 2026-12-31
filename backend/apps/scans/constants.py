@@ -18,7 +18,7 @@ ACTIVE = (ScanStatus.QUEUED, ScanStatus.RUNNING)
 # Every permitted change. See "Scan states" in docs/architecture/platform.md.
 NEXT_STATUS = {
     ScanStatus.QUEUED: {ScanStatus.RUNNING, ScanStatus.CANCELLED},
-    # Back to the queue when it turns out that another scan is busy with the same host.
+    # Back to the queue when another scan is busy with the same host, the scan times end or the scanner stopped.
     ScanStatus.RUNNING: {
         ScanStatus.QUEUED,
         ScanStatus.COMPLETED,

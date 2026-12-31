@@ -48,7 +48,7 @@ class ScanTestCase(TargetTestCase):
         for stage, status in zip(scan.stages.all(), statuses, strict=False):
             services.start_stage(stage)
             services.finish_stage(stage, status)
-        return services.finish_scan(scan.pk)
+        return services.finish_scan(scan)
 
 
 class RequestTests(ScanTestCase):
@@ -148,8 +148,8 @@ class BeginTests(ScanTestCase):
                 running.refresh_from_db()
                 waiting.refresh_from_db()
                 self.assertEqual((running.status, waiting.status), ('running', 'cancelled'))
-                self.assertTrue(services.is_cancel_requested(running.pk))
-                self.assertEqual(services.finish_scan(running.pk).status, 'cancelled')
+                self.assertTrue(Scan.objects.get(pk=running.pk).cancel_requested_at)
+                self.assertEqual(services.finish_scan(running).status, 'cancelled')
                 self.assertIn('no longer approved', waiting.status_note)
                 if name == 'revoked':
                     targets.request_approval(actor=self.karim, target_id=target.pk)
@@ -232,7 +232,7 @@ class EndTests(ScanTestCase):
                 self.assertEqual(scan.status, expected)
                 self.assertEqual(bool(scan.status_note), expected != 'completed')
                 self.assertFalse(scan.stages.filter(status__in=('pending', 'running')).exists())
-                self.assertEqual(services.finish_scan(scan.pk).finished_at, scan.finished_at)
+                self.assertEqual(services.finish_scan(scan).finished_at, scan.finished_at)
 
     def test_cancel(self):
         waiting = self.request(self.approved())
@@ -299,7 +299,7 @@ class ReserveTests(ScanTestCase):
         scan = self.running(self.approved('a.example.com'))
         services.request_cancel(actor=self.karim, scan_id=scan.pk)
         services.reserve_addresses(scan, ['10.0.0.7'])
-        self.assertEqual(services.finish_scan(scan.pk).status, 'cancelled')
+        self.assertEqual(services.finish_scan(scan).status, 'cancelled')
 
     def test_the_builtin_profile_exists(self):
         self.assertTrue(Profile.objects.get(name='Discovery').is_builtin)

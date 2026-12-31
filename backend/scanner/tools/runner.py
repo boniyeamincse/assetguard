@@ -7,7 +7,9 @@ are limited.
 import contextlib
 import logging
 import os
+import pwd
 import selectors
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -24,6 +26,7 @@ logger = logging.getLogger(__name__)
 CHUNK = 64 * 1024
 STDERR_KEPT = 4 * 1024
 POLL = 0.2  # seconds
+PREFIX = 'assetguard-'
 GRACE = 2  # seconds between asking a tool to stop and killing it
 # Both replace themselves with the next program, so the process number stays the same.
 SETPRIV, PRLIMIT = '/usr/bin/setpriv', '/usr/bin/prlimit'
@@ -38,20 +41,22 @@ class ToolRun:
     """One run of a tool. Loop over it to get the observations while the tool works.
 
     Raises ToolFailed after the last observation if the tool did not finish properly. Leaving the loop early stops
-    the tool. ``bad_lines`` counts the lines that were not understood.
+    the tool. ``tick`` is called several times each second; an exception from it stops the tool too. ``bad_lines``
+    counts the lines that were not understood.
     """
 
-    def __init__(self, adapter, inputs, limits=None, *, program=None):
+    def __init__(self, adapter, inputs, limits=None, *, tick=None, program=None):
         self.adapter = adapter
         self.inputs = inputs
         self.limits = limits or Limits()
+        self.tick = tick or (lambda: None)
         self.program = program
         self.bad_lines = 0
         self.stderr = b''
 
     def __iter__(self):
         command = self._command()
-        with tempfile.TemporaryDirectory(prefix='assetguard-', ignore_cleanup_errors=True) as folder:
+        with tempfile.TemporaryDirectory(prefix=f'{PREFIX}{os.getpid()}-', ignore_cleanup_errors=True) as folder:
             targets, home = Path(folder, 'targets.txt'), Path(folder, 'home')
             home.mkdir()
             if settings.SCANNER_TOOLS_USER:
@@ -115,6 +120,7 @@ class ToolRun:
             while True:
                 if time.monotonic() > deadline:
                     raise ToolFailed(f'{self.adapter.name} did not finish within {self.limits.seconds:g} seconds.')
+                self.tick()
                 ready = selector.select(POLL)
                 for key, _ in ready:
                     data = os.read(key.fd, CHUNK)
@@ -197,6 +203,19 @@ def _empty(home):
     if prefix := _as_tool_user():
         command = [*prefix, '/usr/bin/find', str(home), '-mindepth', '1', '-delete']
         subprocess.run(command, env={}, capture_output=True, timeout=60, check=False)  # noqa: S603 - fixed command
+
+
+def remove_leftovers():
+    """Delete the private folders of workers that were killed."""
+    for folder in Path(tempfile.gettempdir()).glob(f'{PREFIX}[0-9]*-*'):
+        worker = folder.name.removeprefix(PREFIX).split('-')[0]
+        if worker.isdecimal() and not Path('/proc', worker).exists() and folder.owner() == _own_name():
+            _empty(folder / 'home')
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+def _own_name():
+    return pwd.getpwuid(os.geteuid()).pw_name
 
 
 def _has_ended(process):

@@ -3,14 +3,14 @@
 Where AssetGuard development is now. This is the only record of progress.
 
 <!-- progress:start -->
-**Next: 2.9 Cancel and recovery**
+**Next: 2.10 Discovery, target and scan pages**
 
-19 of 48 steps done.
+20 of 48 steps done.
 
 | Phase | Done |
 |---|---|
 | 1. Secure foundation | 11 of 11 |
-| 2. Targets and discovery | 8 of 10 |
+| 2. Targets and discovery | 9 of 10 |
 | 3. Vulnerability scanning | 0 of 10 |
 | 4. Remediation | 0 of 7 |
 | 5. Continuous management | 0 of 5 |
@@ -58,7 +58,7 @@ After changing a status below, run `make progress` in `backend/` to update the s
 | 2.6 | Asset addresses and services | 1.8 | done |
 | 2.7 | Host and port discovery | 2.4, 2.5, 2.6 | done |
 | 2.8 | Web, TLS and DNS discovery | 2.7 | done |
-| 2.9 | Cancel and recovery | 2.7 | todo |
+| 2.9 | Cancel and recovery | 2.7 | done |
 | 2.10 | Discovery, target and scan pages | 2.8, 2.9 | todo |
 
 ## Phase 3: Vulnerability scanning

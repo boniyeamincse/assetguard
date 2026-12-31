@@ -42,6 +42,7 @@ class JobStructureTests(SimpleTestCase):
             found,
             {
                 ('apps.dashboard.tasks.daily_snapshot', jobs.MAINTENANCE),
+                ('apps.scans.tasks.continue_stopped_scans', jobs.MAINTENANCE),
                 ('apps.vulnerabilities.tasks.close_and_reopen', jobs.MAINTENANCE),
                 ('apps.vulnerabilities.tasks.remind_before_auto_close', jobs.MAINTENANCE),
             },

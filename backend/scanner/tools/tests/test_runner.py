@@ -140,6 +140,31 @@ class RunnerTests(SimpleTestCase):
         self.assertFalse(is_running(child))
         self.assertEqual(os.listdir(self.folder.name), [])
 
+    def test_an_exception_from_tick_stops_the_tool_soon(self):
+        begin = time.monotonic()
+
+        def tick():
+            if time.monotonic() - begin > 0.5:
+                raise InterruptedError
+
+        run = self.run_fake('parent-waits')
+        run.tick = tick
+        found = []
+        with self.assertRaises(InterruptedError):
+            found.extend(item for item in run if found.append(item) or False)
+        self.assertLess(time.monotonic() - begin, 5)
+        self.assertFalse(is_running(found[0][1]))
+        self.assertEqual(os.listdir(self.folder.name), [])
+
+    def test_folders_of_killed_workers_are_removed(self):
+        ended = Path(self.folder.name, f'{runner.PREFIX}999999999-x')
+        alive = Path(self.folder.name, f'{runner.PREFIX}{os.getpid()}-x')
+        other = Path(self.folder.name, 'assetguard-test-media-x')
+        for folder in (ended, alive, other):
+            (folder / 'home').mkdir(parents=True)
+        runner.remove_leftovers()
+        self.assertEqual({path.name for path in Path(self.folder.name).iterdir()}, {alive.name, other.name})
+
     def test_memory_and_file_size(self):
         for mode, limits in (('memory', {'memory_bytes': 100_000_000}), ('file', {'file_bytes': 1_000_000})):
             with self.subTest(mode), self.assertLogs('scanner', 'WARNING'):

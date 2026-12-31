@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.assets.services import ServiceSeen, record_observation
-from apps.scans.services import is_cancel_requested, record_tool, report_progress, reserve_more_addresses
+from apps.scans.services import record_tool, report_progress, reserve_more_addresses
 from core.utilities.addresses import Kind, normalise
 from scanner.scope import check
 from scanner.tools import Limits, StageInput, ToolRun
@@ -17,7 +17,7 @@ from scanner.tools.versions import VERSIONS
 
 from .addresses import resolve
 from .ports import scan_addresses
-from .work import Host, StageFailed
+from .work import Host
 
 HOSTS_AT_ONCE = 20  # only IP addresses: a website needs its own run, which asks for its name
 SECONDS_PER_ENDPOINT = 15  # at most: a TLS, an HTTPS and an HTTP attempt
@@ -26,26 +26,24 @@ SECONDS_PER_ENDPOINT = 15  # at most: a TLS, an HTTPS and an HTTP attempt
 def recognise_services(work):
     for adapter in (Tlsx, Httpx):
         record_tool(work.scan, adapter.name, VERSIONS[adapter.name]['version'])
-    names = _inspect(work, work.hosts, done=0)
+    _inspect(work, work.hosts)
     # Once, not again for the certificates of these: the list of names could go on for ever.
-    known = len(work.hosts)
-    _add_hosts(work, names - {host.value for host in work.hosts})
-    _inspect(work, work.hosts[known:], done=known)
+    _add_hosts(work, work.names - {host.value for host in work.hosts})
+    _inspect(work, work.hosts)
 
 
-def _inspect(work, hosts, done):
-    """Save what is found and return the names in the certificates."""
-    names = set()
-    report_progress(work.stage, done, done + len(hosts))
+def _inspect(work, hosts):
+    """Save what is found, and note the names in the certificates."""
+    hosts = [host for host in hosts if any(work.open_ports.get(address) for address in host.addresses)]
+    total, hosts = len(hosts), [host for host in hosts if host.value not in work.inspected]
     addresses = [host for host in hosts if not host.is_name]
     groups = [*batched(addresses, HOSTS_AT_ONCE), *((host,) for host in hosts if host.is_name)]
     for group in groups:
-        if is_cancel_requested(work.scan.pk):
-            raise StageFailed('Stopped because the scan was cancelled.')
-        names |= _inspect_group(work, group)
-        done += len(group)
-        report_progress(work.stage, done, len(work.hosts))
-    return names
+        work.pulse()
+        work.names |= _inspect_group(work, group)
+        work.inspected |= {host.value for host in group}
+        work.save()
+        report_progress(work.stage, len(work.inspected), total)
 
 
 def _inspect_group(work, group):
@@ -55,8 +53,6 @@ def _inspect_group(work, group):
         for address in host.addresses
         for port in sorted(work.open_ports.get(address, ()))
     }
-    if not endpoints:
-        return set()
     name = group[0].value if group[0].is_name else None
     certificates = _ask(work, Tlsx(), endpoints, name)
     pages = {item: host for item, host in endpoints.items() if _may_open(work, host, item[1])}
@@ -82,7 +78,7 @@ def _ask(work, adapter, endpoints, name):
         requests_per_second=work.scan.settings_snapshot['max_requests_per_second'],
     )
     targets = tuple(endpoint(address, port) for address, port in endpoints)
-    run = ToolRun(adapter, StageInput(targets, {'name': name}), limits)
+    run = ToolRun(adapter, StageInput(targets, {'name': name}), limits, tick=work.pulse)
     return {(seen.address, seen.port): seen for seen in run if (seen.address, seen.port) in endpoints}
 
 
@@ -101,6 +97,7 @@ def _add_hosts(work, names):
         return
     hosts = []
     for name in sorted(names):
+        work.pulse()
         try:
             kind, value = normalise(name)
         except ValidationError:

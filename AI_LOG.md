@@ -12,6 +12,16 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2027-01-01 | step 2.9 | Claude Opus 5.6 | finished
+
+- Done: heartbeat, cancel and scan times checked during every tool run, checkpoints, `services/recovery.py`, removal of folders left by killed workers.
+- Good to know: call `work.pulse()` in every loop of a new stage and pass `tick=work.pulse` to `ToolRun`. Anything a later stage needs must be in `Work.save()` and `restore()`, or it is lost after a crash.
+- Good to know: tests set `PULSE` to 0; use 3 for large networks, or the test asks the database for each address.
+- Good to know: if tests stop with "cannot pickle traceback", run them without `--parallel`.
+- Checked in Docker: worker killed during a port scan, and cancel with the real Naabu (3 seconds).
+- Not tested: power loss of the whole machine, a long scan over several nights.
+- Next: step 2.10, the pages.
+
 ## 2027-01-01 | step 2.8 | Claude Opus 5.6 | finished
 
 - Done: dnsx, tlsx and httpx adapters, subdomains, `scanner/stages/services.py`, service details on the asset page. A Discovery scan can now end as completed.
@@ -98,12 +108,3 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: Python's IDNA codec is the 2003 version, so names with letters such as "ß" must be typed in `xn--` form.
 - Not done or not tested: withdrawing cannot cancel scans until step 2.4. Super Admins get no message about waiting targets.
 - Next: step 2.2, the scope module.
-
-## 2026-12-31 | step 1.10 | Codex and Claude Opus 5.6 | finished
-
-- Done: Codex built the offline interface, overview and snapshot. Claude reviewed it, then added page titles, clearer comparison text, the notices in the Docker image, and the documents.
-- Good to know: inline scripts, `style=""` and `on...=` are blocked and a test refuses them. Put code in `static/`. Django's own debug error pages lose their styling for the same reason.
-- Good to know: `line.html`, `meter.html` and `progress.html` are ready but unused until steps 2.10 and 5.1.
-- Good to know: only one AI should work in this folder at a time. Two did today.
-- Not done or not tested: the Docker image was not rebuilt; only Chromium was used.
-- Next: step 2.1. Until step 2.3, someone must schedule `take_daily_snapshot`.

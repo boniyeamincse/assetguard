@@ -10,6 +10,7 @@ from functools import wraps
 from django.dispatch import Signal
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
+from procrastinate.contrib.django.models import ProcrastinateJob
 
 SCANS = 'scans'
 MAINTENANCE = 'maintenance'
@@ -52,6 +53,11 @@ def periodic(cron, *, name=None):
 def start_named(queue, name, *, at=None, **arguments):
     """Like `start`, for a job whose code this process does not have. `at` is the earliest time to run it."""
     return app.configure_task(name, queue=queue, schedule_at=at).defer(**arguments)
+
+
+def is_waiting(name, **arguments):
+    """Whether a job with this name and these arguments has yet to start."""
+    return ProcrastinateJob.objects.filter(task_name=name, status='todo', args__contains=arguments).exists()
 
 
 def start(task, **arguments):

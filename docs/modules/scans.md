@@ -37,7 +37,8 @@ Karim starts a Full scan of an approved network. The page shows "Checking servic
 - [Scan states](../architecture/platform.md#scan-states)
 - [Profiles](../architecture/scanner-engine.md#profiles)
 - The same target and profile can wait or run only once at a time
-- Outside the scan times of the target, a scan waits until they begin
+- Outside the scan times of the target, a scan waits until they begin. A running scan pauses when they end
+- A scan whose scanner stopped, for example because the machine was restarted, continues by itself
 
 ## Works with
 
@@ -48,6 +49,6 @@ Karim starts a Full scan of an approved network. The page shows "Checking servic
 
 ## Progress
 
-Records, states, permissions, request and cancel were built in step 2.4. A Discovery scan works since step 2.8. There are no pages to start one yet. Next: steps 2.9 and 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
+Records, states, permissions, request and cancel were built in step 2.4. A Discovery scan works since step 2.8. Cancelling during a stage, pausing outside the scan times and continuing after a crash were built in step 2.9. There are no pages to start a scan yet. Next: step 2.10 in [phase 2](../development/plan/phase-2.md); schedules in step 5.2 in [phases 5 and 6](../development/plan/phase-5-6.md).
 
-For developers: people's actions are in `services/requests.py`, the scanner's reports in `services/progress.py`, and `services/states.py` is the only place that changes a status. Lock the target before its scans.
+For developers: people's actions are in `services/requests.py`, the scanner's reports in `services/progress.py`, continuing stopped scans in `services/recovery.py`, and `services/states.py` is the only place that changes a status. Lock the target before its scans.

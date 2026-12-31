@@ -95,6 +95,8 @@ for observation in run:  # arrives while the tool works, so save as you go
 # ToolFailed is raised at the end if the tool did not finish properly; run.bad_lines counts unknown lines
 ```
 
+In a stage, pass `tick=work.pulse`: it runs several times each second, reports that the scanner is alive, and raises an exception that stops the tool when the scan was cancelled or must pause. In loops without a tool, call `work.pulse()`. A long stage notes finished parts in `Work` and calls `work.save()`, so that after a crash only the last part is repeated.
+
 Versions and checksums are in `scanner/tools/versions.toml`. `make tools` downloads them to `backend/.tools/`; `python scripts/install_tools.py naabu` downloads one. The Docker image contains them.
 
 Rules for all adapters:

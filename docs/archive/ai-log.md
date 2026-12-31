@@ -1,5 +1,14 @@
 # Archived AI log
 
+## 2026-12-31 | step 1.10 | Codex and Claude Opus 5.6 | finished
+
+- Done: Codex built the offline interface, overview and snapshot. Claude reviewed it, then added page titles, clearer comparison text, the notices in the Docker image, and the documents.
+- Good to know: inline scripts, `style=""` and `on...=` are blocked and a test refuses them. Put code in `static/`. Django's own debug error pages lose their styling for the same reason.
+- Good to know: `line.html`, `meter.html` and `progress.html` are ready but unused until steps 2.10 and 5.1.
+- Good to know: only one AI should work in this folder at a time. Two did today.
+- Not done or not tested: the Docker image was not rebuilt; only Chromium was used.
+- Next: step 2.1. Until step 2.3, someone must schedule `take_daily_snapshot`.
+
 ## 2026-12-31 | step 1.9 | Codex | finished
 
 - Done: migrated isolated PostgreSQL to vulnerabilities.0007 and passed 242 tests. Checked the form at 390 and 1366 pixels in Chromium and saved a support email and a high severity deadline.

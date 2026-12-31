@@ -77,15 +77,16 @@ stateDiagram-v2
     [*] --> queued
     queued --> running
     queued --> cancelled
-    running --> queued: another scan has the same host
+    running --> queued: must wait, or its scanner stopped
     running --> completed
     running --> partial: a stage failed
     running --> failed: no usable result
     running --> cancelled
 ```
 
-- **Cancel:** the scanner checks for a cancel request and stops the whole process group of the running tool.
-- **Crash recovery:** a running scan updates a heartbeat. If it stops, the unfinished stage is run again; saving the same result twice has no effect.
+- **Cancel:** every 3 seconds, also while a tool runs, the scanner looks for a cancel request. It then stops the tool with all its child processes.
+- **Scan times:** when the scan times of the target end, the scan goes back to the queue and continues when they begin again.
+- **Crash recovery:** with the same check the scanner updates a heartbeat. Every minute a maintenance job looks for running scans without one for 2 minutes and queues them again. Finished stages are kept, and the unfinished stage continues from its last saved part, about a minute of work. Saving the same result twice has no effect. After 3 such recoveries the scan ends, so that it cannot stop the scanner for ever.
 - **Limits:** each stage has a time limit, and only one scan at a time runs against a host.
 
 ## Job queue

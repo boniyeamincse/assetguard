@@ -66,8 +66,12 @@ erDiagram
 | `tool_versions` | For example `{"naabu": "2.8.0"}` |
 | `requested_by`, `queued_at`, `started_at`, `finished_at` | A finished scan always has `finished_at` |
 | `cancel_requested_at` | |
+| `heartbeat_at` | When the scanner last reported that it works on this scan |
+| `run_number` | Counts the starts. A scanner with an older number may no longer change the scan |
+| `recoveries` | How often the scan was continued because its scanner had stopped |
+| `checkpoint` | How far an unfinished scan came. Empty when it ends |
 
-Added by the steps that use them: `heartbeat_at` (2.9), `rule_pack_version` (3.1), `asset` and `kind` (`scan` or `retest`), `schedule` (5.2).
+Added by the steps that use them: `rule_pack_version` (3.1), `asset` and `kind` (`scan` or `retest`), `schedule` (5.2).
 
 ### `scans_stage` (built)
 `scan`, `name`, `position`, `status`, `done` and `total` ("12 of 40 hosts"), `started_at`, `finished_at`, `error_summary`. Unique on `scan`, `name`.

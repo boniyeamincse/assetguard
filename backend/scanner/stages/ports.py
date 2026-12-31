@@ -1,5 +1,6 @@
 """Finds machines and their open TCP ports."""
 
+import ipaddress
 import logging
 from collections import defaultdict
 from itertools import batched
@@ -8,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.assets.services import ServiceSeen, record_closed_ports, record_observation
-from apps.scans.services import is_cancel_requested, record_tool, report_progress
+from apps.scans.services import record_tool, report_progress
 from scanner.tools import Limits, StageInput, ToolRun
 from scanner.tools.naabu import ATTEMPTS, Naabu
 from scanner.tools.versions import VERSIONS
@@ -27,7 +28,7 @@ COMMON_PORTS = (
     '9000,9042,9090,9092,9100,9200,9300,9418,9443,10000,10250,10443,11211,15672,16379,20000,27017,47808,50000,50070'
 )
 PORTS = {'common': COMMON_PORTS, 'all': '1-65535'}
-BATCH_SECONDS = 60  # how often the scan saves, reports progress and notices that it was cancelled
+BATCH_SECONDS = 60  # how often the scan saves how far it came
 LONGEST = 3 * 24 * 3600  # seconds
 
 
@@ -37,27 +38,64 @@ def count_ports(ports):
     return sum(int(part[-1]) - int(part[0]) + 1 for part in ranges)
 
 
+def split_ports(ports, size, after=0):
+    """The ports above ``after`` in lists of at most ``size`` ports, each with its last port."""
+    ranges = [part.split('-') for part in ports.split(',')]
+    numbers = [port for part in ranges for port in range(int(part[0]), int(part[-1]) + 1) if port > after]
+    for batch in batched(numbers, size):
+        starts = [port for i, port in enumerate(batch) if i == 0 or batch[i - 1] != port - 1]
+        ends = [port for i, port in enumerate(batch) if i == len(batch) - 1 or batch[i + 1] != port + 1]
+        yield ','.join(f'{start}-{end}' for start, end in zip(starts, ends, strict=True)), batch[-1]
+
+
 def find_ports(work):
-    scan_addresses(work, list(dict.fromkeys(address for host in work.hosts for address in host.addresses)))
+    addresses = list(dict.fromkeys(address for host in work.hosts for address in host.addresses))
+    scan_addresses(work, addresses, resumable=True)
 
 
-def scan_addresses(work, addresses):
+def scan_addresses(work, addresses, *, resumable=False):
     """Save the open ports of these addresses, which belong to ``work.hosts``, and note them in the work."""
     settings = work.scan.settings_snapshot
     ports, speed = PORTS[settings['ports']], settings['max_requests_per_second']
-    seconds_per_address = count_ports(ports) * ATTEMPTS / speed
-    _refuse_endless(len(addresses) * seconds_per_address)
+    _refuse_endless(len(addresses) * count_ports(ports) * ATTEMPTS / speed)
     record_tool(work.scan, Naabu.name, VERSIONS[Naabu.name]['version'])
 
-    done = 0
-    report_progress(work.stage, done, len(addresses))
-    for batch in batched(addresses, max(1, int(BATCH_SECONDS / seconds_per_address))):
-        if is_cancel_requested(work.scan.pk):
-            raise StageFailed('Stopped because the scan was cancelled.')
-        limits = Limits(seconds=60 + 2 * len(batch) * seconds_per_address, requests_per_second=speed)
-        _scan(work, ToolRun(Naabu(), StageInput(batch, {'ports': ports}), limits))
-        done += len(batch)
-        report_progress(work.stage, done, len(addresses))
+    # In a fixed order, so that one address and port say how far the scan came.
+    order = sorted(addresses, key=_position)
+    report_progress(work.stage, 0, len(order))
+    for batch, some_ports, mark in _parts(order, ports, speed, work.scanned if resumable else None):
+        work.pulse()
+        limits = Limits(
+            seconds=60 + 2 * len(batch) * count_ports(some_ports) * ATTEMPTS / speed, requests_per_second=speed
+        )
+        _scan(work, ToolRun(Naabu(), StageInput(batch, {'ports': some_ports}), limits, tick=work.pulse))
+        if resumable:
+            work.scanned = mark
+            work.save()
+        report_progress(work.stage, order.index(batch[-1]) + 1, len(order))
+
+
+def _position(address):
+    address = ipaddress.ip_address(address)
+    return address.version, int(address)
+
+
+def _parts(addresses, ports, speed, scanned):
+    """What to scan next, in parts of about a minute: some addresses, or some ports of one address."""
+    probes = max(1, BATCH_SECONDS * speed // ATTEMPTS)
+    last_address, last_port = scanned or (None, 0)
+    if last_address:
+        addresses = [item for item in addresses if _position(item) >= _position(last_address)]
+    highest = max(int(part.split('-')[-1]) for part in ports.split(','))
+    if last_address in addresses and last_port >= highest:
+        addresses.remove(last_address)
+    if count_ports(ports) <= probes:
+        for batch in batched(addresses, probes // count_ports(ports)):
+            yield batch, ports, (batch[-1], highest)
+        return
+    for address in addresses:
+        for some_ports, port in split_ports(ports, probes, last_port if address == last_address else 0):
+            yield (address,), some_ports, (address, port)
 
 
 def _refuse_endless(seconds):

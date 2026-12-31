@@ -3,8 +3,8 @@ import logging
 from apps.scans import services
 from apps.scans.constants import StageName, StageStatus
 from apps.settings.services import site_time
-from scanner.stages import StageFailed, Work, choose_addresses, find_ports, look_up_names, recognise_services
-from scanner.tools import ToolFailed
+from scanner.stages import StageFailed, Work, choose_addresses, find_ports, look_up_names, recognise_services, restore
+from scanner.tools import ToolFailed, remove_leftovers
 
 from .own_networks import own_networks
 
@@ -32,11 +32,30 @@ def run_scan(scan_id):
         scan = services.begin_scan(scan_id, own=own_networks())
     if scan is None:
         return
-    work = Work(scan)
-    for stage in scan.stages.all():
-        if services.is_cancel_requested(scan.pk) or not _run_stage(work, stage):
-            break  # later stages need what this one finds; finish_scan marks them as skipped
-    services.finish_scan(scan.pk)
+    remove_leftovers()
+    try:
+        _run_stages(Work(scan))
+    except services.Lost:
+        logger.warning('Another scanner continues scan %s', scan.pk)
+        return
+    except services.NotYet:
+        services.pause_scan(scan)
+        raise
+    services.finish_scan(scan)
+
+
+def _run_stages(work):
+    stages = list(work.scan.stages.all())
+    todo = [stage for stage in stages if stage.status == StageStatus.PENDING]
+    if len(todo) < len(stages):  # it was stopped before
+        try:
+            restore(work)
+        except StageFailed as error:
+            services.finish_stage(todo[0], StageStatus.FAILED, str(error))
+            return
+    for stage in todo:
+        if not _run_stage(work, stage):
+            return  # later stages need what this one finds; finish_scan marks them as skipped
 
 
 def _run_stage(work, stage):
@@ -47,11 +66,12 @@ def _run_stage(work, stage):
         return True
     if not services.start_stage(stage):
         return False
+    work.stage, work.next_pulse = stage, 0
     try:
-        work.stage = stage
+        work.pulse()
         function(work)
-    except services.NotYet:
-        raise  # the scan is waiting in the queue again
+    except (services.NotYet, services.Lost):
+        raise
     except (StageFailed, ToolFailed) as error:
         services.finish_stage(stage, StageStatus.FAILED, str(error))
         return False

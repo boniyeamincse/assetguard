@@ -1,13 +1,16 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from unittest import mock
 
+from django.test import SimpleTestCase
 from django.urls import reverse
 
 from apps.assets.models import Address, Asset, Service
+from apps.scans import services
+from apps.scans.models import Scan
 from apps.scans.tests.test_services import ScanTestCase
 from apps.targets.models import Exclusion
 from scanner.orchestrator import run_scan
-from scanner.stages import addresses, ports
+from scanner.stages import addresses, ports, work
 from scanner.stages import services as stages
 from scanner.tools import ToolFailed
 from scanner.tools.dnsx import NameSeen
@@ -36,10 +39,11 @@ class FakeRun:
     asked = []  # (tool, option "name", targets)
     error = None
 
-    def __init__(self, adapter, inputs, limits):
-        self.adapter, self.inputs, self.limits = adapter, inputs, limits
+    def __init__(self, adapter, inputs, limits, tick):
+        self.adapter, self.inputs, self.limits, self.tick = adapter, inputs, limits, tick
 
     def __iter__(self):
+        self.tick()
         self.asked.append((self.adapter.name, self.inputs.options.get('name'), self.inputs.targets))
         return getattr(self, self.adapter.name)()
 
@@ -68,9 +72,13 @@ class FakeRun:
             raise self.error
 
 
-class DiscoveryTests(ScanTestCase):
+class DiscoveryTestCase(ScanTestCase):
+    seconds_between_pulses = 0  # look for a cancellation at every chance
+
     def scan(self, target, network=None, *, names=None, error=None, **answers):
-        scan = self.request(target)
+        return self.run_scan(self.request(target), network, names=names, error=error, **answers)
+
+    def run_scan(self, scan, network=None, *, names=None, error=None, **answers):
         run = type(
             'Run',
             (FakeRun,),
@@ -83,20 +91,28 @@ class DiscoveryTests(ScanTestCase):
             return [(None, None, None, None, (address, 0)) for address in names[name.rstrip('.')]]
 
         with (
+            mock.patch.object(work, 'PULSE', self.seconds_between_pulses),
             mock.patch.object(ports, 'ToolRun', run),
             mock.patch.object(stages, 'ToolRun', run),
             mock.patch.object(addresses, 'ToolRun', run),
             mock.patch('scanner.stages.addresses.socket.getaddrinfo', side_effect=look_up),
             mock.patch('scanner.orchestrator.run.own_networks', return_value=[]),
         ):
-            run_scan(scan.pk)
+            try:
+                run_scan(scan.pk)
+            finally:
+                self.contacted, self.asked = run.contacted, run.asked
         scan.refresh_from_db()
-        self.contacted, self.asked = run.contacted, run.asked
         return scan
 
     def stage(self, scan, name):
         return scan.stages.get(name=name)
 
+    def names(self):
+        return sorted(Asset.objects.values_list('asset_name', flat=True))
+
+
+class DiscoveryTests(DiscoveryTestCase):
     def test_hosts_with_open_ports_become_assets(self):
         network = {'10.0.0.1': {22: True, 80: False}, '10.0.0.2': {80: False}}
         scan = self.scan(self.approved('10.0.0.0/29'), network)
@@ -152,17 +168,22 @@ class DiscoveryTests(ScanTestCase):
             self.scan(self.approved('10.0.0.1'))
         self.assertFalse(Asset.objects.exists())
 
-    def test_cancel_stops_before_the_next_batch(self):
-        calls = iter([False, False, False, False, True])  # asked before each batch
-        with (
-            mock.patch.object(ports, 'BATCH_SECONDS', 0),
-            mock.patch('scanner.stages.ports.is_cancel_requested', side_effect=lambda pk: next(calls)),
-        ):
-            scan = self.scan(self.approved('10.0.0.0/28'))
-        self.assertEqual(len(self.contacted), 4)
-        self.assertEqual(self.stage(scan, 'ports').done, 4)
+    def test_cancel_stops_during_a_batch(self):
+        target = self.approved('10.0.0.0/28')
+
+        def cancel(run):
+            yield PortSeen('10.0.0.1', 22, True)
+            Scan.objects.update(cancel_requested_at=NOW)
+            run.tick()
+            yield PortSeen('10.0.0.2', 22, True)
+
+        with mock.patch.object(FakeRun, 'naabu', cancel):
+            scan = self.scan(target)
+        self.assertEqual((scan.status, self.names()), ('cancelled', ['10.0.0.1']))
+        self.assertIn('was cancelled', self.stage(scan, 'ports').error_summary)
 
     def test_a_scan_that_would_take_weeks_is_refused(self):
+        self.seconds_between_pulses = 3  # as in a real scan: there are 65,534 addresses
         scan = self.scan(self.approved('10.0.0.0/16', max_requests_per_second=1))
         self.assertEqual((self.contacted, scan.status), ([], 'failed'))
         self.assertIn('days at the speed limit', self.stage(scan, 'ports').error_summary)
@@ -199,9 +220,6 @@ class DiscoveryTests(ScanTestCase):
         self.assertEqual(self.names(), ['example.com', 'www.example.com'])
         self.assertEqual(self.contacted, ['8.8.8.8'], 'once, and nothing of the excluded name')
         self.assertIn(('httpx', 'www.example.com', ('8.8.8.8:80',)), self.asked)
-
-    def names(self):
-        return sorted(Asset.objects.values_list('asset_name', flat=True))
 
     def test_a_domain_that_answers_for_every_name_does_not_create_an_asset_for_each(self):
         names = {'example.com': ['8.8.8.8'], 'mail.example.com': ['8.8.4.4']}
@@ -244,5 +262,167 @@ class DiscoveryTests(ScanTestCase):
         with mock.patch.object(addresses, 'RESOLVERS', file):
             self.assertEqual(addresses._resolvers(), ['10.0.0.2:53', '[fd00::2]:53'])
             file.read_text.return_value = ''
-            with self.assertRaises(stages.StageFailed):
+            with self.assertRaises(work.StageFailed):
                 addresses._resolvers()
+
+
+class Killed(BaseException):
+    """Like the end of the process: nothing after it runs, except what ``finally`` does."""
+
+
+class RecoveryTests(DiscoveryTestCase):
+    names_of = {'example.com': ['8.8.8.8'], 'www.example.com': ['8.8.4.4'], 'odd.example.com': ['9.9.9.9']}
+    world = {
+        'network': {address: {80: True, 443: True} for address in ('8.8.8.8', '8.8.4.4', '9.9.9.9')},
+        'names': names_of,
+        'certificates': {'8.8.8.8': ['odd.example.com']},
+    }
+
+    def kill_at(self, scan, call):
+        """Run until the tool with this number starts. Returns whether it came that far."""
+        started = []
+
+        def iterate(run):
+            started.append(run)
+            if len(started) == call:
+                raise Killed
+            run.contacted.extend(run.inputs.targets if run.adapter.name == 'naabu' else ())
+            return original(run)
+
+        original = FakeRun.__iter__
+        with mock.patch.object(FakeRun, '__iter__', iterate):
+            try:
+                self.run_scan(scan, **self.world)
+            except Killed:
+                return True
+        return False
+
+    def recover(self, scan):
+        Scan.objects.filter(pk=scan.pk, status='running').update(heartbeat_at=NOW - timedelta(days=900))
+        return services.recover_scans()
+
+    def everything(self):
+        found = Service.objects.order_by('address__asset__asset_name', 'address__value', 'port')
+        return list(found.values_list('address__asset__asset_name', 'address__value', 'port', 'name', 'is_open'))
+
+    def test_a_worker_killed_at_any_tool_loses_and_repeats_nothing(self):
+        target = self.approved('example.com', **DOMAIN)
+        self.assertEqual(self.scan(target, **self.world).status, 'completed')
+        expected, calls = self.everything(), len(self.asked)
+        self.assertEqual((len(expected), calls), (6, 10))
+        for call in range(1, calls + 1):
+            with self.subTest(call=call):
+                Asset.objects.all().delete()
+                scan = self.request(target)
+                self.assertTrue(self.kill_at(scan, call))
+                self.assertEqual(self.recover(scan), 1)
+                scan.refresh_from_db()
+                self.assertEqual(scan.status, 'queued')
+                scan = self.run_scan(scan, **self.world)
+                self.assertEqual((scan.status, scan.recoveries, scan.checkpoint), ('completed', 1, {}))
+                self.assertEqual(self.everything(), expected)
+
+    def test_finished_parts_are_not_scanned_again(self):
+        scan = self.request(self.approved('10.0.0.0/29'))
+        with mock.patch.object(ports, 'BATCH_SECONDS', 60):  # two addresses at a time
+            self.world = {'network': {'10.0.0.1': {80: True}}}
+            self.assertTrue(self.kill_at(scan, 2))
+            first = self.contacted
+            self.recover(scan)
+            scan = self.run_scan(scan, **self.world)
+        self.assertTrue(first)
+        self.assertEqual(sorted({*first, *self.contacted}), [f'10.0.0.{number}' for number in range(1, 7)])
+        self.assertFalse(set(first) & set(self.contacted))
+        self.assertEqual((scan.status, self.stage(scan, 'ports').done), ('completed', 6))
+        self.assertEqual(Service.objects.get().name, 'http', 'ports found before the stop are recognised after it')
+
+    def test_an_exclusion_added_meanwhile_counts(self):
+        target = self.approved('example.com', **DOMAIN)
+        scan = self.request(target)
+        self.assertTrue(self.kill_at(scan, 4))
+        Exclusion.objects.create(target=target, kind='domain', value='www.example.com', reason='x')
+        self.recover(scan)
+        self.run_scan(scan, **self.world)
+        self.assertNotIn('www.example.com', [name for _, name, _ in self.asked])
+
+    def test_a_scan_that_stops_the_scanner_again_and_again_ends(self):
+        scan = self.request(self.approved('example.com', **DOMAIN))
+        for _ in range(3):
+            self.assertTrue(self.kill_at(scan, 1))
+            self.assertEqual(self.recover(scan), 1)
+        self.assertTrue(self.kill_at(scan, 1))
+        self.assertEqual(self.recover(scan), 0)
+        scan.refresh_from_db()
+        self.assertEqual(scan.status, 'failed')
+        self.assertIn('several times', self.stage(scan, 'resolve').error_summary)
+
+    def test_a_scan_pauses_when_the_scan_times_end_and_continues(self):
+        target = self.approved('example.com', **DOMAIN)
+        scan = self.request(target)
+
+        def close(run):
+            type(target).objects.update(scan_window_start=time(0, 0), scan_window_end=time(0, 1))
+            run.tick()
+
+        with mock.patch.object(FakeRun, 'tlsx', close), self.assertRaises(services.NotYet) as wait:
+            self.run_scan(scan, **self.world)
+        self.assertGreater(wait.exception.at, NOW)
+        scan.refresh_from_db()
+        self.assertEqual((scan.status, scan.recoveries), ('queued', 0))
+        self.assertEqual(self.stage(scan, 'ports').status, 'completed')
+        started = scan.started_at
+        type(target).objects.update(scan_window_start=None, scan_window_end=None)
+        scan = self.run_scan(scan, **self.world)
+        self.assertEqual((scan.status, scan.started_at), ('completed', started))
+        self.assertNotIn('8.8.8.8', self.contacted, 'its ports are known')
+
+    def test_a_scanner_that_lost_the_scan_changes_nothing(self):
+        scan = self.request(self.approved('10.0.0.1'))
+
+        def another(run):
+            Scan.objects.update(run_number=99)
+            run.tick()
+
+        with mock.patch.object(FakeRun, 'naabu', another), self.assertLogs('scanner', 'WARNING'):
+            self.run_scan(scan)
+        late = Scan.objects.get()
+        late.run_number = 1
+        services.finish_scan(late)
+        stage = self.stage(late, 'services')
+        stage.scan = late
+        self.assertFalse(services.start_stage(stage))
+        scan.refresh_from_db()
+        self.assertEqual((scan.status, self.stage(scan, 'ports').status), ('running', 'running'))
+
+    def test_only_stopped_scans_are_recovered(self):
+        self.running()
+        self.assertEqual(services.recover_scans(), 0)
+        waiting = self.request(self.approved('10.9.0.1'))
+        Scan.objects.filter(pk=waiting.pk).update(queued_at=NOW - timedelta(days=900))
+        with mock.patch('core.jobs.is_waiting', return_value=True):
+            self.assertEqual(services.recover_scans(), 0)
+        self.assertEqual(services.recover_scans(), 1, 'its job was lost')
+
+    def test_a_cancelled_scan_whose_scanner_stopped_ends(self):
+        scan = self.running()
+        services.request_cancel(actor=self.karim, scan_id=scan.pk)
+        self.assertEqual(self.recover(scan), 0)
+        scan.refresh_from_db()
+        self.assertEqual(scan.status, 'cancelled')
+
+
+class PartsTests(SimpleTestCase):
+    def test_split_ports(self):
+        self.assertEqual(list(ports.split_ports('22,80-83', 3)), [('22-22,80-81', 81), ('82-83', 83)])
+        self.assertEqual(list(ports.split_ports('22,80-83', 3, after=81)), [('82-83', 83)])
+
+    def test_every_port_of_every_address_once_wherever_it_stops(self):
+        addresses = [f'10.0.0.{number}' for number in (2, 9, 10)]
+        for speed in (1, 100):  # some ports at a time, and some addresses at a time
+            with mock.patch.object(ports, 'BATCH_SECONDS', 6):
+                whole = list(ports._parts(list(addresses), '1-7', speed, None))
+                for stop in range(1, len(whole)):
+                    rest = list(ports._parts(list(addresses), '1-7', speed, whole[stop - 1][2]))
+                    self.assertEqual(whole[:stop] + rest, whole)
+            probes = [(address, some) for batch, some, _ in whole for address in batch]
+            self.assertEqual(sum(ports.count_ports(some) for _, some in probes), 21)

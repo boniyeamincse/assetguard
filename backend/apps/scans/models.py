@@ -55,6 +55,10 @@ class Scan(models.Model):
     started_at = models.DateTimeField(null=True)
     finished_at = models.DateTimeField(null=True)
     cancel_requested_at = models.DateTimeField(null=True)
+    heartbeat_at = models.DateTimeField(null=True)  # the scanner was still working on it
+    run_number = models.PositiveIntegerField(default=0)  # goes up at each start, to tell an old scanner to stop
+    recoveries = models.PositiveSmallIntegerField(default=0)
+    checkpoint = models.JSONField(default=dict)  # how far it came; see Work.save()
 
     objects = ScanQuerySet.as_manager()
 
