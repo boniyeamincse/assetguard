@@ -36,7 +36,8 @@ AssetGuard is composed of several integrated Django apps that handle everything 
 - Bug type classification
 - Severity and priority assignment
 - Status workflow management
-- Evidence upload and attachment
+- Evidence uploads of up to 5 MB each. Choose JPG, PNG, GIF, PDF, UTF-8 TXT or CSV, DOCX or XLSX. Convert older DOC files to DOCX before uploading.
+- Use the vulnerability page to download or remove evidence. Removing a file hides it from the list and disables the download link. The file and audit history are retained.
 - Comment and discussion threads
 - Retest workflow and results
 

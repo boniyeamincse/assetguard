@@ -14,6 +14,6 @@
 
 ## Known Limitations
 
-- Evidence uploads are not yet restricted by file type or size.
+- Evidence checks enforce file size and format. They do not detect malware. Treat downloaded files as untrusted. Existing uploads retain their previous storage names and have not been revalidated.
 
 To report a vulnerability, see [SECURITY.md](../../SECURITY.md).

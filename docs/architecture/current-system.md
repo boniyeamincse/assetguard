@@ -26,7 +26,7 @@ AssetGuard utilizes a relational database structure designed around its core ent
 - **Asset**: Tracks software/IT systems, components, and their criticality.
 - **Vulnerability**: Main bug/vulnerability tracking entity mapping to Assets.
 - **VulnerabilityComment**: Discussion threads attached to vulnerabilities.
-- **VulnerabilityEvidence**: Attached files, images, or documents as proof.
+- **VulnerabilityEvidence** keeps the display name, private storage path, detected type and byte count. The default manager excludes rows with a deletion timestamp. Deleting an uploader or remover account clears the corresponding user link.
 - **VulnerabilityStatusHistory**: Audit trail of when and who changed a vulnerability's status.
 - **RetestResult**: Records of security team retest outcomes (pass/fail).
 - **AuditLog**: Comprehensive system-wide activity logging.

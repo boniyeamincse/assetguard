@@ -77,3 +77,7 @@ class ResolveForm(forms.Form):
 class RetestForm(forms.Form):
     result = forms.ChoiceField(choices=RetestResult.RESULT_CHOICES)
     note = forms.CharField(required=False)
+
+
+class EvidenceForm(forms.Form):
+    file = forms.FileField(max_length=255)

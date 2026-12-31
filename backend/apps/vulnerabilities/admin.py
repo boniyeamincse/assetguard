@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from core.permissions import can
+
 from .models import RetestResult, Vulnerability, VulnerabilityComment, VulnerabilityEvidence, VulnerabilityStatusHistory
 
 
@@ -48,9 +50,28 @@ class VulnerabilityCommentAdmin(admin.ModelAdmin):
 
 @admin.register(VulnerabilityEvidence)
 class VulnerabilityEvidenceAdmin(admin.ModelAdmin):
+    """Only metadata here. File operations must use the audited evidence views."""
+
     list_display = ('vulnerability', 'file_name', 'file_type', 'uploaded_by', 'created_at')
-    list_filter = ('file_type', 'created_at')
+    fields = (*list_display, 'file_size')
     search_fields = ('vulnerability__vulnerability_code', 'file_name')
+
+    def get_queryset(self, request):
+        visible = Vulnerability.objects.allowed(request.user, 'vulnerabilities.view_evidence')
+        return super().get_queryset(request).filter(vulnerability__in=visible)
+
+    def has_view_permission(self, request, obj=None):
+        item = obj.vulnerability if obj else None
+        return super().has_view_permission(request, obj) and can(request.user, 'vulnerabilities.view_evidence', item)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(VulnerabilityStatusHistory)

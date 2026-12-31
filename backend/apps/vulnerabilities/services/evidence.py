@@ -1,11 +1,15 @@
 from django.core.exceptions import PermissionDenied
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from apps.audit.services import record
 from apps.vulnerabilities.models import Vulnerability, VulnerabilityEvidence
 from core.permissions import can, require
+
+from .evidence_files import validate_upload
 
 MANAGE = 'vulnerabilities.manage_evidence'
 VIEW = 'vulnerabilities.view_evidence'
@@ -13,16 +17,18 @@ VIEW = 'vulnerabilities.view_evidence'
 
 @transaction.atomic
 def upload(actor, item, file):
+    item = get_object_or_404(Vulnerability.objects.select_for_update(), pk=item.pk)
     require(actor, MANAGE, item)
+    data, mime = validate_upload(file)
     evidence = VulnerabilityEvidence.objects.create(
         vulnerability=item,
         uploaded_by=actor,
-        file=file,
+        file=ContentFile(data, name=file.name),
         file_name=file.name,
-        file_type=file.content_type,
-        file_size=file.size,
+        file_type=mime,
+        file_size=len(data),
     )
-    record(actor, 'evidence.uploaded', evidence, label=item.vulnerability_code, new={'size': file.size})
+    record(actor, 'evidence.uploaded', evidence, label=item.vulnerability_code, new={'size': evidence.file_size})
 
 
 def _visible(actor, pk, *, lock=False):
@@ -52,5 +58,7 @@ def delete(actor, pk):
     if not own and not can(actor, 'vulnerabilities.triage', item):
         raise PermissionDenied
     record(actor, 'evidence.deleted', evidence, label=item.vulnerability_code, old={'size': evidence.file_size})
-    evidence.delete()
+    evidence.deleted_at = timezone.now()
+    evidence.deleted_by = actor
+    evidence.save(update_fields=['deleted_at', 'deleted_by'])
     return item.pk
