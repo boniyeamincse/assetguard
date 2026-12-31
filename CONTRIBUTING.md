@@ -47,6 +47,8 @@ If you'd like to submit code, please follow the steps below.
 
 ## 4. Code Style & Standards
 
+- **What to work on**: Run `make next` in `backend/`, or see the [development plan](docs/development/plan/README.md). AI agents start with [AGENTS.md](AGENTS.md).
+- **Licensing**: Submit only your own work or code with an accepted open-source license. Never copy from commercial scanners. See the [licensing policy](docs/legal/licensing-policy.md).
 - **Python**: We follow PEP 8, checked with [Ruff](https://docs.astral.sh/ruff/). CI runs these on every pull request, so run them first, from `backend/`:
   ```bash
   ruff check .
