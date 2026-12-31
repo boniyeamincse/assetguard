@@ -10,14 +10,14 @@ One step at a time, finished and recorded, so that any person or AI can continue
 ## Steps
 
 1. Run `make next` in `backend/` and `git status`. If there are changes you did not make, ask before touching them.
-2. Read the step in its phase file, then the rules and documents it names. Read the current code: it may differ from the plan.
-3. Set the step to `doing` in `docs/development/plan/README.md`.
+2. Read the printed step and log entry, then only the rules and documents they name. Read the current code: it may differ from the plan.
+3. Set the step to `doing` in `TASKS.md` and run `make progress`.
 4. Write the step's tests and see them fail for the expected reason.
 5. Build the smallest change that passes. For code, use `building-backend-modules`, `writing-scan-rules` or `building-charts`.
 6. Run `make format`, then `make check`.
 7. Compare your work with every item under **Build**, **Tests** and **Done when**.
 8. Update documents that are now wrong, including the **Progress** section of the module page, and `docs/CHANGELOG.md` if users will notice the change.
-9. Set the step to `done`. If something is missing, leave it `doing` and add a **Remaining** line under the step.
+9. Set the step to `done` and run `make progress`. If something is missing, leave it `doing`. Either way, add an entry to `AI_LOG.md`.
 
 10. Commit immediately, following **Commits** in `AGENTS.md`: `feat(accounts): prevent duplicate emails (step 1.2)`. Commit a large step in finished, working parts.
 

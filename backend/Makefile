@@ -1,4 +1,4 @@
-.PHONY: help next install migrate run test lint format docs-check check docker-build docker-up docker-down
+.PHONY: help next progress install migrate run test lint format docs-check check docker-build docker-up docker-down
 
 PYTHON ?= python
 COMPOSE = docker compose -f ../infra/docker/docker-compose.yml
@@ -6,8 +6,11 @@ COMPOSE = docker compose -f ../infra/docker/docker-compose.yml
 help:  ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 16
 
-next:  ## Show the next step of the development plan
+next:  ## Show the current step, its details and the last log entry
 	@$(PYTHON) scripts/next_step.py
+
+progress:  ## Update the summary in TASKS.md
+	@$(PYTHON) scripts/next_step.py --update
 
 install:  ## Install development dependencies
 	$(PYTHON) -m pip install -r requirements/development.txt

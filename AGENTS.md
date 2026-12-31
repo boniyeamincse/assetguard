@@ -4,8 +4,9 @@ Self-hosted vulnerability management: find assets, scan them, and get problems f
 
 ## Start here
 
-1. From `backend/`, run `make next` to see the current step.
+1. From `backend/`, run `make next`. It prints the current step, its details and the last AI's handover note. Usually this is all you need to begin. (No `make`? Run `python3 scripts/next_step.py`.)
 2. Follow the matching skill in `.agents/skills/<name>/SKILL.md`. If your tool does not load skills, read the file.
+3. Open only the files the step names. **Do not study the whole project first**; it wastes tokens and the notes already cover it.
 
 | Task | Skill |
 |---|---|
@@ -18,7 +19,8 @@ Self-hosted vulnerability management: find assets, scan them, and get problems f
 
 | Question | File |
 |---|---|
-| What is next? | `docs/development/plan/README.md` |
+| Where is development now? | `TASKS.md` |
+| What did the last AI do? | `AI_LOG.md`, newest entry |
 | How must it behave? | `docs/product/rules.md` |
 | Who may do it? | `docs/security/scanner-security.md` |
 | What does each module do and own? | `docs/modules/README.md`, then `docs/modules/<module>.md` |
@@ -31,7 +33,8 @@ Code that exists beats a document about the present; a document beats code about
 
 ```bash
 make install   # dependencies, inside a virtual environment
-make next      # next step of the plan
+make next      # current step, its details, last log entry
+make progress  # update the summary in TASKS.md
 make test      # all tests
 make format    # fix style
 make docs-check # links and module pages
@@ -47,6 +50,14 @@ make check     # everything CI runs
 - Never copy code, rules, text or design from Acunetix or another commercial product. Record every new dependency as `docs/legal/licensing-policy.md` requires.
 - Never commit secrets, real scan results or real target names.
 - Report what you ran and its real result. Say what you did not test.
+
+## Before you stop
+
+Whether finished or not:
+
+1. Update the step's status in `TASKS.md` and run `make progress`.
+2. Add an entry at the top of `AI_LOG.md`, following the rules there. If unfinished, say exactly where to continue.
+3. Include both files in the commit of that work.
 
 ## Commits
 

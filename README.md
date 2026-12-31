@@ -29,6 +29,8 @@ AssetGuard is a comprehensive web-based platform designed for modern Security Op
 | `backend/` | The Django application and its tests. Run `manage.py` and `make` from here. |
 | `infra/` | Docker image and Compose files. Build from the repository root. |
 | `docs/` | Documentation. |
+| `TASKS.md` | Development progress. |
+| `AI_LOG.md` | Handover notes between AI agents. |
 
 ## 📚 Official Documentation
 

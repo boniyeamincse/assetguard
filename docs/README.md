@@ -2,7 +2,7 @@
 
 **New here? Read the [introduction](overview/introduction.md).** It explains everything in plain words.
 
-> The scanner and team task management are **planned, not built yet**. Each page says what exists today. Progress is in the [development plan](development/plan/README.md).
+> The scanner and team task management are **planned, not built yet**. Each page says what exists today. Progress is in [TASKS.md](../TASKS.md).
 
 ## Find your path
 
@@ -13,6 +13,7 @@
 | Install it today | [Deployment and troubleshooting](deployment/deployment_and_troubleshooting.md) |
 | Decide what to build | [Requirements](product/requirements.md), [rules](product/rules.md), [roadmap](product/roadmap.md) |
 | Develop it | [Contributing](../CONTRIBUTING.md), [current system](architecture/current-system.md), [modules](modules/README.md), [plan](development/plan/README.md) |
+| See progress | [TASKS.md](../TASKS.md), [AI_LOG.md](../AI_LOG.md) |
 | Develop it with AI | [AGENTS.md](../AGENTS.md) |
 | Review its security | [Scanner security](security/scanner-security.md), [security notes](security/README.md), [known defects](development/known-defects.md) |
 
