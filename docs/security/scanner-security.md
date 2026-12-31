@@ -15,6 +15,8 @@ A vulnerability scanner can harm systems if misused, and its database lists an o
 
 This table shows the roles as installed. Except for Super Admin, administrators can change them and add their own; see [accounts](../modules/accounts.md#how-access-is-decided).
 
+Only Super Admins can view the audit log. This permission cannot be assigned to another role.
+
 **Working today**
 
 | Action | Super Admin | Security | Team leader | Engineer | Owner | Management |
@@ -105,7 +107,7 @@ This table shows the roles as installed. Except for Super Admin, administrators 
 
 ## Audit log
 
-Recorded: sign-ins and failures, user and role changes, target approvals, scan start and cancel, severity changes, task assignment and review, decisions on requests, evidence views, exports, setting changes and rule updates. Each entry has the user, time, address, action, record, and old and new values without secrets. Entries cannot be edited or deleted in the application.
+Recorded: sign-ins and failures, user and role changes, asset changes, vulnerability status changes and assignments, retests, target approvals, scan start and cancel, severity changes, task assignment and review, decisions on requests, evidence views, exports, setting changes and rule updates. Each entry has the user, time, address, action, record, and old and new values without secrets. Entries cannot be edited or deleted in the application.
 
 ## Required tests
 

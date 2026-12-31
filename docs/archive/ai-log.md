@@ -1,5 +1,14 @@
 # Archived AI log
 
+## 2026-12-31 | sign-in page, before step 1.3 | Claude Opus 5.6 | finished
+
+- Done: original logo (`static/images/logo.svg`), new sign-in page, start page redirect, demo data fix.
+- Good to know: the sign-in page must load nothing from the internet; a test checks it. Other pages still use CDNs until phase 1 bundles them.
+- Good to know: `make run` with `seed_data` gives demo accounts for looking at pages.
+- Good to know: the owner named the product Ariba AssetGuard. Templates use `{{ product_name }}`; documents may say AssetGuard for short.
+- Not done or not tested: the Show password button was not clicked in a browser.
+- Next: step 1.3.
+
 ## 2026-12-31 | step 1.2 | Claude Opus 5.6 | finished
 
 - Done: unique emails, one active switch, protected last Super Admin, sign-in limit.

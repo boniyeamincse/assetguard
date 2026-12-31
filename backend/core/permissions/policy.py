@@ -31,6 +31,8 @@ def access_to(user, code):
         return Access()
     if user.is_super_admin():
         return Access(everything=True)
+    if code == 'audit.view':
+        return Access()  # Older custom roles may still have this code.
     granted = code in user.role.permissions
     everything = granted and (user.role.covers_all or not permission.scoped)
     teams = [pk for pk, codes in user.team_permissions.items() if code in codes] if permission.in_teams else []

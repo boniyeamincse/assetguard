@@ -13,7 +13,9 @@
 <div class="card glass-card">
     <div class="card-header">
         <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-3">{{ form.search }}</div>
+            <div class="col-md-4">{{ form.search }}</div>
+            <div class="col-md-4">{{ form.user }}</div>
+            <div class="col-md-4">{{ form.record }}</div>
             <div class="col-md-3">{{ form.action }}</div>
             <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.start.id_for_label }}">From</label>{{ form.start }}</div>
             <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.end.id_for_label }}">To</label>{{ form.end }}</div>

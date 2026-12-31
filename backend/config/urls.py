@@ -15,6 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from pathlib import Path
+
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -36,5 +38,7 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(
+        settings.MEDIA_URL + 'profile_pictures/', document_root=Path(settings.MEDIA_ROOT) / 'profile_pictures'
+    )
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

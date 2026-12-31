@@ -31,7 +31,7 @@ Code uses these names. The ones checked today are in `backend/core/permissions/c
 | Reports | `reports.create` | Yes |
 | Teams | `teams.view`, `teams.manage` | Yes |
 | Teams | `teams.create`, `teams.delete` | No |
-| Administration | `users.manage`, `roles.manage`, `settings.manage`, `audit.view` | No |
+| Administration | `users.manage`, `roles.manage`, `settings.manage`, `audit.view` (Super Admin only) | No |
 
 A role with any permission in an area can also view that area. A permission joins the catalog in the same step that enforces it. Still to come:
 

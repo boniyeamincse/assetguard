@@ -11,6 +11,9 @@ class AuditLogAdmin(admin.ModelAdmin):
     list_filter = ('action', 'created_at')
     search_fields = ('user_name', 'record_label')
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_super_admin()
+
     def has_add_permission(self, request):
         return False
 

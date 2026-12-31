@@ -3,6 +3,7 @@ from .comments import (
 )
 from .evidence import (
     evidence_delete,
+    evidence_download,
     evidence_upload,
 )
 from .vulnerabilities import (
@@ -31,6 +32,7 @@ __all__ = [
     'VulnerabilityUpdateView',
     'comment_add',
     'evidence_delete',
+    'evidence_download',
     'evidence_upload',
     'mark_in_progress',
     'reopen_bug',

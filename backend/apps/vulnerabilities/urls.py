@@ -18,6 +18,7 @@ urlpatterns = [
     path('<int:pk>/reopen-bug/', views.reopen_bug, name='reopen_bug'),
     path('<int:pk>/mark-in-progress/', views.mark_in_progress, name='mark_in_progress'),
     path('<int:pk>/evidence/upload/', views.evidence_upload, name='evidence_upload'),
+    path('evidence/<int:pk>/download/', views.evidence_download, name='evidence_download'),
     path('evidence/<int:pk>/delete/', views.evidence_delete, name='evidence_delete'),
     path('<int:pk>/comments/add/', views.comment_add, name='comment_add'),
 ]

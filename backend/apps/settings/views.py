@@ -12,6 +12,7 @@ from django.utils import timezone
 from core.permissions.views import permission_required
 
 from .models import SystemSetting
+from .services import save_settings
 
 User = get_user_model()
 
@@ -31,21 +32,12 @@ def platform_settings(request):
         organization = request.POST.get('organization', '')
         support_email = request.POST.get('support_email', '')
 
-        # Update or create settings
-        SystemSetting.objects.update_or_create(
-            key='app_name', defaults={'value': app_name, 'setting_type': 'string', 'description': 'Application name'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='app_version',
-            defaults={'value': app_version, 'setting_type': 'string', 'description': 'Application version'},
-        )
-        SystemSetting.objects.update_or_create(
-            key='organization',
-            defaults={'value': organization, 'setting_type': 'string', 'description': 'Organization name'},
-        )
-        SystemSetting.objects.update_or_create(
-            key='support_email',
-            defaults={'value': support_email, 'setting_type': 'string', 'description': 'Support email'},
+        save_settings(
+            request.user,
+            app_name=app_name,
+            app_version=app_version,
+            organization=organization,
+            support_email=support_email,
         )
 
         messages.success(request, 'Platform settings updated successfully!')
@@ -75,21 +67,12 @@ def general_settings(request):
         organization = request.POST.get('organization', '')
         support_email = request.POST.get('support_email', '')
 
-        # Update or create settings
-        SystemSetting.objects.update_or_create(
-            key='app_name', defaults={'value': app_name, 'setting_type': 'string', 'description': 'Application name'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='app_version',
-            defaults={'value': app_version, 'setting_type': 'string', 'description': 'Application version'},
-        )
-        SystemSetting.objects.update_or_create(
-            key='organization',
-            defaults={'value': organization, 'setting_type': 'string', 'description': 'Organization name'},
-        )
-        SystemSetting.objects.update_or_create(
-            key='support_email',
-            defaults={'value': support_email, 'setting_type': 'string', 'description': 'Support email'},
+        save_settings(
+            request.user,
+            app_name=app_name,
+            app_version=app_version,
+            organization=organization,
+            support_email=support_email,
         )
 
         messages.success(request, 'Settings updated successfully!')
@@ -152,14 +135,11 @@ def notification_settings(request):
         enable_system = request.POST.get('enable_system') == 'on'
         critical_threshold = request.POST.get('critical_threshold', '7')
 
-        SystemSetting.objects.update_or_create(
-            key='enable_email_notifications', defaults={'value': str(enable_email), 'setting_type': 'boolean'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='enable_system_notifications', defaults={'value': str(enable_system), 'setting_type': 'boolean'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='critical_bug_threshold_days', defaults={'value': critical_threshold, 'setting_type': 'integer'}
+        save_settings(
+            request.user,
+            enable_email_notifications=enable_email,
+            enable_system_notifications=enable_system,
+            critical_bug_threshold_days=critical_threshold,
         )
 
         messages.success(request, 'Notification settings updated!')
@@ -184,14 +164,11 @@ def security_settings(request):
         force_https = request.POST.get('force_https') == 'on'
         allow_registration = request.POST.get('allow_registration') == 'on'
 
-        SystemSetting.objects.update_or_create(
-            key='session_timeout_seconds', defaults={'value': session_timeout, 'setting_type': 'integer'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='force_https', defaults={'value': str(force_https), 'setting_type': 'boolean'}
-        )
-        SystemSetting.objects.update_or_create(
-            key='allow_user_registration', defaults={'value': str(allow_registration), 'setting_type': 'boolean'}
+        save_settings(
+            request.user,
+            session_timeout_seconds=session_timeout,
+            force_https=force_https,
+            allow_user_registration=allow_registration,
         )
 
         messages.success(request, 'Security settings updated!')

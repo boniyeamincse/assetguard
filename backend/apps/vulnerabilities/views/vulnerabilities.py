@@ -1,13 +1,14 @@
 from django.db import transaction
+from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.assets.models import Asset
-from apps.notifications.services import notify_critical_bug_created
 from apps.vulnerabilities.forms import AssetVulnerabilityForm, VulnerabilityForm
 from apps.vulnerabilities.models import Vulnerability
 from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
 from apps.vulnerabilities.selectors.vulnerabilities import available_actions, list_vulnerabilities
+from apps.vulnerabilities.services.records import save_vulnerability
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions import can
 from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids, get_permitted
@@ -55,16 +56,13 @@ class VulnerabilityFormMixin:
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), 'actor': self.request.user}
 
+    def form_valid(self, form):
+        self.object = save_vulnerability(self.request.user, form)
+        return redirect(self.get_success_url())
+
 
 class VulnerabilityCreateView(VulnerabilityFormMixin, PermissionMixin, CreateView):
     permission = 'vulnerabilities.report'
-
-    def form_valid(self, form):
-        form.instance.reported_by = self.request.user
-        response = super().form_valid(form)
-        if form.instance.severity == 'critical':
-            notify_critical_bug_created(form.instance, self.request.user)
-        return response
 
 
 class AssetVulnerabilityCreateView(VulnerabilityCreateView):

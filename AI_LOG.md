@@ -12,6 +12,13 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Next:
 ```
 
+## 2026-12-31 | step 1.6 | Codex | finished
+
+- Done: the owner confirmed that only Super Admins may read the activity log. Existing custom grants are ignored. Tested audit rollback, proxy flags, retention, direct changes and account deletion on isolated PostgreSQL.
+- Good to know: auditing evidence access required the download route from step 1.7. The development media route now serves only profile pictures. Keep the download service and test its logging when adding soft deletion.
+- Not tested: live database, proxy deployment or browser. No retention schedule was installed.
+- Next: step 1.7. Finish evidence validation, randomized storage names and soft deletion.
+
 ## 2026-12-31 | step 1.5 | Codex | finished
 
 - Done: checked the status matrix, conflicting updates, notification POST actions and migration from 0003 on isolated PostgreSQL.
@@ -79,13 +86,4 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: `PasswordChangeRequiredMiddleware` closes every page except change password and sign out. Add a page to its list only if it must work before the change.
 - Good to know: there is no "forgot password" by email, because the product sends no email yet.
 - Not done or not tested: role permissions are step 1.4; sign-ins in the audit log are step 1.6.
-- Next: step 1.3.
-
-## 2026-12-31 | sign-in page, before step 1.3 | Claude Opus 5.6 | finished
-
-- Done: original logo (`static/images/logo.svg`), new sign-in page, start page redirect, demo data fix.
-- Good to know: the sign-in page must load nothing from the internet; a test checks it. Other pages still use CDNs until phase 1 bundles them.
-- Good to know: `make run` with `seed_data` gives demo accounts for looking at pages.
-- Good to know: the owner named the product Ariba AssetGuard. Templates use `{{ product_name }}`; documents may say AssetGuard for short.
-- Not done or not tested: the Show password button was not clicked in a browser.
 - Next: step 1.3.

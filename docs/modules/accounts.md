@@ -57,7 +57,7 @@ The full list per action is in the [permission table](../security/scanner-securi
 
 ### Own roles
 
-A Super Admin can change the permissions of every role except Super Admin, and create new account roles and team roles, for example "Auditor" with only "View the audit log". Changes apply from the next page someone opens.
+A Super Admin can change the permissions of every role except Super Admin, and create new account roles and team roles, for example a report reader. Only a Super Admin can read the activity log. Changes apply from the next page someone opens.
 
 - A role with any permission in an area can also view that area
 - A built-in role keeps its name and cannot be deleted

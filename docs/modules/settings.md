@@ -41,4 +41,4 @@ The default deadline for high severity is 7 days. The organisation changes it to
 
 ## Progress
 
-Pages exist, but several options have no effect: defect 16 in [known defects](../development/known-defects.md). Step 1.9 in [phase 1](../development/plan/phase-1.md).
+The activity log records changed settings. Several options still have no effect. See defect 16 in [known defects](../development/known-defects.md). Step 1.9 in [phase 1](../development/plan/phase-1.md).

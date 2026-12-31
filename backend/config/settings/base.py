@@ -183,7 +183,8 @@ SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=False, cast=bool
 
 # Enable only behind a proxy that always sets (and never forwards from clients)
 # the X-Forwarded-Proto header.
-if config('USE_X_FORWARDED_PROTO', default=False, cast=bool):
+USE_X_FORWARDED_PROTO = config('USE_X_FORWARDED_PROTO', default=False, cast=bool)
+if USE_X_FORWARDED_PROTO:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Enable only behind a proxy that adds the visitor's address to X-Forwarded-For.

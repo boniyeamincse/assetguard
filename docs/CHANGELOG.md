@@ -5,6 +5,8 @@ Notable changes to this project, following [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Only Super Admins can open the Activity Log, including installations where a custom role previously had access. Filter by username, record, action and date. Asset and vulnerability changes, settings, exports and evidence access now appear in the log.
+- Apply migrations before starting the updated app. Keep evidence files off public media routes. Old direct links are replaced by permission-checked downloads on vulnerability pages.
 - Vulnerability changes follow the status table and preserve history. Rejection, reopening and risk acceptance need a reason. Notification actions require POST.
 - Run migrations before starting the updated app. Unknown statuses move to Triaged with the original value in history. Existing reports default to manual. Review previously accepted risks without dates, as only dated acceptances reopen automatically. Run `python manage.py auto_close_bugs` daily for both deadlines.
 - The user list now fits phone screens. Clear filters in one click and select users to show bulk actions.

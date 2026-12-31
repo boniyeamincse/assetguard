@@ -11,6 +11,8 @@ from core.permissions.catalog import PERMISSIONS, complete
 
 
 def _set_permissions(role, codes):
+    if 'audit.view' in codes:
+        raise ValidationError('Only Super Admins can view the audit log.')
     unknown = set(codes) - PERMISSIONS.keys()
     if unknown:
         raise ValidationError(f'Unknown permissions: {", ".join(sorted(unknown))}')

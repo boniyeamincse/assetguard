@@ -6,6 +6,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.assets.forms import AssetForm
 from apps.assets.models import Asset
 from apps.assets.selectors.assets import visible_assets, with_vulnerabilities
+from apps.assets.services.assets import delete_asset, save_asset
 from core.pagination import DEFAULT_PAGE_SIZE
 from core.permissions.views import PermissionMixin, RecordPermissionMixin, allowed_ids
 
@@ -45,13 +46,13 @@ class AssetFormMixin:
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), 'actor': self.request.user}
 
+    def form_valid(self, form):
+        self.object = save_asset(self.request.user, form)
+        return redirect(self.get_success_url())
+
 
 class AssetCreateView(AssetFormMixin, PermissionMixin, CreateView):
     permission = 'assets.add'
-
-    def form_valid(self, form):
-        form.instance.created_by = self.request.user
-        return super().form_valid(form)
 
 
 class AssetUpdateView(AssetFormMixin, RecordPermissionMixin, UpdateView):
@@ -67,6 +68,6 @@ class AssetDeleteView(RecordPermissionMixin, DeleteView):
     success_url = reverse_lazy('assets:asset_list')
 
     def form_valid(self, form):
-        self.object.delete()
+        delete_asset(self.request.user, self.object.pk)
         messages.success(self.request, f'Asset {self.object.asset_code} deleted.')
         return redirect(self.success_url)

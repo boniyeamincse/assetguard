@@ -36,11 +36,11 @@ Do this in order; each step uses the one before.
 
 ## Create your own role
 
-Example: an auditor who may read the audit log and reports, but change nothing.
+Only a Super Admin can open the Activity Log. To create a role for reading reports, follow these steps.
 
 1. User Management > Roles & Permissions > New account role
 2. Name: Auditor. Applies to: All records
-3. Tick "View the audit log", "View vulnerabilities" and "Create reports and downloads"
+3. Tick "View vulnerabilities" and "Create reports and downloads"
 4. Save, then give the role to a user on the Users page
 
 Choose **New team role** instead when the extra permission should count only inside a team. Example: "Security Champion", with "Record retest results".

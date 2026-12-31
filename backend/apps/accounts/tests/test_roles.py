@@ -40,12 +40,12 @@ class RoleServiceTests(RoleTestCase):
         return update_role(actor=actor, code=code, **{**details, **changes})
 
     def test_a_new_role_works_at_once(self):
-        auditor = user('auditor', self.create(permissions=['audit.view']).pk)
-        self.assertTrue(can(auditor, 'audit.view'))
+        auditor = user('auditor', self.create(permissions=['reports.create']).pk)
+        self.assertTrue(can(auditor, 'reports.create'))
         self.assertFalse(can(auditor, 'assets.view'))
         self.change(self.admin, 'auditor', permissions=['assets.view'])
         auditor = User.objects.get(pk=auditor.pk)
-        self.assertEqual((can(auditor, 'audit.view'), can(auditor, 'assets.view')), (False, True))
+        self.assertEqual((can(auditor, 'reports.create'), can(auditor, 'assets.view')), (False, True))
 
     def test_each_choice_includes_viewing(self):
         self.assertEqual(self.create(permissions=['assets.edit']).permissions, ['assets.view', 'assets.edit'])
@@ -161,10 +161,10 @@ class RolePageTests(RoleTestCase):
         roles = reverse('accounts:role_list')
         create = reverse('accounts:role_create', args=['account'])
         self.assertContains(self.client.get(create), 'Change severity')
-        data = {'name': 'Auditor', 'scope': 'all', 'permissions': ['audit.view']}
+        data = {'name': 'Auditor', 'scope': 'all', 'permissions': ['reports.create']}
         self.assertRedirects(self.client.post(create, data), roles)
         edit = reverse('accounts:role_edit', args=['auditor'])
-        self.assertContains(self.client.get(edit), 'value="audit.view" id="audit.view" checked')
+        self.assertContains(self.client.get(edit), 'value="reports.create" id="reports.create" checked')
         self.assertRedirects(self.client.post(edit, {**data, 'permissions': []}), roles)
         self.assertEqual(Role.objects.get(pk='auditor').permissions, [])
         self.assertRedirects(self.client.post(reverse('accounts:role_delete', args=['auditor'])), roles)

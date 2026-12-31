@@ -56,4 +56,4 @@ class Role(models.Model):
 
     @property
     def permission_labels(self):
-        return [PERMISSIONS[code].label for code in self.permissions]
+        return [PERMISSIONS[code].label for code in self.permissions if code != 'audit.view' or self.is_super_admin]

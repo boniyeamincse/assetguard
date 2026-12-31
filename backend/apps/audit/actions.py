@@ -1,6 +1,21 @@
 """Every action the audit log can contain. Add an action in the same change that records it."""
 
 ACTIONS = {
+    'asset.created': 'Asset created',
+    'asset.updated': 'Asset changed',
+    'asset.deleted': 'Asset deleted',
+    'vulnerability.created': 'Vulnerability reported',
+    'vulnerability.updated': 'Vulnerability changed',
+    'vulnerability.assigned': 'Vulnerability assignment changed',
+    'vulnerability.severity_changed': 'Severity changed',
+    'vulnerability.status_changed': 'Vulnerability status changed',
+    'vulnerability.retested': 'Retest recorded',
+    'vulnerability.commented': 'Comment added',
+    'evidence.uploaded': 'Evidence uploaded',
+    'evidence.viewed': 'Evidence downloaded',
+    'evidence.deleted': 'Evidence deleted',
+    'report.exported': 'Report downloaded',
+    'setting.updated': 'Setting changed',
     'user.signed_in': 'Signed in',
     'user.sign_in_failed': 'Sign-in failed',
     'user.signed_out': 'Signed out',

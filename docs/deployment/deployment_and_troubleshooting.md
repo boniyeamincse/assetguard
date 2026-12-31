@@ -29,6 +29,14 @@ Settings come from environment variables, or from `backend/.env` (see `backend/.
 
 Docker only, used when no administrator exists yet: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`.
 
+## Audit and evidence
+
+Apply migrations before starting the updated server. Never publish the evidence directory through the proxy. The application checks each download and logs it. If the proxy serves profile pictures, limit it to `/media/profile_pictures/`.
+
+The audit log and password-link request limits use the last forwarded address only when both proxy settings are enabled. Use them only behind a trusted proxy configured as described above.
+
+The optional `python manage.py prune_audit` job permanently removes expired entries. By default PostgreSQL keeps at least one calendar year. A longer `audit_retention_days` entry in the system settings table extends this period.
+
 ## Deployment
 
 ### Docker (recommended)

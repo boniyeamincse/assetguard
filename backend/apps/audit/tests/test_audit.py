@@ -105,14 +105,14 @@ class SignInEntryTests(AuditTestCase):
 
 class RoleAndTeamEntryTests(AuditTestCase):
     def test_roles(self):
-        role = create_role(actor=self.admin, kind='account', name='Auditor', permissions=['audit.view'])
+        role = create_role(actor=self.admin, kind='account', name='Auditor', permissions=['reports.create'])
         values = {'name': 'Auditor', 'description': '', 'scope': 'own'}
-        update_role(actor=self.admin, code=role.pk, permissions=['audit.view'], **values)  # changes nothing
+        update_role(actor=self.admin, code=role.pk, permissions=['reports.create'], **values)  # changes nothing
         update_role(actor=self.admin, code=role.pk, permissions=['users.manage'], **values)
         delete_role(actor=self.admin, code=role.pk)
         self.assertEqual(self.actions(), [(f'role.{name}', 'Auditor') for name in ('created', 'updated', 'deleted')])
         change = AuditLog.objects.get(action='role.updated').changes()
-        self.assertEqual(change, [('Permissions', ['audit.view'], ['users.manage'])])
+        self.assertEqual(change, [('Permissions', ['reports.create'], ['users.manage'])])
 
     def test_teams(self):
         team = teams.create_team(actor=self.admin, team_name='Payments', team_type='software', members=[self.rina])
@@ -143,6 +143,7 @@ class AppendOnlyTests(AuditTestCase):
         for attempt in (
             lambda: AuditLog.objects.update(action='user.created'),
             lambda: AuditLog.objects.update(user=self.admin),
+            lambda: AuditLog.objects.update(user=None),
             lambda: AuditLog.objects.update(user=None, user_name=''),
             lambda: AuditLog.objects.all().delete(),
         ):

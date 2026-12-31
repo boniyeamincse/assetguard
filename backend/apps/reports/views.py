@@ -11,6 +11,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from apps.assets.selectors.assets import visible_assets
+from apps.audit.services import record
 from apps.teams.models import Team
 from apps.vulnerabilities.selectors.vulnerabilities import overdue, visible_vulnerabilities
 from core.permissions.views import permission_required
@@ -71,6 +72,7 @@ def export_csv(request):
             ]
         )
 
+    record(request.user, 'report.exported', label='Vulnerabilities CSV')
     return response
 
 
@@ -201,6 +203,8 @@ def export_asset_report_pdf(request):
     response.write(buffer.getvalue())
     buffer.close()
 
+    asset = assets.first() if asset_id else None
+    record(request.user, 'report.exported', asset, label=f'Asset PDF {asset.asset_code}' if asset else 'Assets PDF')
     return response
 
 
@@ -277,4 +281,5 @@ def export_vulnerability_report_pdf(request):
     response.write(buffer.getvalue())
     buffer.close()
 
+    record(request.user, 'report.exported', label='Vulnerabilities PDF')
     return response

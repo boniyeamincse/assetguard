@@ -5,7 +5,20 @@ from .actions import ACTIONS
 
 class AuditFilterForm(forms.Form):
     search = forms.CharField(
-        required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Person, team or role'})
+        required=False,
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Person or record', 'aria-label': 'Search log'}
+        ),
+    )
+    user = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username', 'aria-label': 'Username'}),
+    )
+    record = forms.CharField(
+        required=False,
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Record or ID', 'aria-label': 'Record or ID'}
+        ),
     )
     action = forms.ChoiceField(
         required=False,

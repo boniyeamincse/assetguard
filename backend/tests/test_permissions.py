@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
@@ -231,14 +232,14 @@ class UrlTests(PermissionTestCase):
         }
         if ':role_' in name:
             values['pk'] = 'project_owner'
-        if ':evidence_delete' in name:
+        if name in {'vulnerabilities:evidence_delete', 'vulnerabilities:evidence_download'}:
             values['pk'] = self.evidence.pk
         return reverse(name, kwargs={key: values[key] for key in pattern.pattern.converters})
 
     def test_every_url_with_every_role(self):
         other = Vulnerability.objects.get(title='other')
         self.evidence = VulnerabilityEvidence.objects.create(
-            vulnerability=other, file='x', file_name='x', file_type='x', file_size=1
+            vulnerability=other, file=SimpleUploadedFile('test.txt', b'test'), file_name='x', file_type='x', file_size=1
         )
         for name, pattern in urls():
             if name in PERSONAL | PUBLIC:

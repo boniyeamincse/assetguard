@@ -2,13 +2,13 @@
 
 ## In short
 
-Audit keeps a permanent record of important actions: who did what, and when.
+Audit keeps a record of important actions: who did what, and when.
 
 ## Who uses it
 
 | Person | What they do |
 |---|---|
-| Super Admin, or a role with "View the audit log" | Searches the record |
+| Super Admin only | Searches the record |
 
 ## Example
 
@@ -22,7 +22,7 @@ Someone asks who approved scanning the payment servers. The audit log shows the 
 
 | Page | Purpose |
 |---|---|
-| Activity Log | `/audit/logs/`. Filters: person or record, action, dates. Also linked from each user's page |
+| Activity Log | `/audit/logs/`. Filter by username, record label or ID, action and dates. Also linked from each user's page |
 
 ## Rules
 
@@ -38,7 +38,9 @@ record(actor, 'user.created', user, label=user.username, new={'role': role})
 - Call it in a service, inside the transaction of the change. The address and browser are added by themselves.
 - Add a new action to `apps/audit/actions.py` first. An unknown action is an error.
 - Never pass passwords, tokens or file contents. A name typed at a failed sign-in is not stored either, because people type passwords there by mistake.
-- A database trigger refuses every change and deletion. Only the link to a deleted user may become empty.
+- PostgreSQL blocks direct updates and deletes. Deleting an account clears its foreign key and preserves the username. Run migrations before deploying the new code.
+- The maintenance command `python manage.py prune_audit` deletes only entries older than the configured `audit_retention_days` system setting, with a minimum and default of one calendar year. It uses the database view `audit_expired`. No web page can start this job.
+- The log uses the last forwarded address only with both proxy flags enabled. Otherwise it records the connecting address.
 
 ## Works with
 
@@ -48,6 +50,4 @@ record(actor, 'user.created', user, label=user.username, new={'role': role})
 
 ## Progress
 
-Recorded today: sign-ins, failures and sign-outs; every change to users, roles, teams and team members; downloads of the user list.
-
-Not yet: vulnerabilities, assets, settings, reports and evidence, and removing entries past the configured age. Step 1.6 in [phase 1](../development/plan/phase-1.md).
+The log records sign-ins, failures and sign-outs, changes to users, roles, teams, memberships, assets, vulnerabilities and settings, evidence uploads, downloads and deletion, and user list and report exports. Entries for later modules will be added with those modules.

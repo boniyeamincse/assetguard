@@ -45,4 +45,4 @@ Three scans in a row find the same expired certificate. AssetGuard shows **one**
 
 ## Progress
 
-The workflow service locks each record before checking the status change and saving its history. Manual reports can wait ten days for automatic closure or go to retest. Remaining issues include defects 7, 8 and 10 in [known defects](../development/known-defects.md). Steps 1.7 and 1.8 in [phase 1](../development/plan/phase-1.md); scanner results in [phase 3](../development/plan/phase-3.md).
+The workflow service locks each record before checking the status change and saving its history. Manual reports can wait ten days for automatic closure or go to retest. The activity log records changes and evidence downloads by vulnerability code. Remaining issues include defects 7, 8 and 10 in [known defects](../development/known-defects.md). Steps 1.7 and 1.8 in [phase 1](../development/plan/phase-1.md); scanner results in [phase 3](../development/plan/phase-3.md).

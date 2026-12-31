@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.audit.services import record
 from apps.notifications.services import (
     notify_bug_assigned,
     notify_bug_auto_closed,
@@ -17,6 +18,7 @@ from apps.vulnerabilities.constants import NEXT_STATUS, RETEST_OUTCOMES, STATUS_
 from apps.vulnerabilities.models import RetestResult, Vulnerability, VulnerabilityStatusHistory
 from apps.vulnerabilities.selectors.assignment import assignable_teams, assignable_users
 from apps.vulnerabilities.selectors.vulnerabilities import due_for_auto_close
+from apps.vulnerabilities.services.records import assignment, record_assignment
 from core.permissions import require
 
 AUTO_CLOSE_AFTER = timedelta(days=10)
@@ -66,6 +68,7 @@ def _validate(item, target, reason, result, until):
 
 
 def _set_assignment(item, actor, user, team):
+    previous = assignment(item)
     if not user and not team:
         raise ValidationError('Choose a user or team.')
     if user:
@@ -76,6 +79,7 @@ def _set_assignment(item, actor, user, team):
         if not assignable_teams(actor).filter(pk=team.pk).exists():
             raise PermissionDenied
         item.assigned_team = team
+    record_assignment(actor, item, previous)
     if item.assigned_to_id and (item.status != 'assigned' or user):
         transaction.on_commit(partial(notify_bug_assigned, item, item.assigned_to, actor))
 
@@ -119,8 +123,15 @@ def transition(pk, target, actor, *, reason='', until=None, result=None, user=No
     if target == 'assigned':
         _set_assignment(item, actor, user, team)
     if result:
-        RetestResult.objects.create(vulnerability=item, retested_by=actor, result=result, note=reason)
+        retest = RetestResult.objects.create(vulnerability=item, retested_by=actor, result=result, note=reason)
+        record(actor, 'vulnerability.retested', retest, label=item.vulnerability_code, new={'result': result})
+    previous = {'status': old}
+    updated = {'status': target}
+    if item.risk_accepted_until or until:
+        previous['risk_accepted_until'] = item.risk_accepted_until
     _apply_dates(item, target, actor, reason, until)
+    if 'risk_accepted_until' in previous:
+        updated['risk_accepted_until'] = item.risk_accepted_until
     item.status = target
     item.save()
     VulnerabilityStatusHistory.objects.create(
@@ -130,6 +141,7 @@ def transition(pk, target, actor, *, reason='', until=None, result=None, user=No
         changed_by=actor,
         note=reason or (f'Retest result: {result}' if result else f'Marked {item.get_status_display()}.'),
     )
+    record(actor, 'vulnerability.status_changed', item, label=item.vulnerability_code, old=previous, new=updated)
     return item
 
 

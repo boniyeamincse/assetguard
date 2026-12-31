@@ -9,7 +9,8 @@ User = get_user_model()
 class AuditLog(models.Model):
     """One action. Written only by services.record(). A database trigger refuses changes and deletion."""
 
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    # PostgreSQL clears this link only when the referenced account is deleted.
+    user = models.ForeignKey(User, on_delete=models.DO_NOTHING, null=True)
     user_name = models.CharField(max_length=150, blank=True)  # still readable after the user is deleted
     action = models.CharField(max_length=100, db_index=True)
     record_type = models.CharField(max_length=100, blank=True)

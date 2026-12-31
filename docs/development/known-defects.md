@@ -4,8 +4,7 @@ Reviewed 31 December 2026. "Tested" means the defect was reproduced with a test.
 
 | # | Module | Defect | Fixed in step |
 |---|---|---|---|
-| 6 | audit | Only sign-ins and changes to users, roles and teams are recorded, not assets, vulnerabilities or settings | 1.6 |
-| 7 | vulnerabilities | Evidence files have no type or size check, are not served in production, and are served in development without a permission check | 1.7 |
+| 7 | vulnerabilities | Evidence files still lack type and size validation, randomized names and soft deletion | 1.7 |
 | 8 | vulnerabilities | "Retest Pending" in the menu shows every vulnerability, because its filter is not implemented (tested) | 1.8 |
 | 10 | vulnerabilities | The "open" filter leaves out `triaged` | 1.8 |
 | 11 | dashboard | "Top Risky Assets" shows the five newest assets, not the riskiest | 1.10 |

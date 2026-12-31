@@ -282,7 +282,8 @@ class RoleForm(forms.ModelForm):
         self.offered = [
             permission
             for permission in PERMISSIONS.values()
-            if (permission.in_teams or not is_team_role)
+            if permission.code != 'audit.view'
+            and (permission.in_teams or not is_team_role)
             and may_grant(actor, Role(kind=kind, permissions=[permission.code]))
         ]
         self.fields['permissions'].choices = [(permission.code, permission.label) for permission in self.offered]

@@ -43,4 +43,4 @@ A scan finds `10.0.0.5` with a web server on port 443. AssetGuard adds it as an 
 
 ## Progress
 
-Asset lists, counts and risk scores use only records the viewer can access. Defects are fixed in step 1.8 in [phase 1](../development/plan/phase-1.md); addresses and services come in step 2.6 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).
+The activity log records asset creation, edits and deletion by asset code. Asset lists, counts and risk scores use only records the viewer can access. Defects are fixed in step 1.8 in [phase 1](../development/plan/phase-1.md); addresses and services come in step 2.6 in [phase 2](../development/plan/phase-2.md). Tables: [database design](../architecture/database.md).
