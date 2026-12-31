@@ -21,6 +21,12 @@ Phases 5 and 6 are outlines. Detail them when phase 4 is finished, using what wa
 
 The installer, HTTPS, backups and separate containers come later and are described in [installation and operations](../../deployment/installation-and-operations.md). Until then, development uses a local PostgreSQL container, and the scanner worker runs as a local command. **The infrastructure track must be finished before the first public release with scanning**, because the scanner must be isolated from the website.
 
+## When bugs are fixed
+
+1. **With the module.** Fix a module's [known defects](../known-defects.md) before adding features to it. Sign-in and permission defects affect every module, so phase 1 fixes them first. Each fix gets a test.
+2. **At the end of each phase.** Run the whole workflow once by hand and fix what it shows.
+3. **When all code is written.** Review the complete product again before the first public release: permissions, security, speed and modules working together.
+
 ## Changing the plan
 
 If a step turns out to be wrong or too large, change the plan in its own commit and explain why. Split a large step as 2.7a and 2.7b instead of renumbering.
