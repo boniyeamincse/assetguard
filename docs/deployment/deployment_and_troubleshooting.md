@@ -46,7 +46,7 @@ Run `python manage.py take_daily_snapshot` once a day, just before midnight in t
 55 23 * * * cd /path/to/assetguard/backend && venv/bin/python manage.py take_daily_snapshot
 ```
 
-With Docker: `docker exec assetguard python manage.py take_daily_snapshot`.
+With Docker: `docker exec assetguard entrypoint.sh manage take_daily_snapshot`.
 
 ## Deployment
 

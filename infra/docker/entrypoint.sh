@@ -21,6 +21,12 @@ if [ -z "${SECRET_KEY:-}" ]; then
 fi
 export SECRET_KEY
 
+# `docker exec <container> entrypoint.sh manage <command>` runs a command with the settings above.
+if [ "${1:-}" = manage ]; then
+    shift
+    exec setpriv --reuid=assetguard --regid=assetguard --init-groups python manage.py "$@"
+fi
+
 # --- Database ---
 chown postgres:postgres "$PG_DATA"
 FIRST_RUN=false

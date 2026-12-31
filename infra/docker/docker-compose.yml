@@ -13,6 +13,7 @@ services:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       # Optional, for invitations and forgotten passwords. See docs/deployment/deployment_and_troubleshooting.md.
       SITE_URL: ${SITE_URL:-}
+      OWN_NETWORKS: ${OWN_NETWORKS:-}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}

@@ -18,8 +18,9 @@ Short handover notes, newest first, so the next AI or person can continue withou
 - Good to know: `Decision.addresses` holds the checked addresses. Connect to them, not to the name, or the answer may change between check and use.
 - Good to know: `OWN_NETWORKS` is empty until an administrator fills it. Step 2.4 must add the worker's own networks to `own`; the plan says so.
 - Good to know: the owner agreed to develop locally, run a module's tests while working and all tests before a commit, and rebuild the Docker image after each phase.
+- Done after it: the Docker image was rebuilt and tried for phase 1. It needed two fixes: the notices file was ignored, and `docker exec` commands had no `SECRET_KEY`.
 - Not done or not tested: no real DNS or tool was used.
-- Next: rebuild the Docker image for phase 1, then step 2.3.
+- Next: step 2.3.
 
 ## 2026-12-31 | step 2.1 | Claude Opus 5.6 | finished
 

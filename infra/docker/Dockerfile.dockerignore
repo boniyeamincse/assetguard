@@ -1,6 +1,7 @@
 # Send only what the image needs.
 *
 !LICENSE
+!THIRD_PARTY_NOTICES.md
 !backend/
 !infra/docker/entrypoint.sh
 !infra/docker/supervisord.conf
